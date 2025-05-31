@@ -1,11 +1,12 @@
 using System;
 using System.IO;
+using System.Linq.Expressions;
 using System.Runtime.Serialization.Formatters.Binary;
 using Galaxy_enders.Constants;
 
 namespace Galaxy_enders.Menu
 {
-    public static class GameMenu
+    public static class Run
     {
         public static void Execute()
         {
@@ -48,52 +49,45 @@ namespace Galaxy_enders.Menu
                 while (true)
                 {
                     var slotInput = Console.ReadLine();
-                    try
+                    if (slotInput != null)
                     {
-                        #pragma warning disable CS8604
                         slot = int.Parse(slotInput);
-                        #pragma warning restore CS8604
 
                         if (slot > 3 || slot < 1)
                         {
                             Console.WriteLine("Please choose a number from 1-3, which is the slot you want to create/load/delete.");
                         }
+
+
+                        break;
                     }
-                    catch
+                    else
                     {
                         Console.WriteLine("Please choose a number from 1-3, which is the slot you want to create/load/delete.");
                     }
                 }
             }
 
-            switch (input)
-            {
-                case "1":
-                    StartNewGame(slot);
-                    break;
-                case "2":
-                    LoadGame(slot);
-                    break;
-                case "3":
-                    DeleteSave(slot);
-                    break;
-                case "4":
-                    return;
-            }
+            if (option == 1) { StartNewGame(slot); }
+            else if (option == 2) { LoadGame(slot); }
+            else if (option == 3) { DeleteSave(slot); }
+            else { Environment.Exit(0); } 
+            
         }
 
         private static void StartNewGame(int intslot)
         {
+            Console.WriteLine($"{DateAndTimeStatus.Execute()} Starting new game...");
             string slot = intslot.ToString();
             try
             {
-                var gameSaves = GetGameSaves();
+                var gameSaves = GetGameSaves.Execute();
                 if (gameSaves.ContainsKey(slot))
                 {
-                    Console.WriteLine($"Slot {slot} already has a save.");
-                    Console.ReadKey();
+                    Console.WriteLine($"{DateAndTimeStatus.Execute()} Slot {slot} already has a save.");
                     return;
                 }
+                Console.WriteLine("have gotten slot data");
 
                 var random = new Random();
                 gameSaves[slot] = new GameSave
@@ -112,12 +106,13 @@ namespace Galaxy_enders.Menu
                 };
 
                 SaveGame.Execute(gameSaves);
+                Console.WriteLine("have written to json file");
                 Console.WriteLine($"Game started in slot {slot}!");
                 LaunchGame(slot);
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Error starting new game: {ex.Message}");
+                Console.WriteLine($"{DateAndTimeStatus.Execute()} Error starting new game: {ex.Message}");
                 Console.ReadKey();
             }
         }
@@ -127,7 +122,7 @@ namespace Galaxy_enders.Menu
             string slot = intslot.ToString();
             try
             {
-                var gameSaves = GetGameSaves();
+                var gameSaves = GetGameSaves.Execute();
                 if (gameSaves.ContainsKey(slot))
                 {
                     Console.WriteLine($"Loaded game from slot {slot}.");
@@ -151,7 +146,7 @@ namespace Galaxy_enders.Menu
             string slot = intslot.ToString();
             try
             {
-                var gameSaves = GetGameSaves();
+                var gameSaves = GetGameSaves.Execute();
                 if (gameSaves.ContainsKey(slot))
                 {
                     Console.Write($"Are you sure you want to delete save in slot {slot}? (y/n): ");
@@ -179,29 +174,10 @@ namespace Galaxy_enders.Menu
         private static void LaunchGame(string slot)
         {
             var json = System.Text.Json.JsonSerializer.Serialize(slot);
-            File.WriteAllText("current_game_state.json", json);
+            File.WriteAllText($"{Environment.CurrentDirectory}/config/current_game_state.json", json);
 
-            // Launch the game executable
-            System.Diagnostics.Process.Start("GalaxyEnder.Game");
+            // Launch the game
             Environment.Exit(0);
-        }
-
-        private static Dictionary<string, GameSave> GetGameSaves()
-        {
-            try
-            {
-                if (File.Exists("game_saves.json"))
-                {
-                    var json = File.ReadAllText("game_saves.json");
-                    var saves = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, GameSave>>(json);
-                    return saves ?? [];
-                }
-                return [];
-            }
-            catch
-            {
-                return [];
-            }
         }
     }
 }

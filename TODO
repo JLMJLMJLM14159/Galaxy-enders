@@ -1,0 +1,2 @@
+finish putting print statements everywhere as updates
+make all the exit statements with just Environment.Exit(), 0 or 1

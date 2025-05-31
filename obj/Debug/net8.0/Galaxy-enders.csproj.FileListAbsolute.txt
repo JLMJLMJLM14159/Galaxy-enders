@@ -14,9 +14,10 @@
 /home/jamesmcglashan/Codebase/Galaxy-enders/bin/Debug/net8.0/runtimes/osx-x64/native/libraylib.dylib
 /home/jamesmcglashan/Codebase/Galaxy-enders/bin/Debug/net8.0/runtimes/win-x64/native/raylib.dll
 /home/jamesmcglashan/Codebase/Galaxy-enders/bin/Debug/net8.0/runtimes/win-x86/native/raylib.dll
-/home/jamesmcglashan/Codebase/Galaxy-enders/obj/Debug/net8.0/Galaxy-enders.csproj.CopyComplete
 /home/jamesmcglashan/Codebase/Galaxy-enders/obj/Debug/net8.0/Galaxy-enders.dll
 /home/jamesmcglashan/Codebase/Galaxy-enders/obj/Debug/net8.0/refint/Galaxy-enders.dll
 /home/jamesmcglashan/Codebase/Galaxy-enders/obj/Debug/net8.0/Galaxy-enders.pdb
 /home/jamesmcglashan/Codebase/Galaxy-enders/obj/Debug/net8.0/Galaxy-enders.genruntimeconfig.cache
 /home/jamesmcglashan/Codebase/Galaxy-enders/obj/Debug/net8.0/ref/Galaxy-enders.dll
+/home/jamesmcglashan/Codebase/Galaxy-enders/obj/Debug/net8.0/Galaxy-enders.sourcelink.json
+/home/jamesmcglashan/Codebase/Galaxy-enders/obj/Debug/net8.0/Galaxy-e.1E3C3430.Up2Date

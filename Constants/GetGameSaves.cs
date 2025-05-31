@@ -8,9 +8,9 @@ namespace Galaxy_enders.Constants
         {
             try
             {
-                if (File.Exists("game_saves.dat"))
+                if (File.Exists($"{Environment.CurrentDirectory}/config/game_saves.json"))
                 {
-                    var json = File.ReadAllText("game_saves.dat");
+                    var json = File.ReadAllText($"{Environment.CurrentDirectory}/config/game_saves.json");
                     return JsonSerializer.Deserialize<Dictionary<string, GameSave>>(json) ?? [];
                 }
                 return [];

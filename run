@@ -1,0 +1,4 @@
+dotnet build
+cd bin/Debug/net8.0
+dotnet Galaxy-enders.dll
+cd ../../..

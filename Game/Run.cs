@@ -10,7 +10,7 @@ using static Raylib_cs.KeyboardKey;
 
 namespace Galaxy_enders.Game
 {
-    public class Game
+    public class Run
     {
         private Dictionary<string, GameSave>? _gameSaves;
         private string _stage = "main";
@@ -49,9 +49,9 @@ namespace Galaxy_enders.Game
         {
             try
             {
-                if (File.Exists("current_game_state.json"))
+                if (File.Exists($"{Environment.CurrentDirectory}/config/current_game_state.json"))
                 {
-                    var json = File.ReadAllText("current_game_state.json");
+                    var json = File.ReadAllText($"{Environment.CurrentDirectory}/config/current_game_state.json");
                     _slot = System.Text.Json.JsonSerializer.Deserialize<string>(json);
                 }
                 else
