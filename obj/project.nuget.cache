@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "dgSpecHash": "WHK63CiNkMIcjEZGKcs5FNsnzkAEDfloLsmEyZJ3vXUvi2+UZJeVGxDFLithBAiWI6jZjbNL/kZxXkDArZkqug==",
+  "success": true,
+  "projectFilePath": "/home/jamesmcglashan/Codebase/Galaxy-enders/Galaxy-enders.csproj",
+  "expectedPackageFiles": [
+    "/home/jamesmcglashan/.nuget/packages/raylib-cs/7.0.1/raylib-cs.7.0.1.nupkg.sha512"
+  ],
+  "logs": []
+}
