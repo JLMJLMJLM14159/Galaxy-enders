@@ -6,7 +6,7 @@ using static Raylib_cs.Color;
 
 namespace Galaxy_enders.Game
 {
-    public class Run
+    public class Game
     {
         private Dictionary<string, GameSave>? _gameSaves;
         private string _stage = "main";

@@ -1,4 +1,5 @@
 using Galaxy_enders.Constants;
+using Galaxy_enders.Game;
 
 namespace Galaxy_enders.Menu
 {
@@ -90,7 +91,7 @@ namespace Galaxy_enders.Menu
                 {
                     Map =
                     [
-                        new(slot, 0, 0, true)
+                        new(0, 0)
                     ],
                     Player = new Character(
                         0, 0,
@@ -184,7 +185,8 @@ namespace Galaxy_enders.Menu
             var json = System.Text.Json.JsonSerializer.Serialize(slot);
             File.WriteAllText($"{Environment.CurrentDirectory}/config/current_game_state.json", json);
 
-            // Launch the game
+            Game.Game game = new();
+            game.Execute();
             Environment.Exit(0);
         }
     }

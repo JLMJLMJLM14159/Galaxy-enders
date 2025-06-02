@@ -5,18 +5,14 @@ namespace Galaxy_enders.Constants
 {
     public class Section
     {
-        public string SaveSlot { get; set; }
         public int HowFarOut { get; set; }
         public int Placement { get; set; }
-        public bool BeenThere { get; set; }
         public Dictionary<string, Location> Locations { get; set; }
 
-        public Section(string saveSlot, int howFarOut, int placement, bool beenThere)
+        public Section(int howFarOut, int placement)
         {
-            SaveSlot = saveSlot;
             HowFarOut = howFarOut;
             Placement = placement;
-            BeenThere = beenThere;
             Locations = [];
 
             var random = new Random();

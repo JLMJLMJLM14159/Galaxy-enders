@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Galaxy-enders")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+90adc781f4d30f06e1209cc386db5d97b66170ee")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+4d58c362698c3b0e9a60e7906f08d541030a1076")]
 [assembly: System.Reflection.AssemblyProductAttribute("Galaxy-enders")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Galaxy-enders")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
