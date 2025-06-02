@@ -1,12 +1,8 @@
 using Raylib_cs;
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Runtime.Serialization.Formatters.Binary;
 using Galaxy_enders.Constants;
 using static Raylib_cs.Raylib;
-using static Raylib_cs.Color;
 using static Raylib_cs.KeyboardKey;
+using static Raylib_cs.Color;
 
 namespace Galaxy_enders.Game
 {
@@ -49,18 +45,13 @@ namespace Galaxy_enders.Game
         {
             try
             {
-                if (File.Exists($"{Environment.CurrentDirectory}/config/current_game_state.json"))
-                {
-                    var json = File.ReadAllText($"{Environment.CurrentDirectory}/config/current_game_state.json");
-                    _slot = System.Text.Json.JsonSerializer.Deserialize<string>(json);
-                }
-                else
-                {
-                    Environment.Exit(1);
-                }
+                var json = File.ReadAllText($"{Environment.CurrentDirectory}/config/current_game_state.json");
+                _slot = System.Text.Json.JsonSerializer.Deserialize<string>(json);
             }
-            catch
+            catch (Exception ex)
             {
+                Console.WriteLine($"{DateAndTimeStatus.Execute()} Error: {ex}");
+                Console.ReadKey();
                 Environment.Exit(1);
             }
         }
@@ -69,14 +60,14 @@ namespace Galaxy_enders.Game
         {
             _textures = new Dictionary<string, Texture2D>
             {
-                ["merchant"] = LoadTexture("ImageFiles/Icons/Map/merchant.png"),
-                ["mystery"] = LoadTexture("ImageFiles/Icons/Map/mystery.png"),
-                ["boss"] = LoadTexture("ImageFiles/Icons/Map/boss.png"),
-                ["elite"] = LoadTexture("ImageFiles/Icons/Map/elite.png"),
-                ["civilisation"] = LoadTexture("ImageFiles/Icons/Map/civilisation.png"),
-                ["not_allowed"] = LoadTexture("ImageFiles/Icons/Map/not_allowed.png"),
-                ["been_there"] = LoadTexture("ImageFiles/Icons/Map/been_there.png"),
-                ["astronaut"] = LoadTexture("ImageFiles/Icons/Map/astronaut.png")
+                ["merchant"] = LoadTexture("Image Files/Icons/Map/merchant.png"),
+                ["mystery"] = LoadTexture("Image Files/Icons/Map/mystery.png"),
+                ["boss"] = LoadTexture("Image Files/Icons/Map/boss.png"),
+                ["elite"] = LoadTexture("Image Files/Icons/Map/elite.png"),
+                ["civilisation"] = LoadTexture("Image Files/Icons/Map/civilisation.png"),
+                ["not_allowed"] = LoadTexture("Image Files/Icons/Map/not_allowed.png"),
+                ["been_there"] = LoadTexture("Image Files/Icons/Map/been_there.png"),
+                ["astronaut"] = LoadTexture("Image Files/Icons/Map/astronaut.png")
             };
 
             foreach (var key in _textures.Keys)
@@ -113,7 +104,7 @@ namespace Galaxy_enders.Game
             {
                 if (_gameSaves != null)
                 {
-                    SaveGame.Execute(_gameSaves, true);
+                    SaveGame.Execute(_gameSaves);
                 }
             }
             else if (IsKeyPressed(M)) { _stage = _stage == "map" ? "main" : "map"; }

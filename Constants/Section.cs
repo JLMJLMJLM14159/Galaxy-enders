@@ -17,7 +17,7 @@ namespace Galaxy_enders.Constants
             HowFarOut = howFarOut;
             Placement = placement;
             BeenThere = beenThere;
-            Locations = new Dictionary<string, Location>();
+            Locations = [];
 
             var random = new Random();
             string[] options = [ "empty", "mystery", "merchant", "civilisation", "elite" ];

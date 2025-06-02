@@ -4,16 +4,18 @@ namespace Galaxy_enders.Constants
 {
     public static class SaveGame
     {
-        public static void Execute(Dictionary<string, GameSave> editedGameSavesDict, bool notify = false)
+        public static void Execute(Dictionary<string, GameSave> editedGameSavesDict)
         {
             try
             {
                 var json = JsonSerializer.Serialize(editedGameSavesDict);
-                File.WriteAllText("game_saves.dat", json);
-                Console.WriteLine("Saved game successfully");
+                File.WriteAllText($"{Environment.CurrentDirectory}/config/game_saves.json", json);
+                Console.WriteLine($"{DateAndTimeStatus.Execute()} Saved game slot successfully.");
             }
-            catch
+            catch (Exception ex)
             {
+                Console.WriteLine($"{DateAndTimeStatus.Execute()} Error saving game: {ex}");
+                Console.ReadKey();
                 Environment.Exit(1);
             }
         }

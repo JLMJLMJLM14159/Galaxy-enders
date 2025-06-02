@@ -8,15 +8,13 @@ namespace Galaxy_enders.Constants
         {
             try
             {
-                if (File.Exists($"{Environment.CurrentDirectory}/config/game_saves.json"))
-                {
-                    var json = File.ReadAllText($"{Environment.CurrentDirectory}/config/game_saves.json");
-                    return JsonSerializer.Deserialize<Dictionary<string, GameSave>>(json) ?? [];
-                }
-                return [];
+                var json = File.ReadAllText($"{Environment.CurrentDirectory}/config/game_saves.json");
+                return JsonSerializer.Deserialize<Dictionary<string, GameSave>>(json) ?? [];
             }
-            catch
+            catch (Exception ex)
             {
+                Console.WriteLine($"{DateAndTimeStatus.Execute()} Error loading save file: {ex}");
+                Console.ReadKey();
                 return [];
             }
         }

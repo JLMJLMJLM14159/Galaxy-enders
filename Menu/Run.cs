@@ -103,7 +103,7 @@ namespace Galaxy_enders.Menu
 
                 Console.WriteLine($"{DateAndTimeStatus.Execute()} Creating slot...");
                 SaveGame.Execute(gameSaves);
-                Console.WriteLine($"Game started in slot {slot}!");
+                Console.WriteLine($"{DateAndTimeStatus.Execute()} Game started in slot {slot}!");
                 LaunchGame(slot);
             }
             catch (Exception ex)
@@ -157,23 +157,25 @@ namespace Galaxy_enders.Menu
                     }
                     else
                     {
-                        if (confirm?.ToLower() == "n")
+                        if (confirm?.ToLower() != "n")
                         {
                             Console.WriteLine("Type y or n.");
                         }
                         Environment.Exit(0);
                     }
                 }
-                    else
-                    {
-                        Console.WriteLine($"No save found in slot {slot}.");
-                    }
-                Console.ReadKey();
+                else
+                {
+                    Console.WriteLine($"No save found in slot {slot}.");
+                    Console.ReadKey();
+                    Environment.Exit(0);
+                }
             }
             catch (Exception ex)
             {
                 Console.WriteLine($"Error deleting save: {ex.Message}");
                 Console.ReadKey();
+                Environment.Exit(1);
             }
         }
 
