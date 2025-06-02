@@ -1,7 +1,3 @@
-using System;
-using System.IO;
-using System.Linq.Expressions;
-using System.Runtime.Serialization.Formatters.Binary;
 using Galaxy_enders.Constants;
 
 namespace Galaxy_enders.Menu
@@ -56,8 +52,8 @@ namespace Galaxy_enders.Menu
                         if (slot > 3 || slot < 1)
                         {
                             Console.WriteLine("Please choose a number from 1-3, which is the slot you want to create/load/delete.");
+                            continue;
                         }
-
 
                         break;
                     }
@@ -70,9 +66,8 @@ namespace Galaxy_enders.Menu
 
             if (option == 1) { StartNewGame(slot); }
             else if (option == 2) { LoadGame(slot); }
-            else if (option == 3) { DeleteSave(slot); }
+            else if (option == 3) { DeleteGame(slot); }
             else { Environment.Exit(0); } 
-            
         }
 
         private static void StartNewGame(int intslot)
@@ -81,13 +76,14 @@ namespace Galaxy_enders.Menu
             string slot = intslot.ToString();
             try
             {
+                Console.WriteLine($"{DateAndTimeStatus.Execute()} Checking for existing slot...");
                 var gameSaves = GetGameSaves.Execute();
                 if (gameSaves.ContainsKey(slot))
                 {
-                    Console.WriteLine($"{DateAndTimeStatus.Execute()} Slot {slot} already has a save.");
+                    Console.WriteLine($"{DateAndTimeStatus.Execute()} Successfully retrieved slot data. Slot {slot} already has a save.");
                     return;
                 }
-                Console.WriteLine("have gotten slot data");
+                Console.WriteLine($"{DateAndTimeStatus.Execute()} Successfully retrieved slot data. The slot is available.");
 
                 var random = new Random();
                 gameSaves[slot] = new GameSave
@@ -105,8 +101,8 @@ namespace Galaxy_enders.Menu
                     )
                 };
 
+                Console.WriteLine($"{DateAndTimeStatus.Execute()} Creating slot...");
                 SaveGame.Execute(gameSaves);
-                Console.WriteLine("have written to json file");
                 Console.WriteLine($"Game started in slot {slot}!");
                 LaunchGame(slot);
             }
@@ -114,6 +110,7 @@ namespace Galaxy_enders.Menu
             {
                 Console.WriteLine($"{DateAndTimeStatus.Execute()} Error starting new game: {ex.Message}");
                 Console.ReadKey();
+                Environment.Exit(1);
             }
         }
 
@@ -122,26 +119,27 @@ namespace Galaxy_enders.Menu
             string slot = intslot.ToString();
             try
             {
+                Console.WriteLine($"{DateAndTimeStatus.Execute()} Retrieving slot data...");
                 var gameSaves = GetGameSaves.Execute();
                 if (gameSaves.ContainsKey(slot))
                 {
-                    Console.WriteLine($"Loaded game from slot {slot}.");
+                    Console.WriteLine($"{DateAndTimeStatus.Execute()} Loaded game from slot {slot}.");
                     LaunchGame(slot);
                 }
                 else
                 {
-                    Console.WriteLine($"No save found in slot {slot}.");
+                    Console.WriteLine($"{DateAndTimeStatus.Execute()} No save found in slot {slot}.");
                     Console.ReadKey();
                 }
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Error loading game: {ex.Message}");
+                Console.WriteLine($"{DateAndTimeStatus.Execute()} Error loading game: {ex.Message}");
                 Console.ReadKey();
             }
         }
 
-        private static void DeleteSave(int intslot)
+        private static void DeleteGame(int intslot)
         {
             string slot = intslot.ToString();
             try
@@ -149,19 +147,27 @@ namespace Galaxy_enders.Menu
                 var gameSaves = GetGameSaves.Execute();
                 if (gameSaves.ContainsKey(slot))
                 {
-                    Console.Write($"Are you sure you want to delete save in slot {slot}? (y/n): ");
+                    Console.Write($"Are you sure you want to delete save in slot {slot}? (Y/n): ");
                     var confirm = Console.ReadLine();
                     if (confirm?.ToLower() == "y")
                     {
                         gameSaves.Remove(slot);
                         SaveGame.Execute(gameSaves);
-                        Console.WriteLine($"Save in slot {slot} deleted.");
+                        Console.WriteLine($"{DateAndTimeStatus.Execute()} Save in slot {slot} deleted.");
+                    }
+                    else
+                    {
+                        if (confirm?.ToLower() == "n")
+                        {
+                            Console.WriteLine("Type y or n.");
+                        }
+                        Environment.Exit(0);
                     }
                 }
-                else
-                {
-                    Console.WriteLine($"No save found in slot {slot}.");
-                }
+                    else
+                    {
+                        Console.WriteLine($"No save found in slot {slot}.");
+                    }
                 Console.ReadKey();
             }
             catch (Exception ex)
