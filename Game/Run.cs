@@ -9,7 +9,7 @@ namespace Galaxy_enders.Game
     public class Game
     {
         private Character _user;
-        private 
+        private Map _map;
         private string _stage = "main";
         private string? _slot;
         private Dictionary<string, Texture2D>? _textures;
@@ -105,7 +105,7 @@ namespace Galaxy_enders.Game
             {
                 if (_gameSaves != null)
                 {
-                    SaveGame.Execute(_gameSaves);
+                    SaveGame.Execute();
                 }
             }
             else if (IsKeyPressed(M)) { _stage = _stage == "map" ? "main" : "map"; }
