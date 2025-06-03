@@ -4,7 +4,7 @@ namespace Galaxy_enders.Constants
 {
     public static class SaveGame
     {
-        public static void Execute(Dictionary<string, GameSave> editedGameSavesDict)
+        public static void Execute(Dictionary<string, Game.Game> editedGameSavesDict)
         {
             try
             {

@@ -8,7 +8,8 @@ namespace Galaxy_enders.Game
 {
     public class Game
     {
-        private Dictionary<string, GameSave>? _gameSaves;
+        private Character _user;
+        private 
         private string _stage = "main";
         private string? _slot;
         private Dictionary<string, Texture2D>? _textures;
