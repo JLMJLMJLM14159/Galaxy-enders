@@ -1,30 +1,30 @@
 {
   "format": 1,
   "restore": {
-    "/home/jamesmcglashan/Codebase/Galaxy-enders/Galaxy-enders.csproj": {}
+    "C:\\Users\\JamesMcGlashan\\Codebase\\Galaxy-enders\\Galaxy-enders.csproj": {}
   },
   "projects": {
-    "/home/jamesmcglashan/Codebase/Galaxy-enders/Galaxy-enders.csproj": {
+    "C:\\Users\\JamesMcGlashan\\Codebase\\Galaxy-enders\\Galaxy-enders.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "/home/jamesmcglashan/Codebase/Galaxy-enders/Galaxy-enders.csproj",
+        "projectUniqueName": "C:\\Users\\JamesMcGlashan\\Codebase\\Galaxy-enders\\Galaxy-enders.csproj",
         "projectName": "Galaxy-enders",
-        "projectPath": "/home/jamesmcglashan/Codebase/Galaxy-enders/Galaxy-enders.csproj",
-        "packagesPath": "/home/jamesmcglashan/.nuget/packages/",
-        "outputPath": "/home/jamesmcglashan/Codebase/Galaxy-enders/obj/",
+        "projectPath": "C:\\Users\\JamesMcGlashan\\Codebase\\Galaxy-enders\\Galaxy-enders.csproj",
+        "packagesPath": "C:\\Users\\JamesMcGlashan\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\JamesMcGlashan\\Codebase\\Galaxy-enders\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
-          "/home/jamesmcglashan/.nuget/NuGet/NuGet.Config"
+          "C:\\Users\\JamesMcGlashan\\AppData\\Roaming\\NuGet\\NuGet.Config"
         ],
         "originalTargetFrameworks": [
-          "net8.0"
+          "net9.0"
         ],
         "sources": {
           "https://api.nuget.org/v3/index.json": {}
         },
         "frameworks": {
-          "net8.0": {
-            "targetAlias": "net8.0",
+          "net9.0": {
+            "targetAlias": "net9.0",
             "projectReferences": {}
           }
         },
@@ -38,11 +38,11 @@
           "auditLevel": "low",
           "auditMode": "direct"
         },
-        "SdkAnalysisLevel": "9.0.300"
+        "SdkAnalysisLevel": "9.0.200"
       },
       "frameworks": {
-        "net8.0": {
-          "targetAlias": "net8.0",
+        "net9.0": {
+          "targetAlias": "net9.0",
           "dependencies": {
             "Raylib-cs": {
               "target": "Package",
@@ -65,7 +65,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "/usr/share/dotnet/sdk/9.0.300/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.203/PortableRuntimeIdentifierGraph.json"
         }
       }
     }
