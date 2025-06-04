@@ -8,11 +8,11 @@ namespace Galaxy_enders.Game
 {
     public class Game
     {
-        private Character _user = null!;
-        private Map _map = null!;
+        public Character? Character { get; set; }
+        public Map? Map { get; set;  }
         private string _stage = "main";
         private string _slot = null!;
-        private Dictionary<string, object> _textures = [];
+        private Dictionary<string, Dictionary<string, Dictionary<string, Texture2D>>> _textures = [];
         private int _screenWidth;
         private int _screenHeight;
         private int _divToWidth;
@@ -20,6 +20,8 @@ namespace Galaxy_enders.Game
 
         public void Execute(string slot)
         {
+            if (Character == null)
+            { Character = }
             _slot = slot;
             _screenWidth = GetScreenWidth();
             _screenHeight = GetScreenHeight();
@@ -43,11 +45,11 @@ namespace Galaxy_enders.Game
 
         private void LoadTextures()
         {
-            _textures = new Dictionary<string, object>
+            _textures = new Dictionary<string, Dictionary<string, Dictionary<string, Texture2D>>>
             {
-                ["Icons"] = new Dictionary<string, object>
+                ["Icons"] = new Dictionary<string, Dictionary<string, Texture2D>>
                 {
-                    ["Map"] = new Dictionary<string, object>
+                    ["Map"] = new Dictionary<string, Texture2D>
                     {
                         ["merchant"] = LoadTexture("Image Files/Icons/Map/merchant.png"),
                         ["mystery"] = LoadTexture("Image Files/Icons/Map/mystery.png"),
@@ -63,21 +65,21 @@ namespace Galaxy_enders.Game
 
             foreach (var key in _textures["Icons"]["Map"].Keys)
             {
-                var texture = _textures[key];
+                var texture = _textures["Icons"]["Map"][key];
                 var image = LoadImageFromTexture(texture);
                 ImageResize(ref image, _divToWidth, _divToHeight);
                 UnloadTexture(texture);
-                _textures[key] = LoadTextureFromImage(image);
+                _textures["Icons"]["Map"][key] = LoadTextureFromImage(image);
                 UnloadImage(image);
             }
         }
 
         private void UnloadTextures()
         {
-            foreach (var texture in _textures.Values)
-            {
-                UnloadTexture(texture);
-            }
+            foreach (var texture in _textures.Values
+            .SelectMany(l => l.Values)
+            .SelectMany(l => l.Values))
+            { UnloadTexture(texture); }
         }
 
         private void HandleInput()
@@ -151,8 +153,8 @@ namespace Galaxy_enders.Game
                 Green
             );
 
-            var currentSection = this._map.Sections[0]; // REPLACE WITH WORKING TO FIND CURRENT SECTION
-            var user = this._user;
+            var currentSection = this.Map.Sections[0]; // REPLACE WITH WORKING TO FIND CURRENT SECTION
+            var user = this.User;
 
             foreach (var kvp in currentSection.Locations)
             {
@@ -178,7 +180,7 @@ namespace Galaxy_enders.Game
                             textureKey = "been_there";
                         }
 
-                        var texture = _textures[textureKey];
+                        var texture = _textures["Icons"]["Map"][textureKey];
                         var x = i * locationSquareWidth + (locationSquareWidth - texture.Width) / 2;
                         var y = 50 + j * locationSquareHeight + (locationSquareHeight - texture.Height) / 2;
                         DrawTexture(texture, (int)x, (int)y, White);

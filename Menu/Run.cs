@@ -1,5 +1,4 @@
 using Galaxy_enders.Constants;
-using Galaxy_enders.Game;
 
 namespace Galaxy_enders.Menu
 {
@@ -78,8 +77,8 @@ namespace Galaxy_enders.Menu
             try
             {
                 Console.WriteLine($"{DateAndTimeStatus.Execute()} Checking for existing slot...");
-                var gameSaves = GetGameSaves.Execute(slot);
-                if (gameSaves.ContainsKey(slot))
+                var game = GetGameSaves.Execute(slot);
+                if (game != null)
                 {
                     Console.WriteLine($"{DateAndTimeStatus.Execute()} Successfully retrieved slot data. Slot {slot} already has a save.");
                     return;
@@ -87,23 +86,17 @@ namespace Galaxy_enders.Menu
                 Console.WriteLine($"{DateAndTimeStatus.Execute()} Successfully retrieved slot data. The slot is available.");
 
                 var random = new Random();
-                gameSaves[slot] = new GameSave
-                {
-                    Map =
-                    [
-                        new(0, 0)
-                    ],
-                    Player = new Character(
-                        0, 0,
-                        $"{random.Next(0, 2) + 9} {random.Next(0, 2) + 9}",
-                        500, 500,
-                        100,
-                        [], [], []
-                    )
-                };
+                game!.Map = new([ new(0, 0) ]);
+                game!.Character = new(
+                    0, 0,
+                    $"{random.Next(0, 2) + 9} {random.Next(0, 2) + 9}",
+                    500, 500,
+                    100,
+                    [], [], []
+                );
 
                 Console.WriteLine($"{DateAndTimeStatus.Execute()} Creating slot...");
-                SaveGame.Execute(gameSaves);
+                SaveGame.Execute(slot, game);
                 Console.WriteLine($"{DateAndTimeStatus.Execute()} Game started in slot {slot}!");
                 LaunchGame(slot);
             }
