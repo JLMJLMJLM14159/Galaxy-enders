@@ -8,27 +8,26 @@ namespace Galaxy_enders.Game
 {
     public class Game
     {
-        private Character _user;
-        private Map _map;
+        private Character _user = null!;
+        private Map _map = null!;
         private string _stage = "main";
-        private string? _slot;
-        private Dictionary<string, Texture2D>? _textures;
+        private string _slot = null!;
+        private Dictionary<string, object> _textures = [];
         private int _screenWidth;
         private int _screenHeight;
+        private int _divToWidth;
         private int _divToHeight;
 
-        public void Execute()
+        public void Execute(string slot)
         {
-            LoadGameState();
-
+            _slot = slot;
             _screenWidth = GetScreenWidth();
             _screenHeight = GetScreenHeight();
+            _divToWidth = _screenWidth / 20;
             _divToHeight = (_screenHeight - 50) / 20;
             
             InitWindow(_screenWidth, _screenHeight, "Galaxy Enders");
             SetTargetFPS(60);
-
-            _gameSaves = GetGameSaves.Execute();
 
             LoadTextures();
             
@@ -42,41 +41,31 @@ namespace Galaxy_enders.Game
             CloseWindow();
         }
 
-        private void LoadGameState()
-        {
-            try
-            {
-                var json = File.ReadAllText($"{Environment.CurrentDirectory}/config/current_game_state.json");
-                _slot = System.Text.Json.JsonSerializer.Deserialize<string>(json);
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"{DateAndTimeStatus.Execute()} Error: {ex}");
-                Console.ReadKey();
-                Environment.Exit(1);
-            }
-        }
-
         private void LoadTextures()
         {
-            _textures = new Dictionary<string, Texture2D>
+            _textures = new Dictionary<string, object>
             {
-                ["merchant"] = LoadTexture("Image Files/Icons/Map/merchant.png"),
-                ["mystery"] = LoadTexture("Image Files/Icons/Map/mystery.png"),
-                ["boss"] = LoadTexture("Image Files/Icons/Map/boss.png"),
-                ["elite"] = LoadTexture("Image Files/Icons/Map/elite.png"),
-                ["civilisation"] = LoadTexture("Image Files/Icons/Map/civilisation.png"),
-                ["not_allowed"] = LoadTexture("Image Files/Icons/Map/not_allowed.png"),
-                ["been_there"] = LoadTexture("Image Files/Icons/Map/been_there.png"),
-                ["astronaut"] = LoadTexture("Image Files/Icons/Map/astronaut.png")
+                ["Icons"] = new Dictionary<string, object>
+                {
+                    ["Map"] = new Dictionary<string, object>
+                    {
+                        ["merchant"] = LoadTexture("Image Files/Icons/Map/merchant.png"),
+                        ["mystery"] = LoadTexture("Image Files/Icons/Map/mystery.png"),
+                        ["boss"] = LoadTexture("Image Files/Icons/Map/boss.png"),
+                        ["elite"] = LoadTexture("Image Files/Icons/Map/elite.png"),
+                        ["civilisation"] = LoadTexture("Image Files/Icons/Map/civilisation.png"),
+                        ["not_allowed"] = LoadTexture("Image Files/Icons/Map/not_allowed.png"),
+                        ["been_there"] = LoadTexture("Image Files/Icons/Map/been_there.png"),
+                        ["astronaut"] = LoadTexture("Image Files/Icons/Map/astronaut.png")
+                    }
+                }
             };
 
-            foreach (var key in _textures.Keys)
+            foreach (var key in _textures["Icons"]["Map"].Keys)
             {
                 var texture = _textures[key];
-                var newWidth = (int)((float)_divToHeight / texture.Height * texture.Width);
                 var image = LoadImageFromTexture(texture);
-                ImageResize(ref image, newWidth, _divToHeight);
+                ImageResize(ref image, _divToWidth, _divToHeight);
                 UnloadTexture(texture);
                 _textures[key] = LoadTextureFromImage(image);
                 UnloadImage(image);
@@ -85,12 +74,9 @@ namespace Galaxy_enders.Game
 
         private void UnloadTextures()
         {
-            if (_textures != null)
+            foreach (var texture in _textures.Values)
             {
-                foreach (var texture in _textures.Values)
-                {
-                    UnloadTexture(texture);
-                }
+                UnloadTexture(texture);
             }
         }
 
@@ -103,10 +89,7 @@ namespace Galaxy_enders.Game
             }
             else if (IsKeyDown(LeftControl) && IsKeyPressed(S))
             {
-                if (_gameSaves != null)
-                {
-                    SaveGame.Execute();
-                }
+                SaveGame.Execute(_slot!, this);
             }
             else if (IsKeyPressed(M)) { _stage = _stage == "map" ? "main" : "map"; }
         }
@@ -168,45 +151,38 @@ namespace Galaxy_enders.Game
                 Green
             );
 
-            if (_gameSaves != null && _slot != null && _gameSaves.ContainsKey(_slot))
+            var currentSection = this._map.Sections[0]; // REPLACE WITH WORKING TO FIND CURRENT SECTION
+            var user = this._user;
+
+            foreach (var kvp in currentSection.Locations)
             {
-                var gameSave = _gameSaves[_slot];
-                if (gameSave != null && gameSave.Map != null && gameSave.Player != null && _textures != null)
-                {
-                    var currentSection = gameSave.Map[0];
-                    var player = gameSave.Player;
-
-                    foreach (var kvp in currentSection.Locations)
+                var coord = kvp.Key;
+                var loc = kvp.Value;
+                var parts = coord.Split(' ');
+                var i = int.Parse(parts[0]);
+                var j = int.Parse(parts[1]);
+                    
+                if (loc.WhatsThere != "empty")
                     {
-                        var coord = kvp.Key;
-                        var loc = kvp.Value;
-                        var parts = coord.Split(' ');
-                        var i = int.Parse(parts[0]);
-                        var j = int.Parse(parts[1]);
-
-                        if (loc.WhatsThere != "empty")
+                        string textureKey;
+                        if (coord == user.Coord)
                         {
-                            string textureKey;
-                            if (coord == player.Coord)
-                            {
-                                textureKey = "astronaut";
-                            }
-                            else if (!loc.BeenThere)
-                            {
-                                textureKey = loc.WhatsThere;
-                            }
-                            else
-                            {
-                                textureKey = "been_there";
-                            }
-
-                            var texture = _textures[textureKey];
-                            var x = i * locationSquareWidth + (locationSquareWidth - texture.Width) / 2;
-                            var y = 50 + j * locationSquareHeight + (locationSquareHeight - texture.Height) / 2;
-                            DrawTexture(texture, (int)x, (int)y, White);
+                            textureKey = "astronaut";
                         }
+                        else if (!loc.BeenThere)
+                        {
+                            textureKey = loc.WhatsThere;
+                        }
+                        else
+                        {
+                            textureKey = "been_there";
+                        }
+
+                        var texture = _textures[textureKey];
+                        var x = i * locationSquareWidth + (locationSquareWidth - texture.Width) / 2;
+                        var y = 50 + j * locationSquareHeight + (locationSquareHeight - texture.Height) / 2;
+                        DrawTexture(texture, (int)x, (int)y, White);
                     }
-                }
             }
         }
     }

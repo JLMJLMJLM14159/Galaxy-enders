@@ -78,7 +78,7 @@ namespace Galaxy_enders.Menu
             try
             {
                 Console.WriteLine($"{DateAndTimeStatus.Execute()} Checking for existing slot...");
-                var gameSaves = GetGameSaves.Execute();
+                var gameSaves = GetGameSaves.Execute(slot);
                 if (gameSaves.ContainsKey(slot))
                 {
                     Console.WriteLine($"{DateAndTimeStatus.Execute()} Successfully retrieved slot data. Slot {slot} already has a save.");
