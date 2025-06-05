@@ -26,6 +26,20 @@ namespace Galaxy_enders.Constants
             Inventory = inventory;
         }
 
+        public Character()
+        {
+            Random random = new();
+            HowFarOut = 0;
+            Placement = 0;
+            Coord = $"{random.Next(0, 2) + 9} {random.Next(0, 2) + 9}";
+            Hp = 500;
+            MaxHp = 500;
+            Gold = 100;
+            Potions = [];
+            Artifacts = [];
+            Inventory = [];
+        }
+
         public void Tp(int howFarOut, int placement)
         {
             // define tp-ing

@@ -1,12 +1,35 @@
 namespace Galaxy_enders.Constants
 {
-    public class Map(List<Section> sections)
+    public class Map
     {
-        public List<Section> Sections = sections;
+        public List<Section> Sections;
+
+        public Map(List<Section> sections)
+        {
+            Sections = sections;
+        }
+
+        public Map()
+        {
+            Sections = [new(0, 0)];
+        }
 
         public void AddSection(Section section)
         {
             Sections.Add(section);
+        }
+
+        public int FindSection(Character character)
+        {
+            foreach (Section section in Sections)
+            {
+                if (section.HowFarOut == character.HowFarOut
+                && section.Placement == character.Placement)
+                {
+                    return Sections.IndexOf(section);
+                }
+            }
+            return 0;
         }
     }
 }

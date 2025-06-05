@@ -20,8 +20,8 @@ namespace Galaxy_enders.Game
 
         public void Execute(string slot)
         {
-            if (Character == null)
-            { Character = }
+            Character ??= new();
+            Map ??= new();
             _slot = slot;
             _screenWidth = GetScreenWidth();
             _screenHeight = GetScreenHeight();
@@ -153,8 +153,8 @@ namespace Galaxy_enders.Game
                 Green
             );
 
-            var currentSection = this.Map.Sections[0]; // REPLACE WITH WORKING TO FIND CURRENT SECTION
-            var user = this.User;
+            var currentSection = Map!.Sections[Map.FindSection(Character!)];
+            var user = Character;
 
             foreach (var kvp in currentSection.Locations)
             {
@@ -167,7 +167,7 @@ namespace Galaxy_enders.Game
                 if (loc.WhatsThere != "empty")
                     {
                         string textureKey;
-                        if (coord == user.Coord)
+                        if (coord == user!.Coord)
                         {
                             textureKey = "astronaut";
                         }

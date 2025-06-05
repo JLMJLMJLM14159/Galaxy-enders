@@ -85,15 +85,8 @@ namespace Galaxy_enders.Menu
                 }
                 Console.WriteLine($"{DateAndTimeStatus.Execute()} Successfully retrieved slot data. The slot is available.");
 
-                var random = new Random();
-                game!.Map = new([ new(0, 0) ]);
-                game!.Character = new(
-                    0, 0,
-                    $"{random.Next(0, 2) + 9} {random.Next(0, 2) + 9}",
-                    500, 500,
-                    100,
-                    [], [], []
-                );
+                game!.Map = new();
+                game!.Character = new();
 
                 Console.WriteLine($"{DateAndTimeStatus.Execute()} Creating slot...");
                 SaveGame.Execute(slot, game);
@@ -114,8 +107,8 @@ namespace Galaxy_enders.Menu
             try
             {
                 Console.WriteLine($"{DateAndTimeStatus.Execute()} Retrieving slot data...");
-                var gameSaves = GetGameSaves.Execute();
-                if (gameSaves.ContainsKey(slot))
+                var game = GetGameSaves.Execute(slot);
+                if (game != null)
                 {
                     Console.WriteLine($"{DateAndTimeStatus.Execute()} Loaded game from slot {slot}.");
                     LaunchGame(slot);
@@ -138,15 +131,14 @@ namespace Galaxy_enders.Menu
             string slot = intslot.ToString();
             try
             {
-                var gameSaves = GetGameSaves.Execute();
-                if (gameSaves.ContainsKey(slot))
+                var game = GetGameSaves.Execute(slot);
+                if (game != null)
                 {
                     Console.Write($"Are you sure you want to delete save in slot {slot}? (Y/n): ");
                     var confirm = Console.ReadLine();
                     if (confirm?.ToLower() == "y")
                     {
-                        gameSaves.Remove(slot);
-                        SaveGame.Execute(gameSaves);
+                        File.Delete($"{Environment.CurrentDirectory}/config/game_save_{slot}.json");
                         Console.WriteLine($"{DateAndTimeStatus.Execute()} Save in slot {slot} deleted.");
                     }
                     else
@@ -179,7 +171,7 @@ namespace Galaxy_enders.Menu
             File.WriteAllText($"{Environment.CurrentDirectory}/config/current_game_state.json", json);
 
             Game.Game game = new();
-            game.Execute();
+            game.Execute(slot);
             Environment.Exit(0);
         }
     }

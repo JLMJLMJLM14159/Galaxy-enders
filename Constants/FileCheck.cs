@@ -1,0 +1,29 @@
+using System;
+using System.IO;
+
+namespace Galaxy_enders.Constants
+{
+    public static class FileCheck
+    {
+        public static void Execute()
+        {
+            string configDir = $"{Environment.CurrentDirectory}/config";
+            string[] files = [
+                "game_save_1.json",
+                "game_save_2.json",
+                "game_save_3.json",
+                "current_game_state.json"
+            ];
+
+            if (!Directory.Exists(configDir))
+                Directory.CreateDirectory(configDir);
+
+            foreach (var file in files)
+            {
+                string path = $"{configDir}/{file}";
+                if (!File.Exists(path))
+                    File.WriteAllText(path, "{}");
+            }
+        }
+    }
+}
