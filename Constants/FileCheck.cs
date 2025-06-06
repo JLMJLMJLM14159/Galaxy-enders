@@ -11,8 +11,7 @@ namespace Galaxy_enders.Constants
             string[] files = [
                 "game_save_1.json",
                 "game_save_2.json",
-                "game_save_3.json",
-                "current_game_state.json"
+                "game_save_3.json"
             ];
 
             if (!Directory.Exists(configDir))
@@ -21,8 +20,10 @@ namespace Galaxy_enders.Constants
             foreach (var file in files)
             {
                 string path = $"{configDir}/{file}";
-                if (!File.Exists(path))
-                    File.WriteAllText(path, "{}");
+                if (!File.Exists(path) ||
+                string.IsNullOrWhiteSpace(File.ReadAllText(path)) ||
+                File.ReadAllText(path).Trim() == "null")
+                { File.WriteAllText(path, "{}"); }
             }
         }
     }

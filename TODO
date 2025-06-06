@@ -1,4 +1,2 @@
-CREATE FILE REPAIRER WHEN STARTING GAME
-NULL-CHECK TO HELL
-create script to find current section from the map
-find some sort of quit confirmation diolouge
+get raylib working
+find some sort of quit confirmation diolouge library

@@ -4,13 +4,13 @@ namespace Galaxy_enders.Constants
 {
     public static class SaveGame
     {
-        public static void Execute(string slot, Game.Game game)
+        public static void Execute(string slot, Game.GameSave gameSave)
         {
             try
             {
-                var json = JsonSerializer.Serialize(game);
+                var json = JsonSerializer.Serialize(gameSave);
                 File.WriteAllText($"{Environment.CurrentDirectory}/config/game_save_{slot}.json", json);
-                Console.WriteLine($"{DateAndTimeStatus.Execute()} Saved game slot successfully.");
+                Console.WriteLine($"{DateAndTimeStatus.Execute()} Saved game successfully.");
             }
             catch (Exception ex)
             {

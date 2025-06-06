@@ -8,8 +8,8 @@ namespace Galaxy_enders.Game
 {
     public class Game
     {
-        public Character? Character { get; set; }
-        public Map? Map { get; set;  }
+        public Character Character = null!;
+        public Map Map = null!;
         private string _stage = "main";
         private string _slot = null!;
         private Dictionary<string, Dictionary<string, Dictionary<string, Texture2D>>> _textures = [];
@@ -18,21 +18,25 @@ namespace Galaxy_enders.Game
         private int _divToWidth;
         private int _divToHeight;
 
-        public void Execute(string slot)
+        public void Execute(string slot, GameSave gameSave)
         {
-            Character ??= new();
-            Map ??= new();
             _slot = slot;
+            Character = gameSave.Character;
+            Map = gameSave.Map;
+
+            SetConfigFlags(ConfigFlags.FullscreenMode);
+            SetTraceLogLevel(TraceLogLevel.Warning);
+            InitWindow(0, 0, "Galaxy Enders");
+            SetTargetFPS(60);
+            
             _screenWidth = GetScreenWidth();
             _screenHeight = GetScreenHeight();
+            Console.WriteLine($"screen width {_screenWidth}, screen height {_screenHeight}");
             _divToWidth = _screenWidth / 20;
             _divToHeight = (_screenHeight - 50) / 20;
-            
-            InitWindow(_screenWidth, _screenHeight, "Galaxy Enders");
-            SetTargetFPS(60);
 
             LoadTextures();
-            
+
             while (!WindowShouldClose())
             {
                 HandleInput();
@@ -40,6 +44,7 @@ namespace Galaxy_enders.Game
             }
 
             UnloadTextures();
+            SaveGame.Execute(_slot, new(Character, Map));
             CloseWindow();
         }
 
@@ -91,7 +96,7 @@ namespace Galaxy_enders.Game
             }
             else if (IsKeyDown(LeftControl) && IsKeyPressed(S))
             {
-                SaveGame.Execute(_slot!, this);
+                SaveGame.Execute(_slot!, new(Character, Map));
             }
             else if (IsKeyPressed(M)) { _stage = _stage == "map" ? "main" : "map"; }
         }
@@ -116,7 +121,7 @@ namespace Galaxy_enders.Game
         private void DrawMainScreen()
         {
             var text = "Press 'M' to open map, 'CTRL + S' to save, or 'ESC' to quit.";
-            var fontSize = 20;
+            var fontSize = 50;
             var textWidth = MeasureText(text, fontSize);
             DrawText(text, _screenWidth / 2 - textWidth / 2, _screenHeight / 2 - fontSize / 2, fontSize, White);
         }
@@ -163,29 +168,47 @@ namespace Galaxy_enders.Game
                 var parts = coord.Split(' ');
                 var i = int.Parse(parts[0]);
                 var j = int.Parse(parts[1]);
-                    
-                if (loc.WhatsThere != "empty")
-                    {
-                        string textureKey;
-                        if (coord == user!.Coord)
-                        {
-                            textureKey = "astronaut";
-                        }
-                        else if (!loc.BeenThere)
-                        {
-                            textureKey = loc.WhatsThere;
-                        }
-                        else
-                        {
-                            textureKey = "been_there";
-                        }
 
-                        var texture = _textures["Icons"]["Map"][textureKey];
-                        var x = i * locationSquareWidth + (locationSquareWidth - texture.Width) / 2;
-                        var y = 50 + j * locationSquareHeight + (locationSquareHeight - texture.Height) / 2;
-                        DrawTexture(texture, (int)x, (int)y, White);
+                if (loc.WhatsThere != "empty")
+                {
+                    string textureKey;
+                    if (coord == user!.Coord)
+                    {
+                        textureKey = "astronaut";
                     }
+                    else if (!loc.BeenThere)
+                    {
+                        textureKey = loc.WhatsThere;
+                    }
+                    else
+                    {
+                        textureKey = "been_there";
+                    }
+
+                    var texture = _textures["Icons"]["Map"][textureKey];
+                    var x = i * locationSquareWidth + (locationSquareWidth - texture.Width) / 2;
+                    var y = 50 + j * locationSquareHeight + (locationSquareHeight - texture.Height) / 2;
+                    DrawTexture(texture, (int)x, (int)y, White);
+                }
             }
+        }
+    }
+
+    public class GameSave
+    {
+        public Character Character = new();
+        public Map Map = new();
+
+        public GameSave(Character character, Map map)
+        {
+            Character = character;
+            Map = map;
+        }
+
+        public void Execute(string slot)
+        {
+            Game game = new();
+            game.Execute(slot, this);
         }
     }
 }

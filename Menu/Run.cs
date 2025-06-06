@@ -77,21 +77,19 @@ namespace Galaxy_enders.Menu
             try
             {
                 Console.WriteLine($"{DateAndTimeStatus.Execute()} Checking for existing slot...");
-                var game = GetGameSaves.Execute(slot);
-                if (game != null)
+                var gameSave = GetGameSaves.Execute(slot);
+                if (gameSave != null)
                 {
                     Console.WriteLine($"{DateAndTimeStatus.Execute()} Successfully retrieved slot data. Slot {slot} already has a save.");
                     return;
                 }
                 Console.WriteLine($"{DateAndTimeStatus.Execute()} Successfully retrieved slot data. The slot is available.");
 
-                game!.Map = new();
-                game!.Character = new();
-
+                gameSave = new(new(), new());
                 Console.WriteLine($"{DateAndTimeStatus.Execute()} Creating slot...");
-                SaveGame.Execute(slot, game);
+                SaveGame.Execute(slot, gameSave);
                 Console.WriteLine($"{DateAndTimeStatus.Execute()} Game started in slot {slot}!");
-                LaunchGame(slot);
+                RunGame(slot, gameSave);
             }
             catch (Exception ex)
             {
@@ -111,7 +109,7 @@ namespace Galaxy_enders.Menu
                 if (game != null)
                 {
                     Console.WriteLine($"{DateAndTimeStatus.Execute()} Loaded game from slot {slot}.");
-                    LaunchGame(slot);
+                    RunGame(slot, game);
                 }
                 else
                 {
@@ -165,13 +163,9 @@ namespace Galaxy_enders.Menu
             }
         }
 
-        private static void LaunchGame(string slot)
+        private static void RunGame(string slot, Game.GameSave gameSave)
         {
-            var json = System.Text.Json.JsonSerializer.Serialize(slot);
-            File.WriteAllText($"{Environment.CurrentDirectory}/config/current_game_state.json", json);
-
-            Game.Game game = new();
-            game.Execute(slot);
+            gameSave.Execute(slot);
             Environment.Exit(0);
         }
     }
