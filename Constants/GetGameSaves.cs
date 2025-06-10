@@ -4,13 +4,15 @@ namespace Galaxy_enders.Constants
 {
     public static class GetGameSaves
     {
+        private static readonly JsonSerializerOptions _jsonOptions = new() { IncludeFields = true };
+
         public static Game.GameSave? Execute(string slot)
         {
             try
             {
                 var json = File.ReadAllText($"{Environment.CurrentDirectory}/config/game_save_{slot}.json");
                 if (json.Trim() == "{}") { return null; }
-                var save = JsonSerializer.Deserialize<Game.GameSave>(json);
+                Game.GameSave? save = JsonSerializer.Deserialize<Game.GameSave>(json);
                 return save;
             }
             catch (Exception ex)

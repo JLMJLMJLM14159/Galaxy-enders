@@ -20,6 +20,7 @@ namespace Galaxy_enders.Game
 
         public void Execute(string slot, GameSave gameSave)
         {
+
             _slot = slot;
             Character = gameSave.Character;
             Map = gameSave.Map;
@@ -31,7 +32,6 @@ namespace Galaxy_enders.Game
             
             _screenWidth = GetScreenWidth();
             _screenHeight = GetScreenHeight();
-            Console.WriteLine($"screen width {_screenWidth}, screen height {_screenHeight}");
             _divToWidth = _screenWidth / 20;
             _divToHeight = (_screenHeight - 50) / 20;
 
@@ -61,22 +61,12 @@ namespace Galaxy_enders.Game
                         ["boss"] = LoadTexture("Image Files/Icons/Map/boss.png"),
                         ["elite"] = LoadTexture("Image Files/Icons/Map/elite.png"),
                         ["civilisation"] = LoadTexture("Image Files/Icons/Map/civilisation.png"),
-                        ["not_allowed"] = LoadTexture("Image Files/Icons/Map/not_allowed.png"),
-                        ["been_there"] = LoadTexture("Image Files/Icons/Map/been_there.png"),
+                        ["not allowed"] = LoadTexture("Image Files/Icons/Map/not allowed.png"),
+                        ["been there"] = LoadTexture("Image Files/Icons/Map/been there.png"),
                         ["astronaut"] = LoadTexture("Image Files/Icons/Map/astronaut.png")
                     }
                 }
             };
-
-            foreach (var key in _textures["Icons"]["Map"].Keys)
-            {
-                var texture = _textures["Icons"]["Map"][key];
-                var image = LoadImageFromTexture(texture);
-                ImageResize(ref image, _divToWidth, _divToHeight);
-                UnloadTexture(texture);
-                _textures["Icons"]["Map"][key] = LoadTextureFromImage(image);
-                UnloadImage(image);
-            }
         }
 
         private void UnloadTextures()
@@ -91,12 +81,14 @@ namespace Galaxy_enders.Game
         {
             if (IsKeyPressed(Escape))
             {
+                Console.WriteLine($"{DateAndTimeStatus.Execute()} Closing game...");
                 // Quit confirmation would go here
                 CloseWindow();
+                Console.WriteLine($"{DateAndTimeStatus.Execute()} Successfully closed game.");
             }
             else if (IsKeyDown(LeftControl) && IsKeyPressed(S))
             {
-                SaveGame.Execute(_slot!, new(Character, Map));
+                SaveGame.Execute(_slot, new(Character, Map));
             }
             else if (IsKeyPressed(M)) { _stage = _stage == "map" ? "main" : "map"; }
         }
@@ -129,20 +121,16 @@ namespace Galaxy_enders.Game
         private void DrawMap()
         {
             DrawRectangle(0, 0, _screenWidth, 50, White);
-
-            float locationSquareWidth = _screenWidth / 20f;
-            float locationSquareHeight = (_screenHeight - 50) / 20f;
-
             for (int i = 0; i < 20; i++)
             {
                 DrawLineV(
-                    new System.Numerics.Vector2(i * locationSquareWidth, 50),
-                    new System.Numerics.Vector2(i * locationSquareWidth, _screenHeight),
+                    new System.Numerics.Vector2(i * _divToWidth, 50),
+                    new System.Numerics.Vector2(i * _divToWidth, _screenHeight),
                     Green
                 );
                 DrawLineV(
-                    new System.Numerics.Vector2(0, 50 + i * locationSquareHeight),
-                    new System.Numerics.Vector2(_screenWidth, 50 + i * locationSquareHeight),
+                    new System.Numerics.Vector2(0, 50 + i * _divToHeight),
+                    new System.Numerics.Vector2(_screenWidth, 50 + i * _divToHeight),
                     Green
                 );
             }
@@ -158,21 +146,21 @@ namespace Galaxy_enders.Game
                 Green
             );
 
-            var currentSection = Map!.Sections[Map.FindSection(Character!)];
-            var user = Character;
+            var currentSection = Map.Sections[Map.FindSection(Character)];
+            var character = Character;
 
-            foreach (var kvp in currentSection.Locations)
+            foreach (KeyValuePair<string, Location> kvp in currentSection.Locations)
             {
-                var coord = kvp.Key;
-                var loc = kvp.Value;
-                var parts = coord.Split(' ');
-                var i = int.Parse(parts[0]);
-                var j = int.Parse(parts[1]);
+                string coord = kvp.Key;
+                Location loc = kvp.Value;
+                string[] parts = coord.Split(' ');
+                int i = int.Parse(parts[0]);
+                int j = int.Parse(parts[1]);
 
                 if (loc.WhatsThere != "empty")
                 {
                     string textureKey;
-                    if (coord == user!.Coord)
+                    if (coord == character.Coord)
                     {
                         textureKey = "astronaut";
                     }
@@ -182,13 +170,17 @@ namespace Galaxy_enders.Game
                     }
                     else
                     {
-                        textureKey = "been_there";
+                        textureKey = "been there";
                     }
 
                     var texture = _textures["Icons"]["Map"][textureKey];
-                    var x = i * locationSquareWidth + (locationSquareWidth - texture.Width) / 2;
-                    var y = 50 + j * locationSquareHeight + (locationSquareHeight - texture.Height) / 2;
-                    DrawTexture(texture, (int)x, (int)y, White);
+
+                    float scale = Math.Min((float)_divToWidth / texture.Width, (float)_divToHeight / texture.Height) * (float)0.9;
+                    int drawWidth = (int)(texture.Width * scale);
+                    int drawHeight = (int)(texture.Height * scale);
+                    int x = i * _divToWidth + (_divToWidth - drawWidth) / 2;
+                    int y = 50 + j * _divToHeight + (_divToHeight - drawHeight) / 2;
+                    DrawTextureEx(texture, new System.Numerics.Vector2(x, y), 0, scale, White);
                 }
             }
         }
@@ -196,8 +188,10 @@ namespace Galaxy_enders.Game
 
     public class GameSave
     {
-        public Character Character = new();
-        public Map Map = new();
+        public Character Character = null!;
+        public Map Map = null!;
+
+        public GameSave() {}
 
         public GameSave(Character character, Map map)
         {

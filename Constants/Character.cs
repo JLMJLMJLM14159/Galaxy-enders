@@ -12,8 +12,18 @@ namespace Galaxy_enders.Constants
         public List<string> Artifacts { get; set; }
         public List<string> Inventory { get; set; }
 
-        public Character(int howFarOut, int placement, string coord, int hp, int maxHp, int gold, 
-                   List<string> potions, List<string> artifacts, List<string> inventory)
+        public Character
+        (
+            int howFarOut,
+            int placement,
+            string coord,
+            int hp,
+            int maxHp,
+            int gold,
+            List<string> potions,
+            List<string> artifacts,
+            List<string> inventory
+        )
         {
             HowFarOut = howFarOut;
             Placement = placement;
@@ -42,7 +52,8 @@ namespace Galaxy_enders.Constants
 
         public void Tp(int howFarOut, int placement)
         {
-            // define tp-ing
+            HowFarOut = howFarOut;
+            Placement = placement;
         }
     }
 }

@@ -44,26 +44,34 @@ namespace Galaxy_enders.Menu
 
                 while (true)
                 {
-                    var slotInput = Console.ReadLine();
-                    if (slotInput != null)
+                    try
                     {
-                        slot = int.Parse(slotInput);
+                        var slotInput = Console.ReadLine();
+                        if (slotInput != null)
+                        {
+                            slot = int.Parse(slotInput);
 
-                        if (slot > 3 || slot < 1)
+                            if (slot > 3 || slot < 1)
+                            {
+                                Console.WriteLine("Please choose a number from 1-3, which is the slot you want to create/load/delete.");
+                                continue;
+                            }
+
+                            break;
+                        }
+                        else
                         {
                             Console.WriteLine("Please choose a number from 1-3, which is the slot you want to create/load/delete.");
-                            continue;
                         }
-
-                        break;
                     }
-                    else
+                    catch (FormatException)
                     {
                         Console.WriteLine("Please choose a number from 1-3, which is the slot you want to create/load/delete.");
                     }
                 }
             }
 
+            Console.Clear();
             if (option == 1) { StartNewGame(slot); }
             else if (option == 2) { LoadGame(slot); }
             else if (option == 3) { DeleteGame(slot); }
@@ -72,7 +80,7 @@ namespace Galaxy_enders.Menu
 
         private static void StartNewGame(int intslot)
         {
-            Console.WriteLine($"{DateAndTimeStatus.Execute()} Starting new game...");
+            Console.WriteLine($"{DateAndTimeStatus.Execute()} Starting new game on slot {intslot.ToString()}...");
             string slot = intslot.ToString();
             try
             {
@@ -80,8 +88,9 @@ namespace Galaxy_enders.Menu
                 var gameSave = GetGameSaves.Execute(slot);
                 if (gameSave != null)
                 {
-                    Console.WriteLine($"{DateAndTimeStatus.Execute()} Successfully retrieved slot data. Slot {slot} already has a save.");
-                    return;
+                    Console.WriteLine($"{DateAndTimeStatus.Execute()} Successfully retrieved slot data. Slot {slot} already has a save. Press any key to continue.");
+                    Console.ReadKey();
+                    Environment.Exit(0);
                 }
                 Console.WriteLine($"{DateAndTimeStatus.Execute()} Successfully retrieved slot data. The slot is available.");
 
@@ -93,7 +102,7 @@ namespace Galaxy_enders.Menu
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"{DateAndTimeStatus.Execute()} Error starting new game: {ex.Message}");
+                Console.WriteLine($"{DateAndTimeStatus.Execute()} Error starting new game: {ex.Message}. Press any key to continue.");
                 Console.ReadKey();
                 Environment.Exit(1);
             }
@@ -101,6 +110,8 @@ namespace Galaxy_enders.Menu
 
         private static void LoadGame(int intslot)
         {
+            
+            Console.WriteLine($"{DateAndTimeStatus.Execute()} Loading game from slot {intslot.ToString()}...");
             string slot = intslot.ToString();
             try
             {
@@ -113,19 +124,22 @@ namespace Galaxy_enders.Menu
                 }
                 else
                 {
-                    Console.WriteLine($"{DateAndTimeStatus.Execute()} No save found in slot {slot}.");
+                    Console.WriteLine($"{DateAndTimeStatus.Execute()} No save found in slot {slot}. Press any key to continue.");
                     Console.ReadKey();
+                    Environment.Exit(0);
                 }
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"{DateAndTimeStatus.Execute()} Error loading game: {ex.Message}");
+                Console.WriteLine($"{DateAndTimeStatus.Execute()} Error loading game: {ex.Message}. Press any key to continue.");
                 Console.ReadKey();
+                Environment.Exit(1);
             }
         }
 
         private static void DeleteGame(int intslot)
         {
+            Console.WriteLine($"{DateAndTimeStatus.Execute()} Deleting game in slot {intslot.ToString()}...");
             string slot = intslot.ToString();
             try
             {
@@ -166,7 +180,6 @@ namespace Galaxy_enders.Menu
         private static void RunGame(string slot, Game.GameSave gameSave)
         {
             gameSave.Execute(slot);
-            Environment.Exit(0);
         }
     }
 }

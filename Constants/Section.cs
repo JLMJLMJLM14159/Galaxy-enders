@@ -15,7 +15,7 @@ namespace Galaxy_enders.Constants
             Placement = placement;
             Locations = [];
 
-            var random = new Random();
+            Random random = new();
             string[] options = [ "empty", "mystery", "merchant", "civilisation", "elite" ];
             double[] weights = [ 0.75, 0.1, 0.04, 0.04, 0.07 ];
 
