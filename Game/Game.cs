@@ -56,14 +56,14 @@ namespace Galaxy_enders.Game
                 {
                     ["Map"] = new Dictionary<string, Texture2D>
                     {
-                        ["merchant"] = LoadTexture("Image Files/Icons/Map/merchant.png"),
-                        ["mystery"] = LoadTexture("Image Files/Icons/Map/mystery.png"),
-                        ["boss"] = LoadTexture("Image Files/Icons/Map/boss.png"),
-                        ["elite"] = LoadTexture("Image Files/Icons/Map/elite.png"),
-                        ["civilisation"] = LoadTexture("Image Files/Icons/Map/civilisation.png"),
-                        ["not allowed"] = LoadTexture("Image Files/Icons/Map/not allowed.png"),
-                        ["been there"] = LoadTexture("Image Files/Icons/Map/been there.png"),
-                        ["astronaut"] = LoadTexture("Image Files/Icons/Map/astronaut.png")
+                        ["merchant"] = LoadTexture("./Image Files/Icons/Map/merchant.png"),
+                        ["mystery"] = LoadTexture("./Image Files/Icons/Map/mystery.png"),
+                        ["boss"] = LoadTexture("./Image Files/Icons/Map/boss.png"),
+                        ["elite"] = LoadTexture("./Image Files/Icons/Map/elite.png"),
+                        ["civilisation"] = LoadTexture("./Image Files/Icons/Map/civilisation.png"),
+                        ["not allowed"] = LoadTexture("./Image Files/Icons/Map/not allowed.png"),
+                        ["been there"] = LoadTexture("./Image Files/Icons/Map/been there.png"),
+                        ["spaceship"] = LoadTexture("./Image Files/Icons/Map/spaceship.png")
                     }
                 }
             };
@@ -136,13 +136,18 @@ namespace Galaxy_enders.Game
             }
 
             DrawLineV(
-                new System.Numerics.Vector2(0, _screenHeight - 1),
-                new System.Numerics.Vector2(_screenWidth - 1, _screenHeight - 1),
+                new System.Numerics.Vector2(1, 50),
+                new System.Numerics.Vector2(1, _screenHeight),
                 Green
             );
             DrawLineV(
-                new System.Numerics.Vector2(_screenWidth - 1, 50),
-                new System.Numerics.Vector2(_screenWidth - 1, _screenHeight - 1),
+                new System.Numerics.Vector2(1, _screenHeight),
+                new System.Numerics.Vector2(_screenWidth, _screenHeight),
+                Green
+            );
+            DrawLineV(
+                new System.Numerics.Vector2(_screenWidth, 50),
+                new System.Numerics.Vector2(_screenWidth, _screenHeight),
                 Green
             );
 
@@ -157,14 +162,14 @@ namespace Galaxy_enders.Game
                 int i = int.Parse(parts[0]);
                 int j = int.Parse(parts[1]);
 
-                if (loc.WhatsThere != "empty")
+                string? textureKey = null;
+                if (coord == character.Coord)
                 {
-                    string textureKey;
-                    if (coord == character.Coord)
-                    {
-                        textureKey = "astronaut";
-                    }
-                    else if (!loc.BeenThere)
+                    textureKey = "spaceship";
+                }
+                else if (loc.WhatsThere != "empty")
+                {
+                    if (!loc.BeenThere)
                     {
                         textureKey = loc.WhatsThere;
                     }
@@ -172,7 +177,10 @@ namespace Galaxy_enders.Game
                     {
                         textureKey = "been there";
                     }
+                }
 
+                if (textureKey != null)
+                {
                     var texture = _textures["Icons"]["Map"][textureKey];
 
                     float scale = Math.Min((float)_divToWidth / texture.Width, (float)_divToHeight / texture.Height) * (float)0.9;

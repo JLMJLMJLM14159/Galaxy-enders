@@ -12,7 +12,7 @@ namespace Galaxy_enders.Constants
             {
                 var json = File.ReadAllText($"{Environment.CurrentDirectory}/config/game_save_{slot}.json");
                 if (json.Trim() == "{}") { return null; }
-                Game.GameSave? save = JsonSerializer.Deserialize<Game.GameSave>(json);
+                Game.GameSave? save = JsonSerializer.Deserialize<Game.GameSave>(json, _jsonOptions);
                 return save;
             }
             catch (Exception ex)

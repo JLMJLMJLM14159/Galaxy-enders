@@ -53,7 +53,7 @@ namespace Galaxy_enders.Menu
 
                             if (slot > 3 || slot < 1)
                             {
-                                Console.WriteLine("Please choose a number from 1-3, which is the slot you want to create/load/delete.");
+                                Console.WriteLine($"Please choose a number from 1-3, which is the slot you want to {((option == 1) ? "save" : (option == 2) ? "load" : "delete")}.");
                                 continue;
                             }
 
@@ -146,20 +146,18 @@ namespace Galaxy_enders.Menu
                 var game = GetGameSaves.Execute(slot);
                 if (game != null)
                 {
-                    Console.Write($"Are you sure you want to delete save in slot {slot}? (Y/n): ");
-                    var confirm = Console.ReadLine();
-                    if (confirm?.ToLower() == "y")
+                    while (true)
                     {
-                        File.Delete($"{Environment.CurrentDirectory}/config/game_save_{slot}.json");
-                        Console.WriteLine($"{DateAndTimeStatus.Execute()} Save in slot {slot} deleted.");
-                    }
-                    else
-                    {
-                        if (confirm?.ToLower() != "n")
+                        Console.Write($"Are you sure you want to delete save in slot {slot}? (Y/n): ");
+                        var confirm = Console.ReadLine();
+                        if (confirm?.ToLower() == "y")
                         {
-                            Console.WriteLine("Type y or n.");
+                            File.WriteAllText($"{Environment.CurrentDirectory}/config/game_save_{slot}.json", "{}");
+                            Console.WriteLine($"{DateAndTimeStatus.Execute()} Save in slot {slot} deleted.");
+                            break;
                         }
-                        Environment.Exit(0);
+                        else if (confirm?.ToLower() != "n") { Console.WriteLine("Type y or n."); }
+                        else { Console.WriteLine("Type y or n."); }
                     }
                 }
                 else
