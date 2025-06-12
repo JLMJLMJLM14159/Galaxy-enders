@@ -5,6 +5,8 @@ using System.Diagnostics;
 using static Raylib_cs.Raylib;
 using static Raylib_cs.KeyboardKey;
 using static Raylib_cs.Color;
+using static Raylib_cs.MouseCursor;
+using System.Security.Cryptography;
 
 namespace Galaxy_enders.Game
 {
@@ -13,6 +15,7 @@ namespace Galaxy_enders.Game
         public Character Character = null!;
         public Map Map = null!;
         private string _stage = "main";
+        private string? _prevStage = null;
         private string _slot = null!;
         private Vector2 _mousePos = GetMousePosition();
         private Dictionary<string, Dictionary<string, Dictionary<string, Texture2D>>> _textures = [];
@@ -53,6 +56,15 @@ namespace Galaxy_enders.Game
                 else if (_stage == "map") { DrawMap(); HandleMapInput(); }
 
                 EndDrawing();
+
+                if (_stage != _prevStage)
+                {
+                    if (_stage == "main") { SetMouseCursor(Arrow); }
+                    if (_stage == "map") { SetMouseCursor(Crosshair); }
+                    if (_stage == "inventory") { SetMouseCursor(PointingHand); }
+
+                    _prevStage = _stage;
+                }
             }
         }
 
@@ -119,6 +131,8 @@ namespace Galaxy_enders.Game
                 {
                     Map.Sections[Map.FindSection(Character)!.Value].Locations[Character.Coord].ChangeBeenThere(true);
                     Character.GoSomewhere(Map.Sections[Map.FindSection(Character)!.Value].HowFarOut, Map.Sections[Map.FindSection(Character)!.Value].Placement, $"{i} {j}");
+
+                    _stage = "main";
                 }
             }
         }
@@ -189,7 +203,7 @@ namespace Galaxy_enders.Game
                 {
                     var texture = _textures["Icons"]["Map"][textureKey];
 
-                    float scale = Math.Min(_divToWidth / texture.Width, _divToHeight / texture.Height) * (float)0.9;
+                    float scale = Math.Min(_divToWidth / texture.Width, _divToHeight / texture.Height) * 0.9f;
                     float drawWidth = texture.Width * scale;
                     float drawHeight = texture.Height * scale;
                     float x = i * _divToWidth + (_divToWidth - drawWidth) / 2;
@@ -201,9 +215,8 @@ namespace Galaxy_enders.Game
 
         private void DrawQuitConfirmationDialouge()
         {
+            _prevStage = null;
             bool userConfirmedQuit = false;
-            Stopwatch stopwatch = new();
-            stopwatch.Start();
 
             while (IsKeyDown(Escape))
             {
@@ -219,6 +232,8 @@ namespace Galaxy_enders.Game
                 );
                 EndDrawing();
             }
+
+            SetMouseCursor(PointingHand);
 
             while (true)
             {
@@ -266,7 +281,7 @@ namespace Galaxy_enders.Game
                     break;
                 }
 
-                    if (IsKeyPressed(Escape)) { break; }
+                if (IsKeyPressed(Escape)) { break; }
 
                 EndDrawing();
             }

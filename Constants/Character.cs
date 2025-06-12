@@ -9,6 +9,10 @@ namespace Galaxy_enders.Constants
         public int Xp { get; set; }
         public int Hp { get; set; }
         public int MaxHp { get; set; }
+        public float AttackMultiplier { get; set; }
+        public float ArmourMultiplier { get; set; }
+        public float SpeedMultiplier { get; set; }
+        public float RangeMultiplier { get; set; }
         public int Gold { get; set; }
         public List<string> Potions { get; set; }
         public List<string> Artifacts { get; set; }
@@ -23,6 +27,10 @@ namespace Galaxy_enders.Constants
             int xp,
             int hp,
             int maxHp,
+            float attackMultiplier,
+            float armourMultiplier,
+            float speedMultiplier,
+            float rangeMultiplier,
             int gold,
             List<string> potions,
             List<string> artifacts,
@@ -36,6 +44,10 @@ namespace Galaxy_enders.Constants
             Xp = xp;
             Hp = hp;
             MaxHp = maxHp;
+            AttackMultiplier = attackMultiplier;
+            ArmourMultiplier = armourMultiplier;
+            SpeedMultiplier = speedMultiplier;
+            RangeMultiplier = rangeMultiplier;
             Gold = gold;
             Potions = potions;
             Artifacts = artifacts;
@@ -52,6 +64,10 @@ namespace Galaxy_enders.Constants
             Xp = 0;
             Hp = 500;
             MaxHp = 500;
+            AttackMultiplier = 1.0f;
+            ArmourMultiplier = 1.0f;
+            SpeedMultiplier = 1.0f;
+            RangeMultiplier = 1.0f;
             Gold = 100;
             Potions = [];
             Artifacts = [];
