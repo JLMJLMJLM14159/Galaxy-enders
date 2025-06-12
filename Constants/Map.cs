@@ -19,7 +19,7 @@ namespace Galaxy_enders.Constants
             Sections.Add(section);
         }
 
-        public int FindSection(Character character)
+        public int? FindSection(Character character)
         {
             foreach (Section section in Sections)
             {
@@ -29,7 +29,7 @@ namespace Galaxy_enders.Constants
                     return Sections.IndexOf(section);
                 }
             }
-            return 0;
+            return null;
         }
     }
 }

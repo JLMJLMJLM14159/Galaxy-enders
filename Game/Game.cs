@@ -1,6 +1,7 @@
 using Raylib_cs;
 using Galaxy_enders.Constants;
 using System.Numerics;
+using System.Diagnostics;
 using static Raylib_cs.Raylib;
 using static Raylib_cs.KeyboardKey;
 using static Raylib_cs.Color;
@@ -15,6 +16,7 @@ namespace Galaxy_enders.Game
         private string _slot = null!;
         private Vector2 _mousePos = GetMousePosition();
         private Dictionary<string, Dictionary<string, Dictionary<string, Texture2D>>> _textures = [];
+        private Stopwatch _stopwatch = new();
         private float _screenWidth;
         private float _screenHeight;
         private float _divToWidth;
@@ -22,7 +24,7 @@ namespace Galaxy_enders.Game
 
         public void Execute(string slot, GameSave gameSave)
         {
-
+            _stopwatch.Start();
             _slot = slot;
             Character = gameSave.Character;
             Map = gameSave.Map;
@@ -68,7 +70,6 @@ namespace Galaxy_enders.Game
                         ["elite"] = LoadTexture("./Image Files/Icons/Map/elite.png"),
                         ["civilisation"] = LoadTexture("./Image Files/Icons/Map/civilisation.png"),
                         ["not allowed"] = LoadTexture("./Image Files/Icons/Map/not allowed.png"),
-                        ["been there"] = LoadTexture("./Image Files/Icons/Map/been there.png"),
                         ["spaceship"] = LoadTexture("./Image Files/Icons/Map/spaceship.png")
                     }
                 }
@@ -96,11 +97,30 @@ namespace Galaxy_enders.Game
         public void HandleMapInput()
         {
             if (IsKeyPressed(Escape)) { DrawQuitConfirmationDialouge(); }
-            if (IsMouseButtonDown(MouseButton.Left))
+            if (IsKeyPressed(M)) { _stage = "main"; }
+            if (IsMouseButtonDown(MouseButton.Left) && _mousePos.Y >= 50)
             {
-                if (_mousePos.Y < 50) { return; }
+                int i = (int)(_mousePos.X / _divToWidth);
+                int j = (int)((_mousePos.Y - 50) / _divToHeight);
+
+                i = Math.Clamp(i, 0, 19);
+                j = Math.Clamp(j, 0, 19);
+
+                if (
+                    Character.Coord == $"{i - 1} {j - 1}" ||
+                    Character.Coord == $"{i} {j - 1}" ||
+                    Character.Coord == $"{i + 1} {j - 1}" ||
+                    Character.Coord == $"{i + 1} {j}" ||
+                    Character.Coord == $"{i + 1} {j + 1}" ||
+                    Character.Coord == $"{i} {j + 1}" ||
+                    Character.Coord == $"{i - 1} {j + 1}" ||
+                    Character.Coord == $"{i - 1} {j}"
+                )
+                {
+                    Map.Sections[Map.FindSection(Character)!.Value].Locations[Character.Coord].ChangeBeenThere(true);
+                    Character.GoSomewhere(Map.Sections[Map.FindSection(Character)!.Value].HowFarOut, Map.Sections[Map.FindSection(Character)!.Value].Placement, $"{i} {j}");
+                }
             }
-            else if (IsKeyPressed(M)) { _stage = "main"; }
         }
 
         private void DrawMainScreen()
@@ -146,32 +166,23 @@ namespace Galaxy_enders.Game
                 Green
             );
 
-            var currentSection = Map.Sections[Map.FindSection(Character)];
+            var currentSection = Map.Sections[Map.FindSection(Character)!.Value];
             var character = Character;
 
             foreach (KeyValuePair<string, Location> kvp in currentSection.Locations)
             {
                 string coord = kvp.Key;
                 Location loc = kvp.Value;
-                string[] parts = coord.Split(' ');
-                int i = int.Parse(parts[0]);
-                int j = int.Parse(parts[1]);
+                var (i, j) = DecodeCoord.Execute(coord);
 
                 string? textureKey = null;
                 if (coord == character.Coord)
                 {
                     textureKey = "spaceship";
                 }
-                else if (loc.WhatsThere != "empty")
+                else if (loc.WhatsThere != "empty" && !loc.BeenThere)
                 {
-                    if (!loc.BeenThere)
-                    {
-                        textureKey = loc.WhatsThere;
-                    }
-                    else
-                    {
-                        textureKey = "been there";
-                    }
+                    textureKey = loc.WhatsThere;
                 }
 
                 if (textureKey != null)
@@ -191,6 +202,23 @@ namespace Galaxy_enders.Game
         private void DrawQuitConfirmationDialouge()
         {
             bool userConfirmedQuit = false;
+            Stopwatch stopwatch = new();
+            stopwatch.Start();
+
+            while (IsKeyDown(Escape))
+            {
+                BeginDrawing();
+                ClearBackground(Black);
+                DrawText(
+                    "Please release Escape...",
+                    (int)(_screenWidth / 2 -
+                    MeasureText("Please release Escape...", 50) / 2),
+                    (int)(_screenHeight / 2 - 20),
+                    50,
+                    White
+                );
+                EndDrawing();
+            }
 
             while (true)
             {
@@ -210,8 +238,26 @@ namespace Galaxy_enders.Game
                     Green
                 );
 
-                DrawText("Quit", (int)_screenWidth / 4 * 3 - MeasureText("Quit", 50) / 2, (int)_screenHeight / 2 -  MeasureText("Quit", 50) / 2,  MeasureText("Quit", 50), Black);
-                DrawText("Cancel", (int)_screenWidth / 4 - MeasureText("Cancel", 50) / 2, (int)_screenHeight / 2 -  MeasureText("Cancel", 50) / 2,  MeasureText("Cancel", 50), White);
+                int fontSize = 50;
+                int quitWidth = MeasureText("Quit", fontSize);
+                int cancelWidth = MeasureText("Cancel", fontSize);
+
+                DrawText(
+                    "Quit",
+                    (int)(_screenWidth * 3 / 4 - quitWidth / 2),
+                    (int)(_screenHeight / 2 - fontSize / 2),
+                    fontSize,
+                    Black
+                );
+
+                DrawText(
+                    "Cancel",
+                    (int)(_screenWidth / 4 - cancelWidth / 2),
+                    (int)(_screenHeight / 2 - fontSize / 2),
+                    fontSize,
+                    White
+                );
+
                 if (IsMouseButtonDown(MouseButton.Left))
                 {
                     if (_mousePos.X > _screenWidth / 2)
@@ -219,6 +265,8 @@ namespace Galaxy_enders.Game
 
                     break;
                 }
+
+                    if (IsKeyPressed(Escape)) { break; }
 
                 EndDrawing();
             }

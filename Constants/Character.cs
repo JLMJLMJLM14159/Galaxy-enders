@@ -58,10 +58,11 @@ namespace Galaxy_enders.Constants
             Inventory = [];
         }
 
-        public void Tp(int howFarOut, int placement)
+        public void GoSomewhere(int howFarOut, int placement, string coord)
         {
             HowFarOut = howFarOut;
             Placement = placement;
+            Coord = coord;
         }
     }
 }
