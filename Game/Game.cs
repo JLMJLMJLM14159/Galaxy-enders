@@ -210,11 +210,13 @@ namespace Galaxy_enders.Game
                     Green
                 );
 
+                DrawText("Quit", (int)_screenWidth / 4 * 3 - MeasureText("Quit", 50) / 2, (int)_screenHeight / 2 -  MeasureText("Quit", 50) / 2,  MeasureText("Quit", 50), Black);
+                DrawText("Cancel", (int)_screenWidth / 4 - MeasureText("Cancel", 50) / 2, (int)_screenHeight / 2 -  MeasureText("Cancel", 50) / 2,  MeasureText("Cancel", 50), White);
                 if (IsMouseButtonDown(MouseButton.Left))
                 {
                     if (_mousePos.X > _screenWidth / 2)
                     { userConfirmedQuit = true; }
-                    
+
                     break;
                 }
 
