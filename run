@@ -1,4 +1,0 @@
-dotnet build
-cd bin/Debug/net9.0
-dotnet Galaxy-enders.dll
-cd ../../..

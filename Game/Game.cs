@@ -1,5 +1,6 @@
 using Raylib_cs;
 using Galaxy_enders.Constants;
+using System.Numerics;
 using static Raylib_cs.Raylib;
 using static Raylib_cs.KeyboardKey;
 using static Raylib_cs.Color;
@@ -12,11 +13,12 @@ namespace Galaxy_enders.Game
         public Map Map = null!;
         private string _stage = "main";
         private string _slot = null!;
+        private Vector2 _mousePos = GetMousePosition();
         private Dictionary<string, Dictionary<string, Dictionary<string, Texture2D>>> _textures = [];
-        private int _screenWidth;
-        private int _screenHeight;
-        private int _divToWidth;
-        private int _divToHeight;
+        private float _screenWidth;
+        private float _screenHeight;
+        private float _divToWidth;
+        private float _divToHeight;
 
         public void Execute(string slot, GameSave gameSave)
         {
@@ -29,7 +31,8 @@ namespace Galaxy_enders.Game
             SetTraceLogLevel(TraceLogLevel.Warning);
             InitWindow(0, 0, "Galaxy Enders");
             SetTargetFPS(60);
-            
+            SetExitKey(Null);
+
             _screenWidth = GetScreenWidth();
             _screenHeight = GetScreenHeight();
             _divToWidth = _screenWidth / 20;
@@ -39,13 +42,16 @@ namespace Galaxy_enders.Game
 
             while (!WindowShouldClose())
             {
-                HandleInput();
-                Render();
-            }
+                _mousePos = GetMousePosition();
 
-            UnloadTextures();
-            SaveGame.Execute(_slot, new(Character, Map));
-            CloseWindow();
+                BeginDrawing();
+                ClearBackground(Black);
+
+                if (_stage == "main") { DrawMainScreen(); HandleMainInput(); }
+                else if (_stage == "map") { DrawMap(); HandleMapInput(); }
+
+                EndDrawing();
+            }
         }
 
         private void LoadTextures()
@@ -77,37 +83,24 @@ namespace Galaxy_enders.Game
             { UnloadTexture(texture); }
         }
 
-        private void HandleInput()
+        private void HandleMainInput()
         {
-            if (IsKeyPressed(Escape))
-            {
-                Console.WriteLine($"{DateAndTimeStatus.Execute()} Closing game...");
-                // Quit confirmation would go here
-                CloseWindow();
-                Console.WriteLine($"{DateAndTimeStatus.Execute()} Successfully closed game.");
-            }
+            if (IsKeyPressed(Escape)) { DrawQuitConfirmationDialouge(); }
             else if (IsKeyDown(LeftControl) && IsKeyPressed(S))
             {
                 SaveGame.Execute(_slot, new(Character, Map));
             }
-            else if (IsKeyPressed(M)) { _stage = _stage == "map" ? "main" : "map"; }
+            else if (IsKeyPressed(M)) { _stage = "map"; }
         }
 
-        private void Render()
+        public void HandleMapInput()
         {
-            BeginDrawing();
-            ClearBackground(Black);
-
-            if (_stage == "main")
+            if (IsKeyPressed(Escape)) { DrawQuitConfirmationDialouge(); }
+            if (IsMouseButtonDown(MouseButton.Left))
             {
-                DrawMainScreen();
+                if (_mousePos.Y < 50) { return; }
             }
-            else if (_stage == "map")
-            {
-                DrawMap();
-            }
-
-            EndDrawing();
+            else if (IsKeyPressed(M)) { _stage = "main"; }
         }
 
         private void DrawMainScreen()
@@ -115,39 +108,41 @@ namespace Galaxy_enders.Game
             var text = "Press 'M' to open map, 'CTRL + S' to save, or 'ESC' to quit.";
             var fontSize = 50;
             var textWidth = MeasureText(text, fontSize);
-            DrawText(text, _screenWidth / 2 - textWidth / 2, _screenHeight / 2 - fontSize / 2, fontSize, White);
+            DrawText(text, (int)_screenWidth / 2 - textWidth / 2, (int)_screenHeight / 2 - fontSize / 2, fontSize, White);
         }
 
         private void DrawMap()
         {
-            DrawRectangle(0, 0, _screenWidth, 50, White);
+            DrawRectangle(0, 0, (int)_screenWidth, 50, White);
             for (int i = 0; i < 20; i++)
             {
+                float x = i * _divToWidth;
                 DrawLineV(
-                    new System.Numerics.Vector2(i * _divToWidth, 50),
-                    new System.Numerics.Vector2(i * _divToWidth, _screenHeight),
+                    new Vector2(x, 50f),
+                    new Vector2(x, _screenHeight),
                     Green
                 );
+                float y = 50f + i * _divToHeight;
                 DrawLineV(
-                    new System.Numerics.Vector2(0, 50 + i * _divToHeight),
-                    new System.Numerics.Vector2(_screenWidth, 50 + i * _divToHeight),
+                    new Vector2(0f, y),
+                    new Vector2(_screenWidth, y),
                     Green
                 );
             }
 
             DrawLineV(
-                new System.Numerics.Vector2(1, 50),
-                new System.Numerics.Vector2(1, _screenHeight),
+                new Vector2(1, 50),
+                new Vector2(1, _screenHeight),
                 Green
             );
             DrawLineV(
-                new System.Numerics.Vector2(1, _screenHeight),
-                new System.Numerics.Vector2(_screenWidth, _screenHeight),
+                new Vector2(1, _screenHeight),
+                new Vector2(_screenWidth, _screenHeight),
                 Green
             );
             DrawLineV(
-                new System.Numerics.Vector2(_screenWidth, 50),
-                new System.Numerics.Vector2(_screenWidth, _screenHeight),
+                new Vector2(_screenWidth, 50),
+                new Vector2(_screenWidth, _screenHeight),
                 Green
             );
 
@@ -183,13 +178,56 @@ namespace Galaxy_enders.Game
                 {
                     var texture = _textures["Icons"]["Map"][textureKey];
 
-                    float scale = Math.Min((float)_divToWidth / texture.Width, (float)_divToHeight / texture.Height) * (float)0.9;
-                    int drawWidth = (int)(texture.Width * scale);
-                    int drawHeight = (int)(texture.Height * scale);
-                    int x = i * _divToWidth + (_divToWidth - drawWidth) / 2;
-                    int y = 50 + j * _divToHeight + (_divToHeight - drawHeight) / 2;
-                    DrawTextureEx(texture, new System.Numerics.Vector2(x, y), 0, scale, White);
+                    float scale = Math.Min(_divToWidth / texture.Width, _divToHeight / texture.Height) * (float)0.9;
+                    float drawWidth = texture.Width * scale;
+                    float drawHeight = texture.Height * scale;
+                    float x = i * _divToWidth + (_divToWidth - drawWidth) / 2;
+                    float y = 50 + j * _divToHeight + (_divToHeight - drawHeight) / 2;
+                    DrawTextureEx(texture, new Vector2(x, y), 0, scale, White);
                 }
+            }
+        }
+
+        private void DrawQuitConfirmationDialouge()
+        {
+            bool userConfirmedQuit = false;
+
+            while (true)
+            {
+                _mousePos = GetMousePosition();
+
+                BeginDrawing();
+                ClearBackground(Black);
+
+                DrawRectangleV(
+                    new Vector2(0, 0),
+                    new Vector2(_screenWidth / 2, _screenHeight),
+                    Red
+                );
+                DrawRectangleV(
+                    new Vector2(_screenWidth / 2, 0),
+                    new Vector2(_screenWidth / 2, _screenHeight),
+                    Green
+                );
+
+                if (IsMouseButtonDown(MouseButton.Left))
+                {
+                    if (_mousePos.X > _screenWidth / 2)
+                    { userConfirmedQuit = true; }
+                    
+                    break;
+                }
+
+                EndDrawing();
+            }
+
+            if (userConfirmedQuit)
+            {
+                SaveGame.Execute(_slot, new(Character, Map));
+                UnloadTextures();
+                CloseWindow();
+                Console.WriteLine($"{DateAndTimeStatus.Execute()} Successfully closed game.");
+                Environment.Exit(0);
             }
         }
     }
