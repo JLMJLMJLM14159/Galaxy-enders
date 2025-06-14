@@ -8,7 +8,6 @@ namespace Galaxy_enders
         static void Main(string[] args)
         {
             FileCheck.Execute();
-
             Run.Execute();
         }
     }

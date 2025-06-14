@@ -95,6 +95,7 @@ namespace Galaxy_enders.Menu
                 Console.WriteLine($"{DateAndTimeStatus.Execute()} Successfully retrieved slot data. The slot is available.");
 
                 gameSave = new(new(), new());
+                gameSave.Character.CharacterType = AskForCharacterType.Execute();
                 Console.WriteLine($"{DateAndTimeStatus.Execute()} Creating slot...");
                 SaveGame.Execute(slot, gameSave);
                 Console.WriteLine($"{DateAndTimeStatus.Execute()} Game started in slot {slot}!");

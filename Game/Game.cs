@@ -61,7 +61,6 @@ namespace Galaxy_enders.Game
                 {
                     if (_stage == "main") { SetMouseCursor(Arrow); }
                     if (_stage == "map") { SetMouseCursor(Crosshair); }
-                    if (_stage == "inventory") { SetMouseCursor(PointingHand); }
 
                     _prevStage = _stage;
                 }
@@ -82,7 +81,10 @@ namespace Galaxy_enders.Game
                         ["elite"] = LoadTexture("./Image Files/Icons/Map/elite.png"),
                         ["civilisation"] = LoadTexture("./Image Files/Icons/Map/civilisation.png"),
                         ["not allowed"] = LoadTexture("./Image Files/Icons/Map/not allowed.png"),
-                        ["spaceship"] = LoadTexture("./Image Files/Icons/Map/spaceship.png")
+                        ["fightership"] = LoadTexture("./Image Files/Icons/Map/fightership.png"),
+                        ["tankship"] = LoadTexture("./Image Files/Icons/Map/tankship.png"),
+                        ["rogueship"] = LoadTexture("./Image Files/Icons/Map/rogueship.png"),
+                        ["shootership"] = LoadTexture("./Image Files/Icons/Map/shootership.png"),
                     }
                 }
             };
@@ -129,17 +131,19 @@ namespace Galaxy_enders.Game
                     Character.Coord == $"{i - 1} {j}"
                 )
                 {
-                    Map.Sections[Map.FindSection(Character)!.Value].Locations[Character.Coord].ChangeBeenThere(true);
+                    Map.Sections[Map.FindSection(Character)!.Value].Locations[Character.Coord].WhatsThere = "empty";
                     Character.GoSomewhere(Map.Sections[Map.FindSection(Character)!.Value].HowFarOut, Map.Sections[Map.FindSection(Character)!.Value].Placement, $"{i} {j}");
 
-                    _stage = "main";
+                    if (Map.Sections[Map.FindSection(Character)!.Value].Locations[Character.Coord].WhatsThere != "empty")
+                    { _stage = "main"; }
                 }
             }
         }
 
         private void DrawMainScreen()
         {
-            var text = "Press 'M' to open map, 'CTRL + S' to save, or 'ESC' to quit.";
+            var text = "Press 'M' to open map, 'CTRL + S' to save, or 'ESC' to quit.\n"
+                     + $"By the way, your character type is {Character.CharacterType}";
             var fontSize = 50;
             var textWidth = MeasureText(text, fontSize);
             DrawText(text, (int)_screenWidth / 2 - textWidth / 2, (int)_screenHeight / 2 - fontSize / 2, fontSize, White);
@@ -147,7 +151,7 @@ namespace Galaxy_enders.Game
 
         private void DrawMap()
         {
-            DrawRectangle(0, 0, (int)_screenWidth, 50, White);
+            DrawRectangle(0, 0, (int)_screenWidth, 50, DarkBlue);
             for (int i = 0; i < 20; i++)
             {
                 float x = i * _divToWidth;
@@ -192,9 +196,12 @@ namespace Galaxy_enders.Game
                 string? textureKey = null;
                 if (coord == character.Coord)
                 {
-                    textureKey = "spaceship";
+                    if (Character.CharacterType == "fighter") { textureKey = "fightership"; }
+                    if (Character.CharacterType == "tank") { textureKey = "tankship"; }
+                    if (Character.CharacterType == "rogue") { textureKey = "rogueship"; }
+                    if (Character.CharacterType == "shooter") { textureKey = "shootership"; }
                 }
-                else if (loc.WhatsThere != "empty" && !loc.BeenThere)
+                else if (loc.WhatsThere != "empty")
                 {
                     textureKey = loc.WhatsThere;
                 }

@@ -5,6 +5,7 @@ namespace Galaxy_enders.Constants
         public int HowFarOut { get; set; }
         public int Placement { get; set; }
         public string Coord { get; set; }
+        public string? CharacterType { get; set; }
         public int Level { get; set; }
         public int Xp { get; set; }
         public int Hp { get; set; }
@@ -17,42 +18,6 @@ namespace Galaxy_enders.Constants
         public List<string> Potions { get; set; }
         public List<string> Artifacts { get; set; }
         public List<string> Inventory { get; set; }
-
-        public Character
-        (
-            int howFarOut,
-            int placement,
-            string coord,
-            int level,
-            int xp,
-            int hp,
-            int maxHp,
-            float attackMultiplier,
-            float armourMultiplier,
-            float speedMultiplier,
-            float rangeMultiplier,
-            int gold,
-            List<string> potions,
-            List<string> artifacts,
-            List<string> inventory
-        )
-        {
-            HowFarOut = howFarOut;
-            Placement = placement;
-            Coord = coord;
-            Level = level;
-            Xp = xp;
-            Hp = hp;
-            MaxHp = maxHp;
-            AttackMultiplier = attackMultiplier;
-            ArmourMultiplier = armourMultiplier;
-            SpeedMultiplier = speedMultiplier;
-            RangeMultiplier = rangeMultiplier;
-            Gold = gold;
-            Potions = potions;
-            Artifacts = artifacts;
-            Inventory = inventory;
-        }
 
         public Character()
         {
