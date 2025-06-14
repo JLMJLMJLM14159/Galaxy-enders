@@ -143,7 +143,7 @@ namespace Galaxy_enders.Game
         private void DrawMainScreen()
         {
             var text = "Press 'M' to open map, 'CTRL + S' to save, or 'ESC' to quit.\n"
-                     + $"By the way, your character type is {Character.CharacterType}";
+                     + $"By the way, your character type is {Character.CharacterType}.";
             var fontSize = 50;
             var textWidth = MeasureText(text, fontSize);
             DrawText(text, (int)_screenWidth / 2 - textWidth / 2, (int)_screenHeight / 2 - fontSize / 2, fontSize, White);
