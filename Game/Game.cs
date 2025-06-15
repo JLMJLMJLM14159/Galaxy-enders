@@ -6,7 +6,6 @@ using static Raylib_cs.Raylib;
 using static Raylib_cs.KeyboardKey;
 using static Raylib_cs.Color;
 using static Raylib_cs.MouseCursor;
-using System.Security.Cryptography;
 
 namespace Galaxy_enders.Game
 {
