@@ -18,7 +18,9 @@ namespace Galaxy_enders.Game
         private string _slot = null!;
         private Vector2 _mousePos = GetMousePosition();
         private Dictionary<string, Dictionary<string, Dictionary<string, Texture2D>>> _textures = [];
-        private Stopwatch _stopwatch = new();
+        private readonly Stopwatch _stopwatch = new();
+        private string _direction = "nowhere";
+        private string _prevDirection = "nowhere";
         private float _screenWidth;
         private float _screenHeight;
         private float _divToWidth;
@@ -49,7 +51,6 @@ namespace Galaxy_enders.Game
                 _mousePos = GetMousePosition();
 
                 BeginDrawing();
-                ClearBackground(Black);
 
                 if (_stage == "main") { DrawMainScreen(); HandleMainInput(); }
                 else if (_stage == "map") { DrawMap(); HandleMapInput(); }
@@ -70,6 +71,25 @@ namespace Galaxy_enders.Game
         {
             _textures = new Dictionary<string, Dictionary<string, Dictionary<string, Texture2D>>>
             {
+                ["Characters"] = new Dictionary<string, Dictionary<string, Texture2D>>
+                {
+                    ["Rogue"] = new Dictionary<string, Texture2D>
+                    {
+                        ["back 1"] = LoadTexture("./Image Files/Characters/Rogue/back 1.png"),
+                        ["back 2"] = LoadTexture("./Image Files/Characters/Rogue/back 2.png"),
+                        ["back still"] = LoadTexture("./Image Files/Characters/Rogue/back still.png"),
+                        ["front 1"] = LoadTexture("./Image Files/Characters/Rogue/front 1.png"),
+                        ["front 2"] = LoadTexture("./Image Files/Characters/Rogue/front 2.png"),
+                        ["front still"] = LoadTexture("./Image Files/Characters/Rogue/front still.png"),
+                        ["left 1"] = LoadTexture("./Image Files/Characters/Rogue/left 1.png"),
+                        ["left 2"] = LoadTexture("./Image Files/Characters/Rogue/left 2.png"),
+                        ["left still"] = LoadTexture("./Image Files/Characters/Rogue/left still.png"),
+                        ["right 1"] = LoadTexture("./Image Files/Characters/Rogue/right 1.png"),
+                        ["right 2"] = LoadTexture("./Image Files/Characters/Rogue/right 2.png"),
+                        ["right still"] = LoadTexture("./Image Files/Characters/Rogue/right still.png")
+
+                    }
+                },
                 ["Icons"] = new Dictionary<string, Dictionary<string, Texture2D>>
                 {
                     ["Map"] = new Dictionary<string, Texture2D>
@@ -100,11 +120,59 @@ namespace Galaxy_enders.Game
         private void HandleMainInput()
         {
             if (IsKeyPressed(Escape)) { DrawQuitConfirmationDialouge(); }
-            else if (IsKeyDown(LeftControl) && IsKeyPressed(S))
+            if (IsKeyDown(LeftControl) && IsKeyPressed(S))
+            { SaveGame.Execute(_slot, new(Character, Map)); }
+            if (IsKeyPressed(M)) { _stage = "map"; }
+
+            bool moving = false;
+
+            if (IsKeyDown(W) || IsKeyDown(Up))
             {
-                SaveGame.Execute(_slot, new(Character, Map));
+                _prevDirection = "up";
+                _direction = "up";
+                moving = true;
             }
-            else if (IsKeyPressed(M)) { _stage = "map"; }
+            if (IsKeyDown(D) || IsKeyDown(Right))
+            {
+                _prevDirection = "right";
+                _direction = "right";
+                moving = true;
+            }
+            if (IsKeyDown(S) || IsKeyDown(Down))
+            {
+                _prevDirection = "down";
+                _direction = "down";
+                moving = true;
+            }
+            if (IsKeyDown(A) || IsKeyDown(Left))
+            {
+                _prevDirection = "left";
+                _direction = "left";
+                moving = true;
+            }
+            if (!moving) { _direction = "nowhere"; }
+        }
+
+        private void DrawMainScreen()
+        {
+            ClearBackground(White);
+            DrawRectangle(0, 0, (int)_screenWidth, 50, Green);
+
+            Texture2D texture = _textures["Characters"]
+            [char.ToUpper(Character.CharacterType![0]) + Character.CharacterType![1..]]
+            [(_prevDirection == "up" ? "back" :
+            _prevDirection == "down" ? "front" :
+            _prevDirection == "left" ? "left" :
+            _prevDirection == "right" ? "right" : "front")
+              + " " + (
+            _direction == "nowhere" ? "still" :
+            _stopwatch.Elapsed.Milliseconds % 1000 < 500 ? "1" : "2")];
+            float scale = 0.5f;
+            float drawWidth = texture.Width * scale;
+            float drawHeight = texture.Height * scale;
+            float x = (_screenWidth - drawWidth) / 2;
+            float y = 50 + ((_screenHeight - drawHeight) / 2);
+            DrawTextureEx(texture, new Vector2(x, y), 0, scale, White);
         }
 
         public void HandleMapInput()
@@ -139,18 +207,11 @@ namespace Galaxy_enders.Game
             }
         }
 
-        private void DrawMainScreen()
-        {
-            var text = "Press 'M' to open map, 'CTRL + S' to save, or 'ESC' to quit.\n"
-                     + $"By the way, your character type is {Character.CharacterType}.";
-            var fontSize = 50;
-            var textWidth = MeasureText(text, fontSize);
-            DrawText(text, (int)_screenWidth / 2 - textWidth / 2, (int)_screenHeight / 2 - fontSize / 2, fontSize, White);
-        }
-
         private void DrawMap()
         {
-            DrawRectangle(0, 0, (int)_screenWidth, 50, DarkBlue);
+            ClearBackground(Black);
+
+            DrawRectangle(0, 0, (int)_screenWidth, 50, Green);
             for (int i = 0; i < 20; i++)
             {
                 float x = i * _divToWidth;
