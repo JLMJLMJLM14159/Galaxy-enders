@@ -31,5 +31,11 @@ namespace Galaxy_enders.Constants
             }
             return null;
         }
+
+        public static (int, int, string) FindAdjacentSection(int oldHowFarOut, int oldPlacement, string direction)
+        {
+            int totalSections = ((oldHowFarOut * 2 + 1) * (oldHowFarOut * 2 + 1)) - ((oldHowFarOut * 2 - 1) * (oldHowFarOut * 2 - 1));
+            
+        }
     }
 }

@@ -17,7 +17,7 @@ namespace Galaxy_enders.Constants
             if (!Directory.Exists(configDir))
                 Directory.CreateDirectory(configDir);
 
-            foreach (var file in files)
+            foreach (string file in files)
             {
                 string path = $"{configDir}/{file}";
                 if (!File.Exists(path) ||

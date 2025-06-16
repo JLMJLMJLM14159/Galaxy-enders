@@ -1,4 +1,5 @@
 using Galaxy_enders.Constants;
+using Galaxy_enders.Game;
 
 namespace Galaxy_enders.Menu
 {
@@ -46,7 +47,7 @@ namespace Galaxy_enders.Menu
                 {
                     try
                     {
-                        var slotInput = Console.ReadLine();
+                        string? slotInput = Console.ReadLine();
                         if (slotInput != null)
                         {
                             slot = int.Parse(slotInput);
@@ -85,7 +86,7 @@ namespace Galaxy_enders.Menu
             try
             {
                 Console.WriteLine($"{DateAndTimeStatus.Execute()} Checking for existing slot...");
-                var gameSave = GetGameSaves.Execute(slot);
+                GameSave? gameSave = GetGameSaves.Execute(slot);
                 if (gameSave != null)
                 {
                     Console.WriteLine($"{DateAndTimeStatus.Execute()} Successfully retrieved slot data. Slot {slot} already has a save. Press any key to continue.");
@@ -117,7 +118,7 @@ namespace Galaxy_enders.Menu
             try
             {
                 Console.WriteLine($"{DateAndTimeStatus.Execute()} Retrieving slot data...");
-                var game = GetGameSaves.Execute(slot);
+                GameSave? game = GetGameSaves.Execute(slot);
                 if (game != null)
                 {
                     Console.WriteLine($"{DateAndTimeStatus.Execute()} Loaded game from slot {slot}.");
@@ -144,13 +145,13 @@ namespace Galaxy_enders.Menu
             string slot = intslot.ToString();
             try
             {
-                var game = GetGameSaves.Execute(slot);
+                GameSave? game = GetGameSaves.Execute(slot);
                 if (game != null)
                 {
                     while (true)
                     {
                         Console.Write($"Are you sure you want to delete save in slot {slot}? (Y/n): ");
-                        var confirm = Console.ReadLine();
+                        string? confirm = Console.ReadLine();
                         if (confirm?.ToLower() == "y")
                         {
                             File.WriteAllText($"{Environment.CurrentDirectory}/config/game_save_{slot}.json", "{}");

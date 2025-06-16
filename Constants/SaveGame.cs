@@ -10,7 +10,7 @@ namespace Galaxy_enders.Constants
         {
             try
             {
-                var json = JsonSerializer.Serialize(gameSave, _jsonOptions);
+                string json = JsonSerializer.Serialize(gameSave, _jsonOptions);
                 File.WriteAllText($"{Environment.CurrentDirectory}/config/game_save_{slot}.json", json);
                 Console.WriteLine($"{DateAndTimeStatus.Execute()} Successfully saved game.");
             }

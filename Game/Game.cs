@@ -6,6 +6,7 @@ using static Raylib_cs.Raylib;
 using static Raylib_cs.KeyboardKey;
 using static Raylib_cs.Color;
 using static Raylib_cs.MouseCursor;
+using System.Xml.Serialization;
 
 namespace Galaxy_enders.Game
 {
@@ -52,8 +53,8 @@ namespace Galaxy_enders.Game
 
                 BeginDrawing();
 
-                if (_stage == "main") { DrawMainScreen(); HandleMainInput(); }
-                else if (_stage == "map") { DrawMap(); HandleMapInput(); }
+                if (_stage == "main") { HandleMainInput(); DrawMainScreen(); }
+                else if (_stage == "map") { HandleMapInput(); DrawMapScreen(); }
 
                 EndDrawing();
 
@@ -111,7 +112,7 @@ namespace Galaxy_enders.Game
 
         private void UnloadTextures()
         {
-            foreach (var texture in _textures.Values
+            foreach (Texture2D texture in _textures.Values
             .SelectMany(l => l.Values)
             .SelectMany(l => l.Values))
             { UnloadTexture(texture); }
@@ -126,10 +127,10 @@ namespace Galaxy_enders.Game
 
             bool moving = false;
 
-            if (IsKeyDown(W) || IsKeyDown(Up))
+            if (IsKeyDown(A) || IsKeyDown(Left))
             {
-                _prevDirection = "up";
-                _direction = "up";
+                _prevDirection = "left";
+                _direction = "left";
                 moving = true;
             }
             if (IsKeyDown(D) || IsKeyDown(Right))
@@ -138,16 +139,16 @@ namespace Galaxy_enders.Game
                 _direction = "right";
                 moving = true;
             }
+            if (IsKeyDown(W) || IsKeyDown(Up))
+            {
+                _prevDirection = "up";
+                _direction = "up";
+                moving = true;
+            }
             if (IsKeyDown(S) || IsKeyDown(Down))
             {
                 _prevDirection = "down";
                 _direction = "down";
-                moving = true;
-            }
-            if (IsKeyDown(A) || IsKeyDown(Left))
-            {
-                _prevDirection = "left";
-                _direction = "left";
                 moving = true;
             }
             if (!moving) { _direction = "nowhere"; }
@@ -155,15 +156,15 @@ namespace Galaxy_enders.Game
 
         private void DrawMainScreen()
         {
-            ClearBackground(White);
+            ClearBackground(DarkBlue);
             DrawRectangle(0, 0, (int)_screenWidth, 50, Green);
 
             Texture2D texture = _textures["Characters"]
             [char.ToUpper(Character.CharacterType![0]) + Character.CharacterType![1..]]
-            [(_prevDirection == "up" ? "back" :
-            _prevDirection == "down" ? "front" :
-            _prevDirection == "left" ? "left" :
-            _prevDirection == "right" ? "right" : "front")
+            [(_prevDirection == "left" ? "left" :
+            _prevDirection == "right" ? "right" :
+            _prevDirection == "up" ? "back" :
+            _prevDirection == "down" ? "front" : "front")
               + " " + (
             _direction == "nowhere" ? "still" :
             _stopwatch.Elapsed.Milliseconds % 1000 < 500 ? "1" : "2")];
@@ -207,8 +208,29 @@ namespace Galaxy_enders.Game
             }
         }
 
-        private void DrawMap()
+        private void DrawMapScreen()
         {
+            if ((
+                int.Parse(Character.Coord.Split(" ")[0]) == 0 ||
+                int.Parse(Character.Coord.Split(" ")[0]) == 19 ||
+                int.Parse(Character.Coord.Split(" ")[1]) == 0 ||
+                int.Parse(Character.Coord.Split(" ")[1]) == 19)
+                && Map.Sections[Map.FindSection(Character)!.Value].Locations[Character.Coord].WhatsThere != "not allowed")
+            {
+                if (DrawConfirmationDialouge("Go to next section"))
+                {
+                    string direction = string.Empty;
+
+                    if (int.Parse(Character.Coord.Split(" ")[0]) == 0) { direction = "left"; }
+                    if (int.Parse(Character.Coord.Split(" ")[0]) == 19) { direction = "right"; }
+                    if (int.Parse(Character.Coord.Split(" ")[1]) == 0) { direction = "up"; }
+                    if (int.Parse(Character.Coord.Split(" ")[1]) == 19) { direction = "down"; }
+
+                    (int newHowFarOut, int newPlacement, string newCoord) = Map.FindAdjacentSection(Character.HowFarOut, Character.Placement, direction);
+                    Character.GoSomewhere(newHowFarOut, newPlacement, newCoord);
+                }
+            }
+
             ClearBackground(Black);
 
             DrawRectangle(0, 0, (int)_screenWidth, 50, Green);
@@ -243,18 +265,16 @@ namespace Galaxy_enders.Game
                 new Vector2(_screenWidth, _screenHeight),
                 Green
             );
+            
 
-            var currentSection = Map.Sections[Map.FindSection(Character)!.Value];
-            var character = Character;
-
-            foreach (KeyValuePair<string, Location> kvp in currentSection.Locations)
+            foreach (KeyValuePair<string, Location> kvp in Map.Sections[Map.FindSection(Character)!.Value].Locations)
             {
                 string coord = kvp.Key;
                 Location loc = kvp.Value;
-                var (i, j) = DecodeCoord.Execute(coord);
+                (int i, int j) = DecodeCoord.Execute(coord);
 
                 string? textureKey = null;
-                if (coord == character.Coord)
+                if (coord == Character.Coord)
                 {
                     if (Character.CharacterType == "fighter") { textureKey = "fightership"; }
                     if (Character.CharacterType == "tank") { textureKey = "tankship"; }
@@ -268,7 +288,7 @@ namespace Galaxy_enders.Game
 
                 if (textureKey != null)
                 {
-                    var texture = _textures["Icons"]["Map"][textureKey];
+                    Texture2D texture = _textures["Icons"]["Map"][textureKey];
 
                     float scale = Math.Min(_divToWidth / texture.Width, _divToHeight / texture.Height) * 0.9f;
                     float drawWidth = texture.Width * scale;
@@ -361,6 +381,83 @@ namespace Galaxy_enders.Game
                 Console.WriteLine($"{DateAndTimeStatus.Execute()} Successfully closed game.");
                 Environment.Exit(0);
             }
+        }
+
+        private bool DrawConfirmationDialouge(string thing)
+        {
+            _prevStage = null;
+            bool userConfirmedThing = false;
+
+            while (IsKeyDown(Escape))
+            {
+                BeginDrawing();
+                ClearBackground(Black);
+                DrawText(
+                    "Please release Escape...",
+                    (int)(_screenWidth / 2 -
+                    MeasureText("Please release Escape...", 50) / 2),
+                    (int)(_screenHeight / 2 - 20),
+                    50,
+                    White
+                );
+                EndDrawing();
+            }
+
+            SetMouseCursor(PointingHand);
+
+            while (true)
+            {
+                _mousePos = GetMousePosition();
+
+                BeginDrawing();
+                ClearBackground(Black);
+
+                DrawRectangleV(
+                    new Vector2(0, 0),
+                    new Vector2(_screenWidth / 2, _screenHeight),
+                    Red
+                );
+                DrawRectangleV(
+                    new Vector2(_screenWidth / 2, 0),
+                    new Vector2(_screenWidth / 2, _screenHeight),
+                    Green
+                );
+
+                int fontSize = 50;
+                int thingWidth = MeasureText(thing, fontSize);
+                int noWidth = MeasureText("No", fontSize);
+
+                DrawText(
+                    thing,
+                    (int)(_screenWidth * 3 / 4 - thingWidth / 2),
+                    (int)(_screenHeight / 2 - fontSize / 2),
+                    fontSize,
+                    Black
+                );
+
+                DrawText(
+                    "No",
+                    (int)(_screenWidth / 4 - noWidth / 2),
+                    (int)(_screenHeight / 2 - fontSize / 2),
+                    fontSize,
+                    White
+                );
+
+                if (IsMouseButtonDown(MouseButton.Left))
+                {
+                    if (_mousePos.X > _screenWidth / 2)
+                    { userConfirmedThing = true; }
+
+                    break;
+                }
+
+                if (IsKeyPressed(Escape)) { break; }
+
+                EndDrawing();
+            }
+
+            if (userConfirmedThing) { return true; }
+            else { return false; }
         }
     }
 
