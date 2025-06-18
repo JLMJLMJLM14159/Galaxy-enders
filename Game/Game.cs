@@ -200,7 +200,7 @@ namespace Galaxy_enders.Game
                 )
                 {
                     Map.Sections[Map.FindSection(Character)!.Value].Locations[Character.Coord].WhatsThere = "empty";
-                    Character.GoSomewhere(Map.Sections[Map.FindSection(Character)!.Value].HowFarOut, Map.Sections[Map.FindSection(Character)!.Value].Placement, $"{i} {j}");
+                    Character.GoSomewhere(Map.Sections[Map.FindSection(Character)!.Value].HowFarOut, Map.Sections[Map.FindSection(Character)!.Value].Placement, $"{i} {j}", this);
 
                     if (Map.Sections[Map.FindSection(Character)!.Value].Locations[Character.Coord].WhatsThere != "empty")
                     { _stage = "main"; }
@@ -226,8 +226,8 @@ namespace Galaxy_enders.Game
                     if (int.Parse(Character.Coord.Split(" ")[1]) == 0) { direction = "up"; }
                     if (int.Parse(Character.Coord.Split(" ")[1]) == 19) { direction = "down"; }
 
-                    (int newHowFarOut, int newPlacement, string newCoord) = Map.FindAdjacentSection(Character.HowFarOut, Character.Placement, direction);
-                    Character.GoSomewhere(newHowFarOut, newPlacement, newCoord);
+                    (int newHowFarOut, int newPlacement, string newCoord) = Map.FindAdjacentSection(Character.HowFarOut, Character.Placement, direction, Character.Coord);
+                    Character.GoSomewhere(newHowFarOut, newPlacement, newCoord, this);
                 }
             }
 

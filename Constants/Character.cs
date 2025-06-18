@@ -39,11 +39,14 @@ namespace Galaxy_enders.Constants
             Inventory = [];
         }
 
-        public void GoSomewhere(int howFarOut, int placement, string coord)
+        public void GoSomewhere(int howFarOut, int placement, string coord, Game.Game game)
         {
             HowFarOut = howFarOut;
             Placement = placement;
             Coord = coord;
+
+            if (game.Map.FindSection(this) == null)
+            { game.Map.AddSection(new(HowFarOut, Placement)); }
         }
     }
 }
