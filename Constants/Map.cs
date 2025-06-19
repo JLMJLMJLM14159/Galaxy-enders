@@ -21,7 +21,7 @@ namespace Galaxy_enders.Constants
             return null;
         }
 
-        public static (int, int, string, Map) FindAdjacentSection(int howFarOut, int placement, string direction, string coord, Map map)
+        public static (int, int, string) FindAdjacentSection(int howFarOut, int placement, string direction, string coord)
         {
             List<List<string>> potentialSections = [];
             int totalSections;
@@ -60,7 +60,7 @@ namespace Galaxy_enders.Constants
                             if (direction == "right") { newPlacement++; }
                             if (direction == "left")
                             {
-                                if (!(placement == 0)) { newPlacement = totalSections - 1; }
+                                if (placement == 0) { newPlacement = totalSections - 1; }
                                 else { newPlacement--; }
                             }
                         }
@@ -68,7 +68,7 @@ namespace Galaxy_enders.Constants
                         {
                             if (direction == "right")
                             {
-                                if (!(placement == totalSections - 1)) { newPlacement = 0; }
+                                if (placement == totalSections - 1) { newPlacement = 0; }
                                 else { newPlacement++; }
                             }
                             if (direction == "left") { newPlacement--; }
@@ -132,7 +132,7 @@ namespace Galaxy_enders.Constants
             if (direction == "left")
             { newX = 18; newY = y; }
 
-            return (newHowFarOut, newPlacement, $"{newX} {newY}", map);
+            return (newHowFarOut, newPlacement, $"{newX} {newY}");
         }
     }
 }

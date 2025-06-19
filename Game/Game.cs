@@ -156,7 +156,7 @@ namespace Galaxy_enders.Game
         private void DrawMainScreen()
         {
             ClearBackground(DarkBlue);
-            DrawRectangle(0, 0, (int)_screenWidth, 50, Green);
+            DrawInfoBar();
 
             Texture2D texture = _textures["Characters"]
             [char.ToUpper(Character.CharacterType![0]) + Character.CharacterType![1..]]
@@ -164,7 +164,7 @@ namespace Galaxy_enders.Game
             _prevDirection == "right" ? "right" :
             _prevDirection == "up" ? "back" :
             _prevDirection == "down" ? "front" : "front")
-              + " " + (
+            + " " + (
             _direction == "nowhere" ? "still" :
             _stopwatch.Elapsed.Milliseconds % 1000 < 500 ? "1" : "2")];
             float scale = 0.5f;
@@ -223,20 +223,13 @@ namespace Galaxy_enders.Game
                 if (int.Parse(Character.Coord.Split(" ")[1]) == 0) { direction = "up"; }
                 if (int.Parse(Character.Coord.Split(" ")[1]) == 19) { direction = "down"; }
 
-                (int newHowFarOut, int newPlacement, string newCoord, Map) = Map.FindAdjacentSection(Character.HowFarOut, Character.Placement, direction, Character.Coord, Map);
+                (int newHowFarOut, int newPlacement, string newCoord) = Map.FindAdjacentSection(Character.HowFarOut, Character.Placement, direction, Character.Coord);
                 Map = Character.GoSomewhere(newHowFarOut, newPlacement, newCoord, Map);
             }
 
             ClearBackground(Black);
 
-            DrawRectangle(0, 0, (int)_screenWidth, 50, Green);
-            DrawText(
-                $"{Character.HowFarOut}, {Character.Placement}",
-                (int)_screenWidth / 10 * 9 - MeasureText($"{Character.HowFarOut}, {Character.Placement}", 10),
-                20,
-                10,
-                Black
-            );
+            DrawInfoBar();
 
             for (int i = 0; i < 20; i++)
             {
@@ -549,6 +542,25 @@ namespace Galaxy_enders.Game
 
             if (choseRight) { return true; }
             else { return false; }
+        }
+
+        private void DrawInfoBar()
+        {
+            DrawRectangle(0, 0, (int)_screenWidth, 50, Green);
+            DrawText(
+                $"({Character.HowFarOut}, {Character.Placement})",
+                (int)(_screenWidth - 1 - MeasureText($"({Character.HowFarOut}, {Character.Placement})", 22)),
+                1,
+                22,
+                Black
+            );
+            DrawText(
+                $"({DecodeCoord.Execute(Character.Coord).Item1}, {DecodeCoord.Execute(Character.Coord).Item2})",
+                (int)(_screenWidth - 1 - MeasureText($"({DecodeCoord.Execute(Character.Coord).Item1}, {DecodeCoord.Execute(Character.Coord).Item2})", 22)),
+                27,
+                22,
+                Black
+            );
         }
     }
 
