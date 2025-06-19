@@ -39,14 +39,93 @@ namespace Galaxy_enders.Constants
             Inventory = [];
         }
 
-        public void GoSomewhere(int howFarOut, int placement, string coord, Game.Game game)
+        public Map GoSomewhere(int howFarOut, int placement, string coord, Map map)
         {
+
+            try
+            { map.Sections[map.FindSection(new() { HowFarOut = howFarOut, Placement = placement })!.Value] =
+            map.Sections[map.FindSection(new() { HowFarOut = howFarOut, Placement = placement })!.Value]; }
+            catch { map.Sections.Add(new(howFarOut, placement)); }
+            if (map.Sections[map.FindSection(new() { HowFarOut = howFarOut, Placement = placement })!.Value].Locations[coord].WhatsThere == "not allowed")
+            { return map; }
+
             HowFarOut = howFarOut;
             Placement = placement;
             Coord = coord;
 
-            if (game.Map.FindSection(this) == null)
-            { game.Map.AddSection(new(HowFarOut, Placement)); }
+            if (map.FindSection(this) == null)
+            { map.Sections.Add(new(HowFarOut, Placement)); }
+
+            int i = map.Sections[map.FindSection(this)!.Value].Placement;
+            List<string> outDirections = [];
+            List<string> unavailableDirections = [];
+            int totalSections = ((howFarOut * 2 + 1) * (howFarOut * 2 + 1)) - ((howFarOut * 2 - 1) * (howFarOut * 2 - 1));
+
+            if (i <= howFarOut)
+            { outDirections.Add("up"); }
+            if (howFarOut * 3 >= i && i >= howFarOut)
+            { outDirections.Add("right"); }
+            if (howFarOut * 5 >= i && i >= howFarOut * 3)
+            { outDirections.Add("down"); }
+            if (howFarOut * 7 >= i && i >= howFarOut * 5)
+            { outDirections.Add("left"); }
+            if (totalSections - 1 >= i && i >= howFarOut * 7)
+            { outDirections.Add("up"); }
+
+            if (outDirections.Count == 1)
+            {
+                if (outDirections[0] == "up")
+                { unavailableDirections.Add("down"); }
+                if (outDirections[0] == "right")
+                { unavailableDirections.Add("left"); }
+                if (outDirections[0] == "down")
+                { unavailableDirections.Add("up"); }
+                if (outDirections[0] == "left")
+                { unavailableDirections.Add("right"); }
+            }
+
+            if (unavailableDirections.Contains("up"))
+            {
+                foreach (KeyValuePair<string, Location> kvp in map.Sections[map.FindSection(this)!.Value].Locations)
+                {
+                    (int x, int y) = DecodeCoord.Execute(kvp.Key);
+
+                    if (y == 0)
+                    { map.Sections[map.FindSection(this)!.Value].Locations[kvp.Key].WhatsThere = "not allowed"; }
+                }
+            }
+            if (unavailableDirections.Contains("right"))
+            {
+                foreach (KeyValuePair<string, Location> kvp in map.Sections[map.FindSection(this)!.Value].Locations)
+                {
+                    (int x, int y) = DecodeCoord.Execute(kvp.Key);
+
+                    if (x == 19)
+                    { map.Sections[map.FindSection(this)!.Value].Locations[kvp.Key].WhatsThere = "not allowed"; }
+                }
+            }
+            if (unavailableDirections.Contains("down"))
+            {
+                foreach (KeyValuePair<string, Location> kvp in map.Sections[map.FindSection(this)!.Value].Locations)
+                {
+                    (int x, int y) = DecodeCoord.Execute(kvp.Key);
+
+                    if (y == 19)
+                    { map.Sections[map.FindSection(this)!.Value].Locations[kvp.Key].WhatsThere = "not allowed"; }
+                }
+            }
+            if (unavailableDirections.Contains("left"))
+            {
+                foreach (KeyValuePair<string, Location> kvp in map.Sections[map.FindSection(this)!.Value].Locations)
+                {
+                    (int x, int y) = DecodeCoord.Execute(kvp.Key);
+
+                    if (x == 0)
+                    { map.Sections[map.FindSection(this)!.Value].Locations[kvp.Key].WhatsThere = "not allowed"; }
+                }
+            }
+
+            return map;
         }
     }
 }

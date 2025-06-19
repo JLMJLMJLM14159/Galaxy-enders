@@ -4,20 +4,9 @@ namespace Galaxy_enders.Constants
     {
         public List<Section> Sections;
 
-        public Map(List<Section> sections)
-        {
-            Sections = sections;
-        }
+        public Map(List<Section> sections) { Sections = sections; }
 
-        public Map()
-        {
-            Sections = [new(0, 0)];
-        }
-
-        public void AddSection(Section section)
-        {
-            Sections.Add(section);
-        }
+        public Map() { Sections = [new(0, 0)]; }
 
         public int? FindSection(Character character)
         {
@@ -32,7 +21,7 @@ namespace Galaxy_enders.Constants
             return null;
         }
 
-        public static (int, int, string) FindAdjacentSection(int howFarOut, int placement, string direction, string coord)
+        public static (int, int, string, Map) FindAdjacentSection(int howFarOut, int placement, string direction, string coord, Map map)
         {
             List<List<string>> potentialSections = [];
             int totalSections;
@@ -47,7 +36,7 @@ namespace Galaxy_enders.Constants
                 {
                     potentialSections.Add([]);
 
-                    if (i <= howFarOut)
+                    if (howFarOut >= i)
                     { potentialSections[^1].Add("up"); }
                     if (howFarOut * 3 >= i && i >= howFarOut)
                     { potentialSections[^1].Add("right"); }
@@ -135,15 +124,15 @@ namespace Galaxy_enders.Constants
             int newY = y;
 
             if (direction == "up")
-            { newX = x; newY = 19; }
+            { newX = x; newY = 18; }
             if (direction == "right")
-            { newX = 0; newY = y; }
+            { newX = 1; newY = y; }
             if (direction == "down")
-            { newX = x; newY = 0; }
+            { newX = x; newY = 1; }
             if (direction == "left")
-            { newX = 19; newY = y; }
+            { newX = 18; newY = y; }
 
-            return (newHowFarOut, newPlacement, $"{newX} {newY}");
+            return (newHowFarOut, newPlacement, $"{newX} {newY}", map);
         }
     }
 }

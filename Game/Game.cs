@@ -5,8 +5,7 @@ using System.Diagnostics;
 using static Raylib_cs.Raylib;
 using static Raylib_cs.KeyboardKey;
 using static Raylib_cs.Color;
-using static Raylib_cs.MouseCursor;
-using System.Xml.Serialization;
+using static Raylib_cs.MouseCursor;                                                                                                                                                                                              
 
 namespace Galaxy_enders.Game
 {
@@ -200,7 +199,7 @@ namespace Galaxy_enders.Game
                 )
                 {
                     Map.Sections[Map.FindSection(Character)!.Value].Locations[Character.Coord].WhatsThere = "empty";
-                    Character.GoSomewhere(Map.Sections[Map.FindSection(Character)!.Value].HowFarOut, Map.Sections[Map.FindSection(Character)!.Value].Placement, $"{i} {j}", this);
+                    Map = Character.GoSomewhere(Map.Sections[Map.FindSection(Character)!.Value].HowFarOut, Map.Sections[Map.FindSection(Character)!.Value].Placement, $"{i} {j}", Map);
 
                     if (Map.Sections[Map.FindSection(Character)!.Value].Locations[Character.Coord].WhatsThere != "empty")
                     { _stage = "main"; }
@@ -210,30 +209,35 @@ namespace Galaxy_enders.Game
 
         private void DrawMapScreen()
         {
-            if ((
+            if (
                 int.Parse(Character.Coord.Split(" ")[0]) == 0 ||
                 int.Parse(Character.Coord.Split(" ")[0]) == 19 ||
                 int.Parse(Character.Coord.Split(" ")[1]) == 0 ||
-                int.Parse(Character.Coord.Split(" ")[1]) == 19)
-                && Map.Sections[Map.FindSection(Character)!.Value].Locations[Character.Coord].WhatsThere != "not allowed")
+                int.Parse(Character.Coord.Split(" ")[1]) == 19
+            )
             {
-                if (DrawConfirmationDialouge("Go to next section"))
-                {
-                    string direction = string.Empty;
+                string direction = string.Empty;
 
-                    if (int.Parse(Character.Coord.Split(" ")[0]) == 0) { direction = "left"; }
-                    if (int.Parse(Character.Coord.Split(" ")[0]) == 19) { direction = "right"; }
-                    if (int.Parse(Character.Coord.Split(" ")[1]) == 0) { direction = "up"; }
-                    if (int.Parse(Character.Coord.Split(" ")[1]) == 19) { direction = "down"; }
+                if (int.Parse(Character.Coord.Split(" ")[0]) == 0) { direction = "left"; }
+                if (int.Parse(Character.Coord.Split(" ")[0]) == 19) { direction = "right"; }
+                if (int.Parse(Character.Coord.Split(" ")[1]) == 0) { direction = "up"; }
+                if (int.Parse(Character.Coord.Split(" ")[1]) == 19) { direction = "down"; }
 
-                    (int newHowFarOut, int newPlacement, string newCoord) = Map.FindAdjacentSection(Character.HowFarOut, Character.Placement, direction, Character.Coord);
-                    Character.GoSomewhere(newHowFarOut, newPlacement, newCoord, this);
-                }
+                (int newHowFarOut, int newPlacement, string newCoord, Map) = Map.FindAdjacentSection(Character.HowFarOut, Character.Placement, direction, Character.Coord, Map);
+                Map = Character.GoSomewhere(newHowFarOut, newPlacement, newCoord, Map);
             }
 
             ClearBackground(Black);
 
             DrawRectangle(0, 0, (int)_screenWidth, 50, Green);
+            DrawText(
+                $"{Character.HowFarOut}, {Character.Placement}",
+                (int)_screenWidth / 10 * 9 - MeasureText($"{Character.HowFarOut}, {Character.Placement}", 10),
+                20,
+                10,
+                Black
+            );
+
             for (int i = 0; i < 20; i++)
             {
                 float x = i * _divToWidth;
@@ -265,7 +269,7 @@ namespace Galaxy_enders.Game
                 new Vector2(_screenWidth, _screenHeight),
                 Green
             );
-            
+
 
             foreach (KeyValuePair<string, Location> kvp in Map.Sections[Map.FindSection(Character)!.Value].Locations)
             {
@@ -457,6 +461,93 @@ namespace Galaxy_enders.Game
             }
 
             if (userConfirmedThing) { return true; }
+            else { return false; }
+        }
+
+        private bool DrawChoiceDialouge(string question, string left, string right)
+        {
+            _prevStage = null;
+            bool choseRight = false;
+
+            while (IsKeyDown(Escape))
+            {
+                BeginDrawing();
+                ClearBackground(Black);
+                DrawText(
+                    "Please release Escape...",
+                    (int)(_screenWidth / 2 -
+                    MeasureText("Please release Escape...", 50) / 2),
+                    (int)(_screenHeight / 2 - 20),
+                    50,
+                    White
+                );
+                EndDrawing();
+            }
+
+            SetMouseCursor(PointingHand);
+
+            while (true)
+            {
+                _mousePos = GetMousePosition();
+
+                BeginDrawing();
+                ClearBackground(Black);
+
+                DrawRectangleV(
+                    new Vector2(0, 0),
+                    new Vector2(_screenWidth / 2, _screenHeight),
+                    Red
+                );
+                DrawRectangleV(
+                    new Vector2(_screenWidth / 2, 0),
+                    new Vector2(_screenWidth / 2, _screenHeight),
+                    Green
+                );
+
+                int questionFontSize = 75;
+                int fontSize = 50;
+                int questionWidth = MeasureText(question, questionFontSize);
+                int rightWidth = MeasureText(right, fontSize);
+                int leftWidth = MeasureText(left, fontSize);
+
+                DrawText(
+                    question,
+                    (int)(_screenWidth / 2 - questionWidth / 2),
+                    (int)(_screenHeight / 4 - fontSize / 2),
+                    questionFontSize,
+                    Black
+                );
+
+                DrawText(
+                    right,
+                    (int)(_screenWidth * 3 / 4 - rightWidth / 2),
+                    (int)(_screenHeight / 2 - fontSize / 2),
+                    fontSize,
+                    Black
+                );
+
+                DrawText(
+                    left,
+                    (int)(_screenWidth / 4 - leftWidth / 2),
+                    (int)(_screenHeight / 2 - fontSize / 2),
+                    fontSize,
+                    White
+                );
+
+                if (IsMouseButtonDown(MouseButton.Left))
+                {
+                    if (_mousePos.X > _screenWidth / 2)
+                    { choseRight = true; }
+
+                    break;
+                }
+
+                if (IsKeyPressed(Escape)) { break; }
+
+                EndDrawing();
+            }
+
+            if (choseRight) { return true; }
             else { return false; }
         }
     }

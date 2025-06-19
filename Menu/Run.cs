@@ -7,76 +7,79 @@ namespace Galaxy_enders.Menu
     {
         public static void Execute()
         {
-            Console.Clear();
-            Console.WriteLine("Galaxy Enders");
-            Console.WriteLine("============");
-            Console.WriteLine("1. New Game");
-            Console.WriteLine("2. Load Game");
-            Console.WriteLine("3. Delete Save");
-            Console.WriteLine("4. Exit");
-            Console.Write("Select an option: ");
-
-            int option = 0;
-            string input = string.Empty;
             while (true)
             {
-                input = Console.ReadLine() ?? string.Empty;
-                try
-                {
-                    option = int.Parse(input);
+                Console.Clear();
+                Console.WriteLine("Galaxy Enders");
+                Console.WriteLine("============");
+                Console.WriteLine("1. New Game");
+                Console.WriteLine("2. Load Game");
+                Console.WriteLine("3. Delete Save");
+                Console.WriteLine("4. Exit");
+                Console.Write("Select an option: ");
 
-                    if (option > 4 || option < 1)
-                    {
-                        Console.WriteLine("Please choose a number from 1-4.");
-                        continue;
-                    }
-                    break;
-                }
-                catch (FormatException)
-                {
-                    Console.WriteLine("Please choose a number from 1-4.");
-                }
-            }
-
-            int slot = 0;
-            if (option != 4)
-            {
-                Console.Write("Select slot (1-3): ");
-
+                int option = 0;
+                string input = string.Empty;
                 while (true)
                 {
+                    input = Console.ReadLine() ?? string.Empty;
                     try
                     {
-                        string? slotInput = Console.ReadLine();
-                        if (slotInput != null)
-                        {
-                            slot = int.Parse(slotInput);
+                        option = int.Parse(input);
 
-                            if (slot > 3 || slot < 1)
-                            {
-                                Console.WriteLine($"Please choose a number from 1-3, which is the slot you want to {((option == 1) ? "save" : (option == 2) ? "load" : "delete")}.");
-                                continue;
-                            }
-
-                            break;
-                        }
-                        else
+                        if (option > 4 || option < 1)
                         {
-                            Console.WriteLine("Please choose a number from 1-3, which is the slot you want to create/load/delete.");
+                            Console.WriteLine("Please choose a number from 1-4.");
+                            continue;
                         }
+                        break;
                     }
                     catch (FormatException)
                     {
-                        Console.WriteLine("Please choose a number from 1-3, which is the slot you want to create/load/delete.");
+                        Console.WriteLine("Please choose a number from 1-4.");
                     }
                 }
-            }
 
-            Console.Clear();
-            if (option == 1) { StartNewGame(slot); }
-            else if (option == 2) { LoadGame(slot); }
-            else if (option == 3) { DeleteGame(slot); }
-            else { Environment.Exit(0); } 
+                int slot = 0;
+                if (option != 4)
+                {
+                    Console.Write("Select slot (1-3): ");
+
+                    while (true)
+                    {
+                        try
+                        {
+                            string? slotInput = Console.ReadLine();
+                            if (slotInput != null)
+                            {
+                                slot = int.Parse(slotInput);
+
+                                if (slot > 3 || slot < 1)
+                                {
+                                    Console.WriteLine($"Please choose a number from 1-3, which is the slot you want to {((option == 1) ? "save" : (option == 2) ? "load" : "delete")}.");
+                                    continue;
+                                }
+
+                                break;
+                            }
+                            else
+                            {
+                                Console.WriteLine($"Please choose a number from 1-3, which is the slot you want to {((option == 1) ? "save" : (option == 2) ? "load" : "delete")}.");
+                            }
+                        }
+                        catch (FormatException)
+                        {
+                            Console.WriteLine($"Please choose a number from 1-3, which is the slot you want to {((option == 1) ? "save" : (option == 2) ? "load" : "delete")}.");
+                        }
+                    }
+                }
+
+                Console.Clear();
+                if (option == 1) { StartNewGame(slot); }
+                else if (option == 2) { LoadGame(slot); }
+                else if (option == 3) { DeleteGame(slot); }
+                else { Environment.Exit(0); }
+            }
         }
 
         private static void StartNewGame(int intslot)
@@ -91,7 +94,7 @@ namespace Galaxy_enders.Menu
                 {
                     Console.WriteLine($"{DateAndTimeStatus.Execute()} Successfully retrieved slot data. Slot {slot} already has a save. Press any key to continue.");
                     Console.ReadKey();
-                    Environment.Exit(0);
+                    return;
                 }
                 Console.WriteLine($"{DateAndTimeStatus.Execute()} Successfully retrieved slot data. The slot is available.");
 
@@ -104,9 +107,9 @@ namespace Galaxy_enders.Menu
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"{DateAndTimeStatus.Execute()} Error starting new game: {ex.Message}. Press any key to continue.");
+                Console.WriteLine($"{DateAndTimeStatus.Execute()} Error starting new game: {ex.Message} StackTrace: {ex.StackTrace}. Press any key to continue.");
                 Console.ReadKey();
-                Environment.Exit(1);
+                return;
             }
         }
 
@@ -128,14 +131,14 @@ namespace Galaxy_enders.Menu
                 {
                     Console.WriteLine($"{DateAndTimeStatus.Execute()} No save found in slot {slot}. Press any key to continue.");
                     Console.ReadKey();
-                    Environment.Exit(0);
+                    return;
                 }
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"{DateAndTimeStatus.Execute()} Error loading game: {ex.Message}. Press any key to continue.");
+                Console.WriteLine($"{DateAndTimeStatus.Execute()} Error loading game: {ex.Message} StackTrace: {ex.StackTrace}. Press any key to continue.");
                 Console.ReadKey();
-                Environment.Exit(1);
+                return;
             }
         }
 
@@ -164,16 +167,16 @@ namespace Galaxy_enders.Menu
                 }
                 else
                 {
-                    Console.WriteLine($"No save found in slot {slot}.");
+                    Console.WriteLine($"No save found in slot {slot}. Press any key to continue.");
                     Console.ReadKey();
-                    Environment.Exit(0);
+                    return;
                 }
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Error deleting save: {ex.Message}");
+                Console.WriteLine($"Error deleting save: {ex.Message} StackTrace: {ex.StackTrace}. Press any key to continue.");
                 Console.ReadKey();
-                Environment.Exit(1);
+                return;
             }
         }
 
