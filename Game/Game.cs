@@ -210,18 +210,19 @@ namespace Galaxy_enders.Game
         private void DrawMapScreen()
         {
             if (
-                int.Parse(Character.Coord.Split(" ")[0]) == 0 ||
-                int.Parse(Character.Coord.Split(" ")[0]) == 19 ||
-                int.Parse(Character.Coord.Split(" ")[1]) == 0 ||
-                int.Parse(Character.Coord.Split(" ")[1]) == 19
+                DecodeCoord.Execute(Character.Coord).Item1 == 0 ||
+                DecodeCoord.Execute(Character.Coord).Item1 == 19 ||
+                DecodeCoord.Execute(Character.Coord).Item2 == 0 ||
+                DecodeCoord.Execute(Character.Coord).Item2 == 19 &&
+                _prevStage != _stage
             )
             {
                 string direction = string.Empty;
 
-                if (int.Parse(Character.Coord.Split(" ")[0]) == 0) { direction = "left"; }
-                if (int.Parse(Character.Coord.Split(" ")[0]) == 19) { direction = "right"; }
-                if (int.Parse(Character.Coord.Split(" ")[1]) == 0) { direction = "up"; }
-                if (int.Parse(Character.Coord.Split(" ")[1]) == 19) { direction = "down"; }
+                if (DecodeCoord.Execute(Character.Coord).Item1 == 0) { direction = "left"; }
+                if (DecodeCoord.Execute(Character.Coord).Item1 == 19) { direction = "right"; }
+                if (DecodeCoord.Execute(Character.Coord).Item2 == 0) { direction = "up"; }
+                if (DecodeCoord.Execute(Character.Coord).Item2 == 19) { direction = "down"; }
 
                 (int newHowFarOut, int newPlacement, string newCoord) = Map.FindAdjacentSection(Character.HowFarOut, Character.Placement, direction, Character.Coord);
                 Map = Character.GoSomewhere(newHowFarOut, newPlacement, newCoord, Map);
