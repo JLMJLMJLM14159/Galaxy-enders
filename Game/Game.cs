@@ -60,7 +60,7 @@ namespace Galaxy_enders.Game
                 if (_stage != _prevStage)
                 {
                     if (_stage == "main") { SetMouseCursor(Arrow); }
-                    if (_stage == "map") { SetMouseCursor(Crosshair); }
+                    if (_stage == "map") { SetMouseCursor(Crosshair); TrySectionSwitchOnMapOpen(); }
 
                     _prevStage = _stage;
                 }
@@ -209,25 +209,6 @@ namespace Galaxy_enders.Game
 
         private void DrawMapScreen()
         {
-            if (
-                DecodeCoord.Execute(Character.Coord).Item1 == 0 ||
-                DecodeCoord.Execute(Character.Coord).Item1 == 19 ||
-                DecodeCoord.Execute(Character.Coord).Item2 == 0 ||
-                DecodeCoord.Execute(Character.Coord).Item2 == 19 &&
-                _prevStage != _stage
-            )
-            {
-                string direction = string.Empty;
-
-                if (DecodeCoord.Execute(Character.Coord).Item1 == 0) { direction = "left"; }
-                if (DecodeCoord.Execute(Character.Coord).Item1 == 19) { direction = "right"; }
-                if (DecodeCoord.Execute(Character.Coord).Item2 == 0) { direction = "up"; }
-                if (DecodeCoord.Execute(Character.Coord).Item2 == 19) { direction = "down"; }
-
-                (int newHowFarOut, int newPlacement, string newCoord) = Map.FindAdjacentSection(Character.HowFarOut, Character.Placement, direction, Character.Coord);
-                Map = Character.GoSomewhere(newHowFarOut, newPlacement, newCoord, Map);
-            }
-
             ClearBackground(Black);
 
             DrawInfoBar();
@@ -295,6 +276,22 @@ namespace Galaxy_enders.Game
                     float y = 50 + j * _divToHeight + (_divToHeight - drawHeight) / 2;
                     DrawTextureEx(texture, new Vector2(x, y), 0, scale, White);
                 }
+            }
+        }
+
+        private void TrySectionSwitchOnMapOpen()
+        {
+            var (x, y) = DecodeCoord.Execute(Character.Coord);
+            if (x == 0 || x == 19 || y == 0 || y == 19)
+            {
+                string direction = string.Empty;
+                if (x == 0) direction = "left";
+                else if (x == 19) direction = "right";
+                else if (y == 0) direction = "up";
+                else if (y == 19) direction = "down";
+
+                (int newHowFarOut, int newPlacement, string newCoord) = Map.FindAdjacentSection(Character.HowFarOut, Character.Placement, direction, Character.Coord);
+                Map = Character.GoSomewhere(newHowFarOut, newPlacement, newCoord, Map);
             }
         }
 
