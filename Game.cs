@@ -73,6 +73,21 @@ namespace Galaxy_enders
             {
                 ["Characters"] = new Dictionary<string, Dictionary<string, Texture2D>>
                 {
+                    ["Fighter"] = new Dictionary<string, Texture2D>
+                    {
+                        ["back 1"] = LoadTexture("./Image Files/Characters/Fighter/back 1.png"),
+                        ["back 2"] = LoadTexture("./Image Files/Characters/Fighter/back 2.png"),
+                        ["back still"] = LoadTexture("./Image Files/Characters/Fighter/back still.png"),
+                        ["front 1"] = LoadTexture("./Image Files/Characters/Fighter/front 1.png"),
+                        ["front 2"] = LoadTexture("./Image Files/Characters/Fighter/front 2.png"),
+                        ["front still"] = LoadTexture("./Image Files/Characters/Fighter/front still.png"),
+                        ["left 1"] = LoadTexture("./Image Files/Characters/Fighter/left 1.png"),
+                        ["left 2"] = LoadTexture("./Image Files/Characters/Fighter/left 2.png"),
+                        ["left still"] = LoadTexture("./Image Files/Characters/Fighter/left still.png"),
+                        ["right 1"] = LoadTexture("./Image Files/Characters/Fighter/right 1.png"),
+                        ["right 2"] = LoadTexture("./Image Files/Characters/Fighter/right 2.png"),
+                        ["right still"] = LoadTexture("./Image Files/Characters/Fighter/right still.png")
+                    },
                     ["Rogue"] = new Dictionary<string, Texture2D>
                     {
                         ["back 1"] = LoadTexture("./Image Files/Characters/Rogue/back 1.png"),
