@@ -1,5 +1,4 @@
 ﻿using Galaxy_enders.Constants;
-using Galaxy_enders.Menu;
 
 namespace Galaxy_enders
 {
@@ -8,7 +7,7 @@ namespace Galaxy_enders
         static void Main(string[] args)
         {
             FileCheck.Execute();
-            Run.Execute();
+            Menu.Execute();
         }
     }
 }

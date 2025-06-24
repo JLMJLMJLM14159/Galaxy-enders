@@ -1,9 +1,8 @@
 using Galaxy_enders.Constants;
-using Galaxy_enders.Game;
 
-namespace Galaxy_enders.Menu
+namespace Galaxy_enders
 {
-    public static class Run
+    public static class Menu
     {
         public static void Execute()
         {
@@ -180,7 +179,7 @@ namespace Galaxy_enders.Menu
             }
         }
 
-        private static void RunGame(string slot, Game.GameSave gameSave)
+        private static void RunGame(string slot, GameSave gameSave)
         {
             gameSave.Execute(slot);
         }

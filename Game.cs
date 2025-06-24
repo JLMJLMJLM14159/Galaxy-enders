@@ -7,7 +7,7 @@ using static Raylib_cs.KeyboardKey;
 using static Raylib_cs.Color;
 using static Raylib_cs.MouseCursor;                                                                                                                                                                                              
 
-namespace Galaxy_enders.Game
+namespace Galaxy_enders
 {
     public class Game
     {
@@ -155,9 +155,13 @@ namespace Galaxy_enders.Game
 
         private void DrawMainScreen()
         {
-            ClearBackground(DarkBlue);
+            ClearBackground(Black);
             DrawInfoBar();
+            DrawLevel();
+        }
 
+        public void DrawLevel()
+        {
             Texture2D texture = _textures["Characters"]
             [char.ToUpper(Character.CharacterType![0]) + Character.CharacterType![1..]]
             [(_prevDirection == "left" ? "left" :

@@ -6,7 +6,7 @@ namespace Galaxy_enders.Constants
     {
         private static readonly JsonSerializerOptions _jsonOptions = new() { IncludeFields = true };
 
-        public static void Execute(string slot, Game.GameSave gameSave)
+        public static void Execute(string slot, GameSave gameSave)
         {
             try
             {
