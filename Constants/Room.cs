@@ -4,7 +4,7 @@ namespace Galaxy_enders.Constants
     {
         public string RoomType { get; set; }
 
-        public Dictionary<int[], string> StuffInTheRoom { get; set; } = [];
+        public Dictionary<int[], Square> SquaresInTheRoom { get; set; } = [];
 
         public Room(string roomType)
         {
@@ -12,7 +12,7 @@ namespace Galaxy_enders.Constants
 
             if (false)
             {
-                
+
             }
         }
     }
