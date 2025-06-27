@@ -14,7 +14,7 @@ namespace Galaxy_enders.Constants
 
             Random random = new();
             string[] options = [ "empty", "mystery", "merchant", "civilisation", "elite" ];
-            double[] weights = [ 0.5, 0.2, 0.08, 0.08,  0.04];
+            double[] weights = [ 0.5, 0.2, 0.08, 0.08,  0.04 ];
 
             for (int i = 0; i < 20; i++)
             {

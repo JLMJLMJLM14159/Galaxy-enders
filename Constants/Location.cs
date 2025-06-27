@@ -9,7 +9,26 @@ namespace Galaxy_enders.Constants
         {
             WhatsThere = whatsThere;
 
-            if (WhatsThere == "")
+            if (WhatsThere == "mystery")
+            {
+                
+            }
+            if (WhatsThere == "merchant")
+            {
+
+            }
+            if (WhatsThere == "civilisation")
+            {
+                
+            }
+            if (WhatsThere == "elite")
+            {
+
+            }
+            if (WhatsThere == "boss")
+            {
+
+            }
         }
     }
 }

@@ -17,11 +17,10 @@ namespace Galaxy_enders
                 Console.WriteLine("4. Exit");
                 Console.Write("Select an option: ");
 
-                int option = 0;
-                string input = string.Empty;
+                int option;
                 while (true)
                 {
-                    input = Console.ReadLine() ?? string.Empty;
+                    string input = Console.ReadLine() ?? string.Empty;
                     try
                     {
                         option = int.Parse(input);
@@ -83,7 +82,7 @@ namespace Galaxy_enders
 
         private static void StartNewGame(int intslot)
         {
-            Console.WriteLine($"{DateAndTimeStatus.Execute()} Starting new game on slot {intslot.ToString()}...");
+            Console.WriteLine($"{DateAndTimeStatus.Execute()} Starting new game on slot {intslot}...");
             string slot = intslot.ToString();
             try
             {
@@ -161,7 +160,7 @@ namespace Galaxy_enders
                             break;
                         }
                         else if (confirm?.ToLower() != "n") { Console.WriteLine("Type y or n."); }
-                        else { Console.WriteLine("Type y or n."); }
+                        else { break; }
                     }
                 }
                 else

@@ -209,7 +209,16 @@ namespace Galaxy_enders
         {
             if (Map.Sections[Map.FindSection(Character)!.Value].Locations[Character.Coord].WhatsThere == "empty")
             {
-                
+                string text = "Empty location, please go somewhere else.\n"
+                + "Press 'M' to open the map and choose somewhere else to go.";
+                int fontSize = 50;
+                DrawText(
+                    text,
+                    (int)((_screenWidth - MeasureText(text, fontSize)) / 2),
+                    (int)(50 + (_screenHeight - 50 - fontSize) / 2),
+                    fontSize,
+                    White
+                );
             }
             else
             {
@@ -364,7 +373,7 @@ namespace Galaxy_enders
                     "Please release Escape...",
                     (int)(_screenWidth / 2 -
                     MeasureText("Please release Escape...", 50) / 2),
-                    (int)(_screenHeight / 2 - 20),
+                    (int)(_screenHeight / 2 - 25),
                     50,
                     White
                 );
