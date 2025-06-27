@@ -207,21 +207,28 @@ namespace Galaxy_enders
 
         public void DrawLevel()
         {
-            Texture2D texture = _textures["Characters"]
-            [char.ToUpper(Character.CharacterType![0]) + Character.CharacterType![1..]]
-            [(_prevDirection == "left" ? "left" :
-            _prevDirection == "right" ? "right" :
-            _prevDirection == "up" ? "back" :
-            _prevDirection == "down" ? "front" : "front")
-            + " " + (
-            _direction == "nowhere" ? "still" :
-            _stopwatch.Elapsed.Milliseconds % 1000 < 500 ? "1" : "2")];
-            float scale = 0.5f;
-            float drawWidth = texture.Width * scale;
-            float drawHeight = texture.Height * scale;
-            float x = (_screenWidth - drawWidth) / 2;
-            float y = 50 + ((_screenHeight - drawHeight) / 2);
-            DrawTextureEx(texture, new Vector2(x, y), 0, scale, White);
+            if (Map.Sections[Map.FindSection(Character)!.Value].Locations[Character.Coord].WhatsThere == "empty")
+            {
+                
+            }
+            else
+            {
+                Texture2D texture = _textures["Characters"]
+                [char.ToUpper(Character.CharacterType![0]) + Character.CharacterType![1..]]
+                [(_prevDirection == "left" ? "left" :
+                _prevDirection == "right" ? "right" :
+                _prevDirection == "up" ? "back" :
+                _prevDirection == "down" ? "front" : "front")
+                + " " + (
+                _direction == "nowhere" ? "still" :
+                _stopwatch.Elapsed.Milliseconds % 1000 < 500 ? "1" : "2")];
+                float scale = 0.5f;
+                float drawWidth = texture.Width * scale;
+                float drawHeight = texture.Height * scale;
+                float x = (_screenWidth - drawWidth) / 2;
+                float y = 50 + ((_screenHeight - drawHeight) / 2);
+                DrawTextureEx(texture, new Vector2(x, y), 0, scale, White);
+            }
         }
 
         public void HandleMapInput()
@@ -613,8 +620,8 @@ namespace Galaxy_enders
 
     public class GameSave
     {
-        public Character Character = null!;
-        public Map Map = null!;
+        public Character Character { get; set; } = null!;
+        public Map Map { get; set; } = null!;
 
         public GameSave() {}
 

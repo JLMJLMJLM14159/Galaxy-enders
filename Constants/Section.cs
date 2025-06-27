@@ -1,6 +1,3 @@
-using System;
-using System.Collections.Generic;
-
 namespace Galaxy_enders.Constants
 {
     public class Section

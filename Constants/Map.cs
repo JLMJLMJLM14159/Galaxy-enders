@@ -2,7 +2,7 @@ namespace Galaxy_enders.Constants
 {
     public class Map
     {
-        public List<Section> Sections;
+        public List<Section> Sections { get; set; }
 
         public Map(List<Section> sections) { Sections = sections; }
 
