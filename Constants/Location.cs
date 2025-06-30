@@ -5,7 +5,7 @@ namespace Galaxy_enders.Constants
     public class Location
     {
         public string WhatsThere { get; set; }
-        public Dictionary<int[], Room> Rooms = [];
+        public Dictionary<int[], Room> Rooms { get; set; } = [];
 
         public Location(string whatsThere)
         {
@@ -26,7 +26,10 @@ namespace Galaxy_enders.Constants
 
                 while (numberOfRoomsLeft > 0)
                 {
-                    
+                    int[] testingSquareCoord = [new Random().Next(0, 8), new Random().Next(0, 8)];
+                    if (Rooms.ContainsKey(testingSquareCoord)) { continue; }
+
+                    // SORT OUT STUCK LOOPS AND HOW TO EXPAND IF NO SPACE AND STUFF
                 }
             }
             if (WhatsThere == "merchant")
