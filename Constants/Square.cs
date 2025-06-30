@@ -6,6 +6,7 @@ namespace Galaxy_enders.Constants
     {
         public Color FloorColor { get; set; }
         public string ThingThere { get; set; } = String.Empty;
+        public bool Walkable { get; set; }
         
     }
 }

@@ -49,6 +49,12 @@ namespace Galaxy_enders.Constants
             if (map.Sections[map.FindSection(new() { HowFarOut = howFarOut, Placement = placement })!.Value].Locations[coord].WhatsThere == "not allowed")
             { return map; }
 
+            if (howFarOut != HowFarOut)
+            {
+                for (int j = 1; j <= ((howFarOut * 2 + 1) * (howFarOut * 2 + 1)) - ((howFarOut * 2 - 1) * (howFarOut * 2 - 1)) - 1; j++)
+                    { map.Sections.RemoveAt(map.FindSection(new() {HowFarOut = HowFarOut, Placement = j})!.Value); }
+            }
+
             HowFarOut = howFarOut;
             Placement = placement;
             Coord = coord;
