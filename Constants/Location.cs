@@ -1,6 +1,8 @@
 using System.Collections;
 using System.ComponentModel;
 using System.Numerics;
+using System.Reflection.Metadata;
+using System.Security.Cryptography.X509Certificates;
 using static Galaxy_enders.Constants.Room.RoomTypes;
 
 namespace Galaxy_enders.Constants
@@ -38,13 +40,12 @@ namespace Galaxy_enders.Constants
                         if (Rooms.ContainsKey(testingSquareCoord) ||
                         failedRooms.Contains(testingSquareCoord)) { continue; }
 
-                        foreach (string availableSide in new string[][] {
-                        Room.FindSectionDirections(Rooms[[testingSquareCoord[0] + 1, testingSquareCoord[1]]].RoomType, "left"),
-                        [testingSquareCoord[0] - 1, testingSquareCoord[1]],
-                        [testingSquareCoord[0], testingSquareCoord[1] + 1],
-                        [testingSquareCoord[0], testingSquareCoord[1] - 1]})
+                        foreach (string[] availableSides in FindAvailableAdjacentRooms(testingSquareCoord))
                         {
+                            foreach (string availableSide in availableSides)
+                            {
 
+                            }
                         }
 
                         // SORT OUT STUCK LOOPS AND HOW TO EXPAND IF NO SPACE AND STUFF
@@ -69,6 +70,24 @@ namespace Galaxy_enders.Constants
                 Rooms.Add([3, 4], new(decompression_chamber, "right"));
                 Rooms.Add([4, 4], new(boss_room, "right"));
             }
+
+            for (int i = 0; i <= 8; i++)
+            {
+                for (int j = 0; j <= 8; j++)
+                {
+                    if (!Rooms.ContainsKey([i, j]))
+                    { Rooms[[i, j]] = new(empty, "up"); }
+                }
+            }
+        }
+
+        private string[][] FindAvailableAdjacentRooms(int[] testingSquareCoord)
+        {
+            return [
+                Room.FindSectionDirections(Rooms[[testingSquareCoord[0] + 1, testingSquareCoord[1]]].RoomType, "left"),
+                Room.FindSectionDirections(Rooms[[testingSquareCoord[0] - 1, testingSquareCoord[1]]].RoomType, "right"),
+                Room.FindSectionDirections(Rooms[[testingSquareCoord[0], testingSquareCoord[1] + 1]].RoomType, "down"),
+                Room.FindSectionDirections(Rooms[[testingSquareCoord[0], testingSquareCoord[1] - 1]].RoomType, "up")];
         }
     }
 }
