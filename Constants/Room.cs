@@ -15,6 +15,7 @@ namespace Galaxy_enders.Constants
             merchant_room,
             fountain,
             boss_room,
+            empty
         }
 
         public static string[] FindSectionDirections(RoomTypes roomType, string direction)
@@ -31,6 +32,8 @@ namespace Galaxy_enders.Constants
             { return ["up", "right", "down", "left"]; }
             if (roomType == boss_room)
             { return [OppositeOfDirection(direction)!]; }
+            if (roomType == empty)
+            { return []; }
 
             return [];
         }
