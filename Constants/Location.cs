@@ -40,12 +40,9 @@ namespace Galaxy_enders.Constants
                         if (Rooms.ContainsKey(testingSquareCoord) ||
                         failedRooms.Contains(testingSquareCoord)) { continue; }
 
-                        foreach (string[] availableSides in FindAvailableAdjacentRooms(testingSquareCoord))
+                        foreach (string availableSide in FindAvailableAdjacentRooms(testingSquareCoord))
                         {
-                            foreach (string availableSide in availableSides)
-                            {
-
-                            }
+                            
                         }
 
                         // SORT OUT STUCK LOOPS AND HOW TO EXPAND IF NO SPACE AND STUFF
@@ -81,13 +78,27 @@ namespace Galaxy_enders.Constants
             }
         }
 
-        private string[][] FindAvailableAdjacentRooms(int[] testingSquareCoord)
+        private string[] FindAvailableAdjacentRooms(int[] testingSquareCoord)
         {
-            return [
-                Room.FindSectionDirections(Rooms[[testingSquareCoord[0] + 1, testingSquareCoord[1]]].RoomType, "left"),
-                Room.FindSectionDirections(Rooms[[testingSquareCoord[0] - 1, testingSquareCoord[1]]].RoomType, "right"),
-                Room.FindSectionDirections(Rooms[[testingSquareCoord[0], testingSquareCoord[1] + 1]].RoomType, "down"),
-                Room.FindSectionDirections(Rooms[[testingSquareCoord[0], testingSquareCoord[1] - 1]].RoomType, "up")];
+            string[][] dataToEdit =
+            [
+                [.. Room.FindSectionDirections(Rooms[[testingSquareCoord[0], testingSquareCoord[1] - 1]].RoomType, "up").Where(n => n == "up")],
+                [.. Room.FindSectionDirections(Rooms[[testingSquareCoord[0] - 1, testingSquareCoord[1]]].RoomType, "right").Where(n => n == "right")],
+                [.. Room.FindSectionDirections(Rooms[[testingSquareCoord[0], testingSquareCoord[1] + 1]].RoomType, "down").Where(n => n == "down")],
+                [.. Room.FindSectionDirections(Rooms[[testingSquareCoord[0] + 1, testingSquareCoord[1]]].RoomType, "left").Where(n => n == "left")]
+            ];
+
+            List<string> availableDirections = [];
+
+            for (int i = 0; i <= dataToEdit.Length - 1; i++)
+            {
+                for (int j = 0; j <= dataToEdit[i].Length - 1; j++)
+                {
+                    availableDirections.Add(Room.OppositeOfDirection(dataToEdit[i][j])!);
+                }
+            }
+
+            return [.. availableDirections];
         }
     }
 }

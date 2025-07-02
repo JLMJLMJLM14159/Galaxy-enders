@@ -9,6 +9,7 @@ namespace Galaxy_enders.Constants
         public string Direction { get; set; }
         public enum RoomTypes
         {
+            [Up]
             control_room,
             spaceship,
             decompression_chamber,
@@ -52,4 +53,20 @@ namespace Galaxy_enders.Constants
             }
         }
     }
+
+    [AttributeUsage(AttributeTargets.Field)]
+    public class UpAttribute : Attribute
+    { }
+
+    [AttributeUsage(AttributeTargets.Field)]
+    public class RightAttribute : Attribute
+    { }
+
+    [AttributeUsage(AttributeTargets.Field)]
+    public class DownAttribute : Attribute
+    { }
+
+    [AttributeUsage(AttributeTargets.Field)]
+    public class LeftAttribute : Attribute
+    { }
 }
