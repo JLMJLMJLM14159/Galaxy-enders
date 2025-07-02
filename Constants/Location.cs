@@ -80,23 +80,25 @@ namespace Galaxy_enders.Constants
 
         private string[] FindAvailableAdjacentRooms(int[] testingSquareCoord)
         {
-            string[][] dataToEdit =
-            [
-                [.. Room.FindSectionDirections(Rooms[[testingSquareCoord[0], testingSquareCoord[1] - 1]].RoomType, "up").Where(n => n == "up")],
-                [.. Room.FindSectionDirections(Rooms[[testingSquareCoord[0] - 1, testingSquareCoord[1]]].RoomType, "right").Where(n => n == "right")],
-                [.. Room.FindSectionDirections(Rooms[[testingSquareCoord[0], testingSquareCoord[1] + 1]].RoomType, "down").Where(n => n == "down")],
-                [.. Room.FindSectionDirections(Rooms[[testingSquareCoord[0] + 1, testingSquareCoord[1]]].RoomType, "left").Where(n => n == "left")]
-            ];
+            List<string> dataToEdit = [];
+
+            try { if (Room.FindSectionDirections(Rooms[[testingSquareCoord[0], testingSquareCoord[1] - 1]].RoomType, "up").Contains("up"))
+            { dataToEdit.Add("up"); } }
+            catch { dataToEdit.Add("up"); }
+            try { if (Room.FindSectionDirections(Rooms[[testingSquareCoord[0] - 1, testingSquareCoord[1]]].RoomType, "right").Contains("right"))
+            { dataToEdit.Add("right"); } }
+            catch { dataToEdit.Add("right"); }
+            try { if (Room.FindSectionDirections(Rooms[[testingSquareCoord[0], testingSquareCoord[1] + 1]].RoomType, "down").Contains("down"))
+            { dataToEdit.Add("down"); } }
+            catch { dataToEdit.Add("down"); }
+            try { if (Room.FindSectionDirections(Rooms[[testingSquareCoord[0] + 1, testingSquareCoord[1]]].RoomType, "left").Contains("left"))
+            { dataToEdit.Add("left"); } }
+            catch { dataToEdit.Add("left"); }
 
             List<string> availableDirections = [];
 
-            for (int i = 0; i <= dataToEdit.Length - 1; i++)
-            {
-                for (int j = 0; j <= dataToEdit[i].Length - 1; j++)
-                {
-                    availableDirections.Add(Room.OppositeOfDirection(dataToEdit[i][j])!);
-                }
-            }
+            for (int i = 0; i <= dataToEdit.Count - 1; i++)
+            { availableDirections.Add(Room.OppositeOfDirection(dataToEdit[i])!); }
 
             return [.. availableDirections];
         }

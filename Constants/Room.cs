@@ -1,3 +1,5 @@
+using System.Reflection;
+using System.Runtime.InteropServices.Marshalling;
 using static Galaxy_enders.Constants.Room.RoomTypes;
 
 namespace Galaxy_enders.Constants
@@ -9,34 +11,84 @@ namespace Galaxy_enders.Constants
         public string Direction { get; set; }
         public enum RoomTypes
         {
-            [Up]
+            [Up, Right, Down, Left]
             control_room,
+
+            [Up]
             spaceship,
+
+            [Up, Down]
             decompression_chamber,
+
+            [Down]
             merchant_room,
+
+            [Up, Right, Down, Left]
             fountain,
+
+            [Down]
             boss_room,
+
+            [Up, Down]
+            corridor,
+
+            [Up, Right, Left]
+            junction,
+
+            [Up, Right, Down, Left]
+            intersection,
+
             empty
         }
 
         public static string[] FindSectionDirections(RoomTypes roomType, string direction)
         {
-            if (roomType == control_room)
-            { return ["up", "right", "down", "left"]; }
-            if (roomType == spaceship)
-            { return []; }
-            if (roomType == decompression_chamber)
-            { return [direction]; }
-            if (roomType == merchant_room)
-            { return [OppositeOfDirection(direction)!]; }
-            if (roomType == fountain)
-            { return ["up", "right", "down", "left"]; }
-            if (roomType == boss_room)
-            { return [OppositeOfDirection(direction)!]; }
-            if (roomType == empty)
-            { return []; }
+            int rotations = 0;
 
-            return [];
+            if (direction == "up")
+            { rotations = 0; }
+            else if (direction == "right")
+            { rotations = 1; }
+            else if (direction == "down")
+            { rotations = 2; }
+            else if (direction == "left")
+            { rotations = 3; }
+
+            List<string> sectionDirections = [];
+
+            foreach (Attribute attr in typeof(RoomTypes).GetMember(roomType.ToString())[0].GetCustomAttributes(false).Cast<Attribute>())
+            {
+                if (attr is UpAttribute)
+                {
+                    if (rotations == 0) { sectionDirections.Add("up"); }
+                    if (rotations == 1) { sectionDirections.Add("right"); }
+                    if (rotations == 2) { sectionDirections.Add("down"); }
+                    if (rotations == 3) { sectionDirections.Add("left"); }
+                }
+                if (attr is RightAttribute)
+                {
+                    if (rotations == 0) { sectionDirections.Add("right"); }
+                    if (rotations == 1) { sectionDirections.Add("down"); }
+                    if (rotations == 2) { sectionDirections.Add("left"); }
+                    if (rotations == 3) { sectionDirections.Add("up"); }
+                }
+                if (attr is DownAttribute)
+                {
+                    if (rotations == 0) { sectionDirections.Add("down"); }
+                    if (rotations == 1) { sectionDirections.Add("left"); }
+                    if (rotations == 2) { sectionDirections.Add("up"); }
+                    if (rotations == 3) { sectionDirections.Add("right"); }
+                }
+                if (attr is LeftAttribute)
+                {
+                    if (rotations == 0) { sectionDirections.Add("left"); }
+                    if (rotations == 1) { sectionDirections.Add("up"); }
+                    if (rotations == 2) { sectionDirections.Add("right"); }
+                    if (rotations == 3) { sectionDirections.Add("down"); }
+                }
+            }
+
+            return [.. sectionDirections];
         }
 
         public static string? OppositeOfDirection(string direction)
