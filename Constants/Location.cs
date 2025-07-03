@@ -20,14 +20,27 @@ namespace Galaxy_enders.Constants
 
                     int numberOfRoomsLeft = 7;
                     Rooms.Add([4, 4], new(control_room, "down"));
-                    int spaceshipPos = new Random().Next(0, 8);
 
+                    int spaceshipPos = new Random().Next(0, 8);
                     while (spaceshipPos > 2 && spaceshipPos < 6)
                     { spaceshipPos = new Random().Next(0, 8); }
                     Rooms.Add([4, spaceshipPos], new(spaceship, "down"));
                     Rooms.Add(
                     [4, spaceshipPos > 4 ? spaceshipPos - 1 : spaceshipPos + 1],
                     new(decompression_chamber, "down"));
+
+                    for (int i = 1; i <= 4; i++)
+                    {
+                        int[] potentialPlaces = [];
+
+                        if (i == 1) { potentialPlaces = [4, 3]; }
+                        if (i == 2) { potentialPlaces = [5, 4]; }
+                        if (i == 3) { potentialPlaces = [4, 5]; }
+                        if (i == 4) { potentialPlaces = [3, 4]; }
+
+                        if (!Rooms.TryGetValue(potentialPlaces, out Room? value) || value.RoomType == empty)
+                        { Rooms.Add(potentialPlaces, new(intersection, "up")); }
+                    }
 
                     List<int[]> failedRooms = [];
                     while (numberOfRoomsLeft > 0 && failedRooms.Count < 81)
@@ -48,7 +61,7 @@ namespace Galaxy_enders.Constants
                             continue;
                         }
 
-                        if (availableDirections.Length <= 2 && availableDirections.Length <= 4)
+                        if (availableDirections.Length >= 2 && availableDirections.Length <= 4)
                         {
                             int unusedIntersections = 0;
 
