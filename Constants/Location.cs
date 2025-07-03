@@ -117,7 +117,12 @@ namespace Galaxy_enders.Constants
                                         if (availableDirections.Count == 1)
                                         { Rooms.Add(testingRoomCoord, new(battle_room, availableDirections[0])); }
                                         if (availableDirections.Count == 2)
-                                        { Rooms.Add(testingRoomCoord, new(corridor, availableDirections[0])); }
+                                        {
+                                            if (availableDirections[1] == OppositeOfDirection(availableDirections[0]))
+                                            { Rooms.Add(testingRoomCoord, new(corridor, availableDirections[0])); }
+                                            else
+                                            { Rooms.Add(testingRoomCoord, new(turn, availableDirections[0])); }
+                                        }
                                         if (availableDirections.Count == 3)
                                         {
                                             List<string> directionsList = ["up", "right", "down", "left"];
