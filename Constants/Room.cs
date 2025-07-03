@@ -1,11 +1,9 @@
-using System.Reflection;
-using System.Runtime.InteropServices.Marshalling;
-using static Galaxy_enders.Constants.Room.RoomTypes;
-
 namespace Galaxy_enders.Constants
 {
     public class Room
     {
+        private RoomTypes battle_room;
+
         public RoomTypes RoomType { get; set; }
         public Dictionary<int[], Square> SquaresInTheRoom { get; set; } = [];
         public string Direction { get; set; }
@@ -27,10 +25,16 @@ namespace Galaxy_enders.Constants
             fountain,
 
             [Down]
+            battle_room,
+
+            [Down]
             boss_room,
 
             [Up, Down]
             corridor,
+
+            [Up, Right]
+            turn,
 
             [Up, Right, Left]
             junction,
@@ -41,7 +45,7 @@ namespace Galaxy_enders.Constants
             empty
         }
 
-        public static string[] FindSectionDirections(RoomTypes roomType, string direction)
+        public static string[] FindRoomDirections(RoomTypes roomType, string direction)
         {
             int rotations = 0;
 

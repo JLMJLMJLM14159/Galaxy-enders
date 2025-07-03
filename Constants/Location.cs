@@ -1,8 +1,4 @@
-using System.Collections;
-using System.ComponentModel;
-using System.Numerics;
-using System.Reflection.Metadata;
-using System.Security.Cryptography.X509Certificates;
+using static Galaxy_enders.Constants.Room;
 using static Galaxy_enders.Constants.Room.RoomTypes;
 
 namespace Galaxy_enders.Constants
@@ -36,17 +32,24 @@ namespace Galaxy_enders.Constants
                     List<int[]> failedRooms = [];
                     while (numberOfRoomsLeft > 0 || failedRooms.Count < 81)
                     {
-                        int[] testingSquareCoord = [new Random().Next(0, 8), new Random().Next(0, 8)];
-                        if (Rooms.ContainsKey(testingSquareCoord) ||
-                        failedRooms.Contains(testingSquareCoord)) { continue; }
+                        int[] testingRoomCoord = [new Random().Next(0, 8), new Random().Next(0, 8)];
+                        if (Rooms.ContainsKey(testingRoomCoord) || failedRooms.Contains(testingRoomCoord))
+                        { continue; }
 
-                        foreach (string availableSide in FindAvailableAdjacentRooms(testingSquareCoord))
+                        (string[] availableDirections, int[][] surroundingRooms) = FindAvailableAdjacentRooms(testingRoomCoord);
+
+                        if (availableDirections.Length == 1)
+                        { Rooms.Add(testingRoomCoord, new(battle_room, availableDirections[0])); }
+
+                        if (availableDirections.Length <= 2 && availableDirections.Length <= 4)
                         {
                             
                         }
 
                         // SORT OUT STUCK LOOPS AND HOW TO EXPAND IF NO SPACE AND STUFF
                     }
+                    
+                    if (numberOfRoomsLeft == 0) { break; }
                 }
             }
             if (WhatsThere == "merchant")
@@ -78,29 +81,42 @@ namespace Galaxy_enders.Constants
             }
         }
 
-        private string[] FindAvailableAdjacentRooms(int[] testingSquareCoord)
+        public (string[], int[][]) FindAvailableAdjacentRooms(int[] testingRoomCoord)
         {
             List<string> dataToEdit = [];
 
-            try { if (Room.FindSectionDirections(Rooms[[testingSquareCoord[0], testingSquareCoord[1] - 1]].RoomType, "up").Contains("up"))
+            try { if (FindRoomDirections(Rooms[[testingRoomCoord[0], testingRoomCoord[1] - 1]].RoomType, "up").Contains("up"))
             { dataToEdit.Add("up"); } }
             catch { dataToEdit.Add("up"); }
-            try { if (Room.FindSectionDirections(Rooms[[testingSquareCoord[0] - 1, testingSquareCoord[1]]].RoomType, "right").Contains("right"))
+            try { if (FindRoomDirections(Rooms[[testingRoomCoord[0] - 1, testingRoomCoord[1]]].RoomType, "right").Contains("right"))
             { dataToEdit.Add("right"); } }
             catch { dataToEdit.Add("right"); }
-            try { if (Room.FindSectionDirections(Rooms[[testingSquareCoord[0], testingSquareCoord[1] + 1]].RoomType, "down").Contains("down"))
+            try { if (FindRoomDirections(Rooms[[testingRoomCoord[0], testingRoomCoord[1] + 1]].RoomType, "down").Contains("down"))
             { dataToEdit.Add("down"); } }
             catch { dataToEdit.Add("down"); }
-            try { if (Room.FindSectionDirections(Rooms[[testingSquareCoord[0] + 1, testingSquareCoord[1]]].RoomType, "left").Contains("left"))
+            try { if (FindRoomDirections(Rooms[[testingRoomCoord[0] + 1, testingRoomCoord[1]]].RoomType, "left").Contains("left"))
             { dataToEdit.Add("left"); } }
             catch { dataToEdit.Add("left"); }
 
             List<string> availableDirections = [];
+            List<List<int>> surroundingCoords = [];
 
             for (int i = 0; i <= dataToEdit.Count - 1; i++)
-            { availableDirections.Add(Room.OppositeOfDirection(dataToEdit[i])!); }
+            { availableDirections.Add(OppositeOfDirection(dataToEdit[i])!); }
 
-            return [.. availableDirections];
+            foreach (string direction in availableDirections)
+            {
+                if (direction == "up")
+                { surroundingCoords.Add([testingRoomCoord[0], testingRoomCoord[1] - 1]); }
+                if (direction == "right")
+                { surroundingCoords.Add([testingRoomCoord[0] + 1, testingRoomCoord[1]]); }
+                if (direction == "down")
+                { surroundingCoords.Add([testingRoomCoord[0], testingRoomCoord[1] + 1]); }
+                if (direction == "left")
+                { surroundingCoords.Add([testingRoomCoord[0] - 1, testingRoomCoord[1]]); }
+            }
+
+            return ([.. availableDirections], [.. surroundingCoords.Select(c => c.ToArray())]);
         }
     }
 }
