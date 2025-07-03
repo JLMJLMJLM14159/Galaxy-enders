@@ -63,8 +63,13 @@ namespace Galaxy_enders.Constants
 
                         failedRooms.Add(testingRoomCoord);
                     }
-                    
-                    if (numberOfRoomsLeft == 0) { break; }
+
+                    if (numberOfRoomsLeft == 0)
+                    {
+                        break;
+
+                        //CLOSE ALL EXITS
+                    }
                 }
             }
             if (WhatsThere == "merchant")
