@@ -30,7 +30,7 @@ namespace Galaxy_enders.Constants
                     new(decompression_chamber, "down"));
 
                     List<int[]> failedRooms = [];
-                    while (numberOfRoomsLeft > 0 || failedRooms.Count < 81)
+                    while (numberOfRoomsLeft > 0 && failedRooms.Count < 81)
                     {
                         int[] testingRoomCoord = [new Random().Next(0, 8), new Random().Next(0, 8)];
                         if (Rooms.ContainsKey(testingRoomCoord) || failedRooms.Contains(testingRoomCoord))
@@ -39,14 +39,29 @@ namespace Galaxy_enders.Constants
                         (string[] availableDirections, int[][] surroundingRooms) = FindAvailableAdjacentRooms(testingRoomCoord);
 
                         if (availableDirections.Length == 1)
-                        { Rooms.Add(testingRoomCoord, new(battle_room, availableDirections[0])); }
+                        {
+                            Rooms.Add(testingRoomCoord, new(battle_room, availableDirections[0]));
+
+                            failedRooms.Clear();
+
+                            numberOfRoomsLeft--;
+                            continue;
+                        }
 
                         if (availableDirections.Length <= 2 && availableDirections.Length <= 4)
                         {
-                            
+                            int unusedIntersections = 0;
+
+                            for (int i = 0; i <= 8; i++)
+                            {
+                                for (int j = 0; j <= 8; j++)
+                                { unusedIntersections += FindAvailableAdjacentRooms([i, j]).Item1.Length; }
+                            }
+
+                            //LOGIC FOR DECIDING WHETHER THERE ARE ENOUGH OPEN INTERSECTIONS
                         }
 
-                        // SORT OUT STUCK LOOPS AND HOW TO EXPAND IF NO SPACE AND STUFF
+                        failedRooms.Add(testingRoomCoord);
                     }
                     
                     if (numberOfRoomsLeft == 0) { break; }
@@ -85,16 +100,16 @@ namespace Galaxy_enders.Constants
         {
             List<string> dataToEdit = [];
 
-            try { if (FindRoomDirections(Rooms[[testingRoomCoord[0], testingRoomCoord[1] - 1]].RoomType, "up").Contains("up"))
+            try { if (Rooms[[testingRoomCoord[0], testingRoomCoord[1] - 1]].RoomType == empty)
             { dataToEdit.Add("up"); } }
             catch { dataToEdit.Add("up"); }
-            try { if (FindRoomDirections(Rooms[[testingRoomCoord[0] - 1, testingRoomCoord[1]]].RoomType, "right").Contains("right"))
+            try { if (Rooms[[testingRoomCoord[0] - 1, testingRoomCoord[1]]].RoomType == empty)
             { dataToEdit.Add("right"); } }
             catch { dataToEdit.Add("right"); }
-            try { if (FindRoomDirections(Rooms[[testingRoomCoord[0], testingRoomCoord[1] + 1]].RoomType, "down").Contains("down"))
+            try { if (Rooms[[testingRoomCoord[0], testingRoomCoord[1] + 1]].RoomType == empty)
             { dataToEdit.Add("down"); } }
             catch { dataToEdit.Add("down"); }
-            try { if (FindRoomDirections(Rooms[[testingRoomCoord[0] + 1, testingRoomCoord[1]]].RoomType, "left").Contains("left"))
+            try { if (Rooms[[testingRoomCoord[0] + 1, testingRoomCoord[1]]].RoomType == empty)
             { dataToEdit.Add("left"); } }
             catch { dataToEdit.Add("left"); }
 
