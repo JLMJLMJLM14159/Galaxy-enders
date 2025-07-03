@@ -2,8 +2,6 @@ namespace Galaxy_enders.Constants
 {
     public class Room
     {
-        private RoomTypes battle_room;
-
         public RoomTypes RoomType { get; set; }
         public Dictionary<int[], Square> SquaresInTheRoom { get; set; } = [];
         public string Direction { get; set; }
