@@ -1,5 +1,8 @@
+using MessagePack;
+
 namespace Galaxy_enders.Constants
 {
+    [MessagePackObject(keyAsPropertyName: true)]
     public class Room
     {
         public RoomTypes RoomType { get; set; }

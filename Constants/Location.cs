@@ -1,8 +1,10 @@
+using MessagePack;
 using static Galaxy_enders.Constants.Room;
 using static Galaxy_enders.Constants.Room.RoomTypes;
 
 namespace Galaxy_enders.Constants
 {
+    [MessagePackObject(keyAsPropertyName: true)]
     public class Location
     {
         public string WhatsThere { get; set; }
@@ -136,7 +138,7 @@ namespace Galaxy_enders.Constants
                                     }
                                 }
                             }
-                        }   
+                        }
 
                         break;
                     }
@@ -175,17 +177,29 @@ namespace Galaxy_enders.Constants
         {
             List<string> dataToEdit = [];
 
-            try { if (Rooms[[testingRoomCoord[0], testingRoomCoord[1] - 1]].RoomType == empty)
-            { dataToEdit.Add("up"); } }
+            try
+            {
+                if (Rooms[[testingRoomCoord[0], testingRoomCoord[1] - 1]].RoomType == empty)
+                { dataToEdit.Add("up"); }
+            }
             catch { dataToEdit.Add("up"); }
-            try { if (Rooms[[testingRoomCoord[0] - 1, testingRoomCoord[1]]].RoomType == empty)
-            { dataToEdit.Add("right"); } }
+            try
+            {
+                if (Rooms[[testingRoomCoord[0] - 1, testingRoomCoord[1]]].RoomType == empty)
+                { dataToEdit.Add("right"); }
+            }
             catch { dataToEdit.Add("right"); }
-            try { if (Rooms[[testingRoomCoord[0], testingRoomCoord[1] + 1]].RoomType == empty)
-            { dataToEdit.Add("down"); } }
+            try
+            {
+                if (Rooms[[testingRoomCoord[0], testingRoomCoord[1] + 1]].RoomType == empty)
+                { dataToEdit.Add("down"); }
+            }
             catch { dataToEdit.Add("down"); }
-            try { if (Rooms[[testingRoomCoord[0] + 1, testingRoomCoord[1]]].RoomType == empty)
-            { dataToEdit.Add("left"); } }
+            try
+            {
+                if (Rooms[[testingRoomCoord[0] + 1, testingRoomCoord[1]]].RoomType == empty)
+                { dataToEdit.Add("left"); }
+            }
             catch { dataToEdit.Add("left"); }
 
             List<string> availableDirections = [];

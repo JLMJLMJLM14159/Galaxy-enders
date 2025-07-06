@@ -119,11 +119,11 @@ namespace Galaxy_enders
             try
             {
                 Console.WriteLine($"{DateAndTimeStatus.Execute()} Retrieving slot data...");
-                GameSave? game = GetGameSaves.Execute(slot);
-                if (game != null)
+                GameSave? gameSave = GetGameSaves.Execute(slot);
+                if (gameSave != null)
                 {
                     Console.WriteLine($"{DateAndTimeStatus.Execute()} Loaded game from slot {slot}.");
-                    RunGame(slot, game);
+                    RunGame(slot, gameSave);
                 }
                 else
                 {
@@ -146,8 +146,8 @@ namespace Galaxy_enders
             string slot = intslot.ToString();
             try
             {
-                GameSave? game = GetGameSaves.Execute(slot);
-                if (game != null)
+                GameSave? gameSave = GetGameSaves.Execute(slot);
+                if (gameSave != null)
                 {
                     while (true)
                     {
@@ -155,7 +155,7 @@ namespace Galaxy_enders
                         string? confirm = Console.ReadLine();
                         if (confirm?.ToLower() == "y")
                         {
-                            File.WriteAllText($"{Environment.CurrentDirectory}/config/game_save_{slot}.json", "{}");
+                            File.WriteAllBytes($"config/game_save_{slot}.db", []);
                             Console.WriteLine($"{DateAndTimeStatus.Execute()} Save in slot {slot} deleted.");
                             break;
                         }

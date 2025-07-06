@@ -1,24 +1,21 @@
-using System.Text.Json;
+using MessagePack;
 
 namespace Galaxy_enders.Constants
 {
     public static class SaveGame
     {
-        private static readonly JsonSerializerOptions _jsonOptions = new() { IncludeFields = true };
-
         public static void Execute(string slot, GameSave gameSave)
         {
             try
             {
-                string json = JsonSerializer.Serialize(gameSave, _jsonOptions);
-                File.WriteAllText($"{Environment.CurrentDirectory}/config/game_save_{slot}.json", json);
-                Console.WriteLine($"{DateAndTimeStatus.Execute()} Successfully saved game.");
+                byte[] bytes = MessagePackSerializer.Serialize(gameSave);
+                File.WriteAllBytes($"config/game_save_{slot}.db", bytes);
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"{DateAndTimeStatus.Execute()} Error saving game: {ex}");
+                Console.WriteLine($"{DateAndTimeStatus.Execute()} Error writing to save file: {ex}");
                 Console.ReadKey();
-                Environment.Exit(1);
+                return;
             }
         }
     }

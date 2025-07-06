@@ -2,6 +2,7 @@ using Raylib_cs;
 using Galaxy_enders.Constants;
 using System.Numerics;
 using System.Diagnostics;
+using MessagePack;
 using static Raylib_cs.Raylib;
 using static Raylib_cs.KeyboardKey;
 using static Raylib_cs.Color;
@@ -255,18 +256,18 @@ namespace Galaxy_enders
                 j = Math.Clamp(j, 0, 19);
 
                 if (
-                    Character.Coord == $"{i - 1} {j - 1}" ||
-                    Character.Coord == $"{i} {j - 1}" ||
-                    Character.Coord == $"{i + 1} {j - 1}" ||
-                    Character.Coord == $"{i + 1} {j}" ||
-                    Character.Coord == $"{i + 1} {j + 1}" ||
-                    Character.Coord == $"{i} {j + 1}" ||
-                    Character.Coord == $"{i - 1} {j + 1}" ||
-                    Character.Coord == $"{i - 1} {j}"
+                    Character.Coord == (i - 1, j - 1) ||
+                    Character.Coord == (i, j - 1) ||
+                    Character.Coord == (i + 1, j - 1) ||
+                    Character.Coord == (i + 1, j) ||
+                    Character.Coord == (i + 1, j + 1) ||
+                    Character.Coord == (i, j + 1) ||
+                    Character.Coord == (i - 1, j + 1) ||
+                    Character.Coord == (i - 1, j)
                 )
                 {
                     Map.Sections[Map.FindSection(Character)!.Value].Locations[Character.Coord].WhatsThere = "empty";
-                    Map = Character.GoSomewhere(Map.Sections[Map.FindSection(Character)!.Value].HowFarOut, Map.Sections[Map.FindSection(Character)!.Value].Placement, $"{i} {j}", Map);
+                    Map = Character.GoSomewhere(Map.Sections[Map.FindSection(Character)!.Value].HowFarOut, Map.Sections[Map.FindSection(Character)!.Value].Placement, (i, j), Map);
 
                     if (Map.Sections[Map.FindSection(Character)!.Value].Locations[Character.Coord].WhatsThere != "empty")
                     { _stage = "main"; }
@@ -313,11 +314,12 @@ namespace Galaxy_enders
             );
 
 
-            foreach (KeyValuePair<string, Location> kvp in Map.Sections[Map.FindSection(Character)!.Value].Locations)
+            foreach (KeyValuePair<(int, int), Location> kvp in Map.Sections[Map.FindSection(Character)!.Value].Locations)
             {
-                string coord = kvp.Key;
+                (int, int) coord = kvp.Key;
                 Location loc = kvp.Value;
-                (int i, int j) = DecodeCoord.Execute(coord);
+                int i = coord.Item1;
+                int j = coord.Item2;
 
                 string? textureKey = null;
                 if (coord == Character.Coord)
@@ -348,7 +350,9 @@ namespace Galaxy_enders
 
         private void TrySectionSwitchOnMapOpen()
         {
-            var (x, y) = DecodeCoord.Execute(Character.Coord);
+            int x = Character.Coord.Item1;
+            int y = Character.Coord.Item2;
+
             if (x == 0 || x == 19 || y == 0 || y == 19)
             {
                 string direction = string.Empty;
@@ -357,7 +361,7 @@ namespace Galaxy_enders
                 else if (y == 0) direction = "up";
                 else if (y == 19) direction = "down";
 
-                (int newHowFarOut, int newPlacement, string newCoord) = Map.FindAdjacentSection(Character.HowFarOut, Character.Placement, direction, Character.Coord);
+                (int newHowFarOut, int newPlacement, (int, int) newCoord) = Map.FindAdjacentSection(Character.HowFarOut, Character.Placement, direction, Character.Coord);
                 Map = Character.GoSomewhere(newHowFarOut, newPlacement, newCoord, Map);
             }
         }
@@ -620,8 +624,8 @@ namespace Galaxy_enders
                 Black
             );
             DrawText(
-                $"({DecodeCoord.Execute(Character.Coord).Item1}, {DecodeCoord.Execute(Character.Coord).Item2})",
-                (int)(_screenWidth - 1 - MeasureText($"({DecodeCoord.Execute(Character.Coord).Item1}, {DecodeCoord.Execute(Character.Coord).Item2})", 22)),
+                $"({Character.Coord.Item1}, {Character.Coord.Item2})",
+                (int)(_screenWidth - 1 - MeasureText($"({Character.Coord.Item1}, {Character.Coord.Item2})", 22)),
                 27,
                 22,
                 Black
@@ -629,12 +633,14 @@ namespace Galaxy_enders
         }
     }
 
+
+    [MessagePackObject(keyAsPropertyName: true)]
     public class GameSave
     {
         public Character Character { get; set; } = null!;
         public Map Map { get; set; } = null!;
 
-        public GameSave() {}
+        public GameSave() { }
 
         public GameSave(Character character, Map map)
         {

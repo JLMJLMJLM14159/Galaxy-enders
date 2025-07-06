@@ -1,10 +1,13 @@
+using MessagePack;
+
 namespace Galaxy_enders.Constants
 {
+    [MessagePackObject(keyAsPropertyName: true)]
     public class Character
     {
         public int HowFarOut { get; set; }
         public int Placement { get; set; }
-        public string Coord { get; set; }
+        public (int, int) Coord { get; set; }
         public string? CharacterType { get; set; }
         public int Level { get; set; }
         public int Xp { get; set; }
@@ -24,7 +27,7 @@ namespace Galaxy_enders.Constants
             Random random = new();
             HowFarOut = 0;
             Placement = 0;
-            Coord = $"{random.Next(0, 2) + 9} {random.Next(0, 2) + 9}";
+            Coord = (random.Next(0, 2) + 9, random.Next(0, 2) + 9);
             Level = 0;
             Xp = 0;
             Hp = 500;
@@ -39,12 +42,14 @@ namespace Galaxy_enders.Constants
             Inventory = [];
         }
 
-        public Map GoSomewhere(int howFarOut, int placement, string coord, Map map)
+        public Map GoSomewhere(int howFarOut, int placement, (int, int) coord, Map map)
         {
 
             try
-            { map.Sections[map.FindSection(new() { HowFarOut = howFarOut, Placement = placement })!.Value] =
-            map.Sections[map.FindSection(new() { HowFarOut = howFarOut, Placement = placement })!.Value]; }
+            {
+                map.Sections[map.FindSection(new() { HowFarOut = howFarOut, Placement = placement })!.Value] =
+            map.Sections[map.FindSection(new() { HowFarOut = howFarOut, Placement = placement })!.Value];
+            }
             catch { map.Sections.Add(new(howFarOut, placement)); }
             if (map.Sections[map.FindSection(new() { HowFarOut = howFarOut, Placement = placement })!.Value].Locations[coord].WhatsThere == "not allowed")
             { return map; }
@@ -52,7 +57,7 @@ namespace Galaxy_enders.Constants
             if (howFarOut != HowFarOut)
             {
                 for (int j = 1; j <= ((howFarOut * 2 + 1) * (howFarOut * 2 + 1)) - ((howFarOut * 2 - 1) * (howFarOut * 2 - 1)) - 1; j++)
-                    { map.Sections.RemoveAt(map.FindSection(new() {HowFarOut = HowFarOut, Placement = j})!.Value); }
+                { map.Sections.RemoveAt(map.FindSection(new() { HowFarOut = HowFarOut, Placement = j })!.Value); }
             }
 
             HowFarOut = howFarOut;
@@ -92,9 +97,10 @@ namespace Galaxy_enders.Constants
 
             if (unavailableDirections.Contains("up"))
             {
-                foreach (KeyValuePair<string, Location> kvp in map.Sections[map.FindSection(this)!.Value].Locations)
+                foreach (KeyValuePair<(int, int), Location> kvp in map.Sections[map.FindSection(this)!.Value].Locations)
                 {
-                    (int x, int y) = DecodeCoord.Execute(kvp.Key);
+                    int x = kvp.Key.Item1;
+                    int y = kvp.Key.Item2;
 
                     if (y == 0)
                     { map.Sections[map.FindSection(this)!.Value].Locations[kvp.Key].WhatsThere = "not allowed"; }
@@ -102,9 +108,10 @@ namespace Galaxy_enders.Constants
             }
             if (unavailableDirections.Contains("right"))
             {
-                foreach (KeyValuePair<string, Location> kvp in map.Sections[map.FindSection(this)!.Value].Locations)
+                foreach (KeyValuePair<(int, int), Location> kvp in map.Sections[map.FindSection(this)!.Value].Locations)
                 {
-                    (int x, int y) = DecodeCoord.Execute(kvp.Key);
+                    int x = kvp.Key.Item1;
+                    int y = kvp.Key.Item2;
 
                     if (x == 19)
                     { map.Sections[map.FindSection(this)!.Value].Locations[kvp.Key].WhatsThere = "not allowed"; }
@@ -112,9 +119,10 @@ namespace Galaxy_enders.Constants
             }
             if (unavailableDirections.Contains("down"))
             {
-                foreach (KeyValuePair<string, Location> kvp in map.Sections[map.FindSection(this)!.Value].Locations)
+                foreach (KeyValuePair<(int, int), Location> kvp in map.Sections[map.FindSection(this)!.Value].Locations)
                 {
-                    (int x, int y) = DecodeCoord.Execute(kvp.Key);
+                    int x = kvp.Key.Item1;
+                    int y = kvp.Key.Item2;
 
                     if (y == 19)
                     { map.Sections[map.FindSection(this)!.Value].Locations[kvp.Key].WhatsThere = "not allowed"; }
@@ -122,9 +130,10 @@ namespace Galaxy_enders.Constants
             }
             if (unavailableDirections.Contains("left"))
             {
-                foreach (KeyValuePair<string, Location> kvp in map.Sections[map.FindSection(this)!.Value].Locations)
+                foreach (KeyValuePair<(int, int), Location> kvp in map.Sections[map.FindSection(this)!.Value].Locations)
                 {
-                    (int x, int y) = DecodeCoord.Execute(kvp.Key);
+                    int x = kvp.Key.Item1;
+                    int y = kvp.Key.Item2;
 
                     if (x == 0)
                     { map.Sections[map.FindSection(this)!.Value].Locations[kvp.Key].WhatsThere = "not allowed"; }

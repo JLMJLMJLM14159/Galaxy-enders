@@ -1,25 +1,34 @@
-using System.Text.Json;
+using MessagePack;
 
 namespace Galaxy_enders.Constants
 {
     public static class GetGameSaves
     {
-        private static readonly JsonSerializerOptions _jsonOptions = new() { IncludeFields = true };
-
         public static GameSave? Execute(string slot)
         {
             try
             {
-                string json = File.ReadAllText($"{Environment.CurrentDirectory}/config/game_save_{slot}.json");
-                if (json.Trim() == "{}") { return null; }
-                GameSave? save = JsonSerializer.Deserialize<GameSave>(json, _jsonOptions);
-                return save;
+                string path = $"config/game_save_{slot}.db";
+
+                if (!File.Exists(path))
+                    return null;
+
+                byte[] bytes = File.ReadAllBytes(path);
+                if (bytes.Length != 0)
+                {
+                    GameSave? gameSave = MessagePackSerializer.Deserialize<GameSave>(bytes);
+                    return gameSave;
+                }
+                else
+                {
+                    return null;
+                }
             }
             catch (Exception ex)
             {
                 Console.WriteLine($"{DateAndTimeStatus.Execute()} Error loading save file: {ex}");
                 Console.ReadKey();
-                return new(new(), new());
+                return null;
             }
         }
     }

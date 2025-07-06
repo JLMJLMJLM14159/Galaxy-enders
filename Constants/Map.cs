@@ -1,5 +1,8 @@
+using MessagePack;
+
 namespace Galaxy_enders.Constants
 {
+    [MessagePackObject(keyAsPropertyName: true)]
     public class Map
     {
         public List<Section> Sections { get; set; }
@@ -21,7 +24,7 @@ namespace Galaxy_enders.Constants
             return null;
         }
 
-        public static (int, int, string) FindAdjacentSection(int howFarOut, int placement, string direction, string coord)
+        public static (int, int, (int, int)) FindAdjacentSection(int howFarOut, int placement, string direction, (int, int) coord)
         {
             List<List<string>> potentialSections = [];
             int totalSections;
@@ -119,7 +122,8 @@ namespace Galaxy_enders.Constants
                 { newPlacement = 6; }
             }
 
-            (int x, int y) = DecodeCoord.Execute(coord);
+            int x = coord.Item1;
+            int y = coord.Item2;
             int newX = x;
             int newY = y;
 
@@ -132,7 +136,7 @@ namespace Galaxy_enders.Constants
             if (direction == "left")
             { newX = 18; newY = y; }
 
-            return (newHowFarOut, newPlacement, $"{newX} {newY}");
+            return (newHowFarOut, newPlacement, (newX, newY));
         }
     }
 }

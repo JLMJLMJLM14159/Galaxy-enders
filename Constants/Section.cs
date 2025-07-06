@@ -1,10 +1,13 @@
+using MessagePack;
+
 namespace Galaxy_enders.Constants
 {
+    [MessagePackObject(keyAsPropertyName: true)]
     public class Section
     {
         public int HowFarOut { get; set; }
         public int Placement { get; set; }
-        public Dictionary<string, Location> Locations { get; set; }
+        public Dictionary<(int, int), Location> Locations { get; set; }
 
         public Section(int howFarOut, int placement)
         {
@@ -13,14 +16,14 @@ namespace Galaxy_enders.Constants
             Locations = [];
 
             Random random = new();
-            string[] options = [ "empty", "mystery", "merchant", "civilisation", "elite" ];
-            double[] weights = [ 0.5, 0.2, 0.08, 0.08,  0.04 ];
+            string[] options = ["empty", "mystery", "merchant", "civilisation", "elite"];
+            double[] weights = [0.5, 0.2, 0.08, 0.08, 0.04];
 
             for (int i = 0; i < 20; i++)
             {
                 for (int j = 0; j < 20; j++)
                 {
-                    string coord = $"{i} {j}";
+                    (int, int) coord = (i, j);
                     if ((
                         (i == 0 && j == 0) ||
                         (i == 0 && j == 19) ||
