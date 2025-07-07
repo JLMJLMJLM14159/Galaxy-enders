@@ -1,4 +1,5 @@
 using MessagePack;
+using static Galaxy_enders.Constants.Location.LocationTypes;
 
 namespace Galaxy_enders.Constants
 {
@@ -51,7 +52,7 @@ namespace Galaxy_enders.Constants
             map.Sections[map.FindSection(new() { HowFarOut = howFarOut, Placement = placement })!.Value];
             }
             catch { map.Sections.Add(new(howFarOut, placement)); }
-            if (map.Sections[map.FindSection(new() { HowFarOut = howFarOut, Placement = placement })!.Value].Locations[coord].WhatsThere == "not allowed")
+            if (map.Sections[map.FindSection(new() { HowFarOut = howFarOut, Placement = placement })!.Value].Locations[coord].WhatsThere == not_allowed)
             { return map; }
 
             if (howFarOut != HowFarOut)
@@ -103,7 +104,7 @@ namespace Galaxy_enders.Constants
                     int y = kvp.Key.Item2;
 
                     if (y == 0)
-                    { map.Sections[map.FindSection(this)!.Value].Locations[kvp.Key].WhatsThere = "not allowed"; }
+                    { map.Sections[map.FindSection(this)!.Value].Locations[kvp.Key].WhatsThere = not_allowed; }
                 }
             }
             if (unavailableDirections.Contains("right"))
@@ -114,7 +115,7 @@ namespace Galaxy_enders.Constants
                     int y = kvp.Key.Item2;
 
                     if (x == 19)
-                    { map.Sections[map.FindSection(this)!.Value].Locations[kvp.Key].WhatsThere = "not allowed"; }
+                    { map.Sections[map.FindSection(this)!.Value].Locations[kvp.Key].WhatsThere = not_allowed; }
                 }
             }
             if (unavailableDirections.Contains("down"))
@@ -125,7 +126,7 @@ namespace Galaxy_enders.Constants
                     int y = kvp.Key.Item2;
 
                     if (y == 19)
-                    { map.Sections[map.FindSection(this)!.Value].Locations[kvp.Key].WhatsThere = "not allowed"; }
+                    { map.Sections[map.FindSection(this)!.Value].Locations[kvp.Key].WhatsThere = not_allowed; }
                 }
             }
             if (unavailableDirections.Contains("left"))
@@ -136,7 +137,7 @@ namespace Galaxy_enders.Constants
                     int y = kvp.Key.Item2;
 
                     if (x == 0)
-                    { map.Sections[map.FindSection(this)!.Value].Locations[kvp.Key].WhatsThere = "not allowed"; }
+                    { map.Sections[map.FindSection(this)!.Value].Locations[kvp.Key].WhatsThere = not_allowed; }
                 }
             }
 

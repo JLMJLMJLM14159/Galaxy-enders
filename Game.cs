@@ -3,6 +3,7 @@ using Galaxy_enders.Constants;
 using System.Numerics;
 using System.Diagnostics;
 using MessagePack;
+using static Galaxy_enders.Constants.Location.LocationTypes;
 using static Raylib_cs.Raylib;
 using static Raylib_cs.KeyboardKey;
 using static Raylib_cs.Color;
@@ -210,7 +211,7 @@ namespace Galaxy_enders
 
         public void DrawLevel()
         {
-            if (Map.Sections[Map.FindSection(Character)!.Value].Locations[Character.Coord].WhatsThere == "empty")
+            if (Map.Sections[Map.FindSection(Character)!.Value].Locations[Character.Coord].WhatsThere == empty)
             {
                 string text = "Empty location, please go somewhere else.\n"
                 + "Press 'M' to open the map and choose somewhere else to go.";
@@ -266,10 +267,10 @@ namespace Galaxy_enders
                     Character.Coord == (i - 1, j)
                 )
                 {
-                    Map.Sections[Map.FindSection(Character)!.Value].Locations[Character.Coord].WhatsThere = "empty";
+                    Map.Sections[Map.FindSection(Character)!.Value].Locations[Character.Coord].WhatsThere = empty;
                     Map = Character.GoSomewhere(Map.Sections[Map.FindSection(Character)!.Value].HowFarOut, Map.Sections[Map.FindSection(Character)!.Value].Placement, (i, j), Map);
 
-                    if (Map.Sections[Map.FindSection(Character)!.Value].Locations[Character.Coord].WhatsThere != "empty")
+                    if (Map.Sections[Map.FindSection(Character)!.Value].Locations[Character.Coord].WhatsThere != empty)
                     { _stage = "main"; }
                 }
             }
@@ -329,10 +330,8 @@ namespace Galaxy_enders
                     if (Character.CharacterType == "rogue") { textureKey = "rogueship"; }
                     if (Character.CharacterType == "shooter") { textureKey = "shootership"; }
                 }
-                else if (loc.WhatsThere != "empty")
-                {
-                    textureKey = loc.WhatsThere;
-                }
+                else if (loc.WhatsThere != empty)
+                { textureKey = loc.GetTextureFromSectionType(); }
 
                 if (textureKey != null)
                 {

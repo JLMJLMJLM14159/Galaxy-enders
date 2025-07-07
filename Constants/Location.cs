@@ -1,20 +1,32 @@
 using MessagePack;
 using static Galaxy_enders.Constants.Room;
 using static Galaxy_enders.Constants.Room.RoomTypes;
+using static Galaxy_enders.Constants.Location.LocationTypes;
 
 namespace Galaxy_enders.Constants
 {
     [MessagePackObject(keyAsPropertyName: true)]
     public class Location
     {
-        public string WhatsThere { get; set; }
+        public LocationTypes WhatsThere { get; set; }
         public Dictionary<int[], Room> Rooms { get; set; } = [];
 
-        public Location(string whatsThere)
+        public enum LocationTypes
+        {
+            empty,
+            mystery,
+            elite,
+            merchant,
+            civilisation,
+            boss,
+            not_allowed
+        }
+
+        public Location(LocationTypes whatsThere)
         {
             WhatsThere = whatsThere;
 
-            if (WhatsThere == "mystery" || WhatsThere == "elite")
+            if (WhatsThere == mystery || WhatsThere == elite)
             {
                 while (true)
                 {
@@ -122,8 +134,9 @@ namespace Galaxy_enders.Constants
                                         {
                                             if (availableDirections[1] == OppositeOfDirection(availableDirections[0]))
                                             { Rooms.Add(testingRoomCoord, new(corridor, availableDirections[0])); }
-                                            else
+                                            else if (availableDirections[0] != "left")
                                             { Rooms.Add(testingRoomCoord, new(turn, availableDirections[0])); }
+                                            else { Rooms.Add(testingRoomCoord, new(turn, "left")); }
                                         }
                                         if (availableDirections.Count == 3)
                                         {
@@ -144,19 +157,19 @@ namespace Galaxy_enders.Constants
                     }
                 }
             }
-            if (WhatsThere == "merchant")
+            if (WhatsThere == merchant)
             {
                 Rooms.Add([3, 4], new(spaceship, "right"));
                 Rooms.Add([4, 4], new(decompression_chamber, "right"));
                 Rooms.Add([5, 4], new(merchant_room, "right"));
             }
-            if (WhatsThere == "civilisation")
+            if (WhatsThere == civilisation)
             {
                 Rooms.Add([4, 6], new(spaceship, "up"));
                 Rooms.Add([4, 5], new(decompression_chamber, "up"));
                 Rooms.Add([4, 4], new(fountain, "up"));
             }
-            if (WhatsThere == "boss")
+            if (WhatsThere == boss)
             {
                 Rooms.Add([2, 4], new(spaceship, "right"));
                 Rooms.Add([3, 4], new(decompression_chamber, "right"));
@@ -168,7 +181,7 @@ namespace Galaxy_enders.Constants
                 for (int j = 0; j <= 8; j++)
                 {
                     if (!Rooms.ContainsKey([i, j]))
-                    { Rooms[[i, j]] = new(empty, "up"); }
+                    { Rooms[[i, j]] = new(RoomTypes.empty, "up"); }
                 }
             }
         }
@@ -179,25 +192,25 @@ namespace Galaxy_enders.Constants
 
             try
             {
-                if (Rooms[[testingRoomCoord[0], testingRoomCoord[1] - 1]].RoomType == empty)
+                if (Rooms[[testingRoomCoord[0], testingRoomCoord[1] - 1]].RoomType == RoomTypes.empty)
                 { dataToEdit.Add("up"); }
             }
             catch { dataToEdit.Add("up"); }
             try
             {
-                if (Rooms[[testingRoomCoord[0] - 1, testingRoomCoord[1]]].RoomType == empty)
+                if (Rooms[[testingRoomCoord[0] - 1, testingRoomCoord[1]]].RoomType == RoomTypes.empty)
                 { dataToEdit.Add("right"); }
             }
             catch { dataToEdit.Add("right"); }
             try
             {
-                if (Rooms[[testingRoomCoord[0], testingRoomCoord[1] + 1]].RoomType == empty)
+                if (Rooms[[testingRoomCoord[0], testingRoomCoord[1] + 1]].RoomType == RoomTypes.empty)
                 { dataToEdit.Add("down"); }
             }
             catch { dataToEdit.Add("down"); }
             try
             {
-                if (Rooms[[testingRoomCoord[0] + 1, testingRoomCoord[1]]].RoomType == empty)
+                if (Rooms[[testingRoomCoord[0] + 1, testingRoomCoord[1]]].RoomType == RoomTypes.empty)
                 { dataToEdit.Add("left"); }
             }
             catch { dataToEdit.Add("left"); }
@@ -221,6 +234,21 @@ namespace Galaxy_enders.Constants
             }
 
             return ([.. availableDirections], [.. surroundingCoords.Select(c => c.ToArray())]);
+        }
+
+        public string? GetTextureFromSectionType()
+        {
+            LocationTypes locationType = WhatsThere;
+
+            if (locationType == LocationTypes.empty) { return "empty"; }
+            if (locationType == mystery) { return "mystery"; }
+            if (locationType == elite) { return "elite"; }
+            if (locationType == merchant) { return "merchant"; }
+            if (locationType == civilisation) { return "civilisation"; }
+            if (locationType == boss) { return "boss"; }
+            if (locationType == not_allowed) { return "not allowed"; }
+
+            else { return null; }
         }
     }
 }

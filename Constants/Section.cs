@@ -1,4 +1,6 @@
 using MessagePack;
+using static Galaxy_enders.Constants.Location.LocationTypes;
+using static Galaxy_enders.Constants.Location;
 
 namespace Galaxy_enders.Constants
 {
@@ -16,7 +18,7 @@ namespace Galaxy_enders.Constants
             Locations = [];
 
             Random random = new();
-            string[] options = ["empty", "mystery", "merchant", "civilisation", "elite"];
+            LocationTypes[] options = [empty, mystery, merchant, civilisation, elite];
             double[] weights = [0.5, 0.2, 0.08, 0.08, 0.04];
 
             for (int i = 0; i < 20; i++)
@@ -31,14 +33,14 @@ namespace Galaxy_enders.Constants
                         (i == 19 && j == 19)
                     ) &&
                     !Locations.ContainsKey(coord))
-                    { Locations[coord] = new Location("not allowed"); }
+                    { Locations[coord] = new Location(not_allowed); }
                     else if ((i == 0 || i == 19 || j == 0 || j == 19) && !Locations.ContainsKey(coord))
-                    { Locations[coord] = new Location("boss"); }
+                    { Locations[coord] = new Location(boss); }
                     else if (!(i == 0 || i == 19 || j == 0 || j == 19))
                     {
                         double rand = random.NextDouble();
                         double cumulative = 0.0;
-                        string selected = "empty";
+                        LocationTypes selected = empty;
 
                         for (int k = 0; k < options.Length; k++)
                         {

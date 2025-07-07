@@ -6,7 +6,7 @@ namespace Galaxy_enders.Constants
     public class Room
     {
         public RoomTypes RoomType { get; set; }
-        public Dictionary<int[], Square> SquaresInTheRoom { get; set; } = [];
+        public Dictionary<(int, int), Square> SquaresInTheRoom { get; set; } = [];
         public string Direction { get; set; }
         public enum RoomTypes
         {
