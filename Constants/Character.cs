@@ -49,17 +49,11 @@ namespace Galaxy_enders.Constants
             try
             {
                 map.Sections[map.FindSection(new() { HowFarOut = howFarOut, Placement = placement })!.Value] =
-            map.Sections[map.FindSection(new() { HowFarOut = howFarOut, Placement = placement })!.Value];
+                map.Sections[map.FindSection(new() { HowFarOut = howFarOut, Placement = placement })!.Value];
             }
             catch { map.Sections.Add(new(howFarOut, placement)); }
             if (map.Sections[map.FindSection(new() { HowFarOut = howFarOut, Placement = placement })!.Value].Locations[coord].WhatsThere == not_allowed)
             { return map; }
-
-            if (howFarOut != HowFarOut)
-            {
-                for (int j = 1; j <= ((howFarOut * 2 + 1) * (howFarOut * 2 + 1)) - ((howFarOut * 2 - 1) * (howFarOut * 2 - 1)) - 1; j++)
-                { map.Sections.RemoveAt(map.FindSection(new() { HowFarOut = HowFarOut, Placement = j })!.Value); }
-            }
 
             HowFarOut = howFarOut;
             Placement = placement;

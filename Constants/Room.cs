@@ -1,4 +1,7 @@
 using MessagePack;
+using static Galaxy_enders.Constants.Room.RoomTypes;
+using static Galaxy_enders.Constants.Square;
+using static Galaxy_enders.Constants.Square.SquareTypes;
 
 namespace Galaxy_enders.Constants
 {
@@ -6,7 +9,7 @@ namespace Galaxy_enders.Constants
     public class Room
     {
         public RoomTypes RoomType { get; set; }
-        public Dictionary<(int, int), Square> SquaresInTheRoom { get; set; } = [];
+        public Dictionary<(int, int), Square> Squares { get; set; } = [];
         public string Direction { get; set; }
         public enum RoomTypes
         {
@@ -104,10 +107,57 @@ namespace Galaxy_enders.Constants
             RoomType = roomType;
             Direction = direction;
 
-            if (false)
+            Dictionary<(int, int), SquareTypes> squares = [];
+
+            if (roomType == control_room)
             {
 
             }
+            if (roomType == spaceship)
+            {
+
+            }
+            if (roomType == decompression_chamber)
+            {
+
+            }
+            if (roomType == merchant_room)
+            {
+
+            }
+            if (roomType == fountain)
+            {
+
+            }
+            if (roomType == battle_room)
+            {
+
+            }
+            if (roomType == boss_room)
+            {
+
+            }
+            if (roomType == corridor)
+            {
+
+            }
+            if (roomType == turn)
+            {
+
+            }
+            if (roomType == junction)
+            {
+
+            }
+            if (roomType == intersection)
+            {
+
+            }
+            if (roomType == empty)
+            { return; }
+
+            foreach (KeyValuePair<(int, int), SquareTypes> kvp in squares)
+            { Squares.Add(kvp.Key, new(kvp.Value)); }
         }
     }
 

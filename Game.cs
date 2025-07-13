@@ -7,7 +7,7 @@ using static Galaxy_enders.Constants.Location.LocationTypes;
 using static Raylib_cs.Raylib;
 using static Raylib_cs.KeyboardKey;
 using static Raylib_cs.Color;
-using static Raylib_cs.MouseCursor;                                                                                                                                                                                              
+using static Raylib_cs.MouseCursor;
 
 namespace Galaxy_enders
 {
@@ -15,8 +15,8 @@ namespace Galaxy_enders
     {
         public Character Character = null!;
         public Map Map = null!;
-        private string _stage = "main";
-        private string? _prevStage = null;
+        public string Stage = "main";
+        public string? PrevStage = null;
         private string _slot = null!;
         private Vector2 _mousePos = GetMousePosition();
         private Dictionary<string, Dictionary<string, Dictionary<string, Texture2D>>> _textures = [];
@@ -41,37 +41,52 @@ namespace Galaxy_enders
             SetTargetFPS(60);
             SetExitKey(Null);
 
-            _screenWidth = GetScreenWidth();
-            _screenHeight = GetScreenHeight();
-            _divToWidth = _screenWidth / 20;
-            _divToHeight = (_screenHeight - 50) / 20;
-
             LoadTextures();
+
+            bool shouldQuit = false;
 
             while (!WindowShouldClose())
             {
-                _mousePos = GetMousePosition();
+                (_mousePos, _screenWidth, _screenHeight, _divToWidth, _divToHeight) =
+                GetDeviceVariables.Execute();
 
                 BeginDrawing();
 
-                if (_stage == "main") { HandleMainInput(); DrawMainScreen(); }
-                else if (_stage == "map") { HandleMapInput(); DrawMapScreen(); }
+                if (Stage == "main")
+                {
+                    shouldQuit = HandleMainInput();
+                    if (!shouldQuit) { DrawMainScreen(); }
+                }
+                else if (Stage == "map")
+                {
+                    shouldQuit = HandleMapInput();
+                    if (!shouldQuit) { DrawMapScreen(); }
+                }
 
                 EndDrawing();
 
-                if (_stage != _prevStage)
+                if (Stage != PrevStage)
                 {
-                    if (_stage == "main") { SetMouseCursor(Arrow); }
-                    if (_stage == "map") { SetMouseCursor(Crosshair); TrySectionSwitchOnMapOpen(); }
+                    if (Stage == "main") { SetMouseCursor(Arrow); }
+                    if (Stage == "map") { SetMouseCursor(Crosshair); TrySectionSwitchOnMapOpen(); }
 
                     SaveGame.Execute(_slot, new(Character, Map));
 
-                    _prevStage = _stage;
+                    PrevStage = Stage;
+                }
+
+                if (shouldQuit)
+                {
+                    SaveGame.Execute(slot, new(Character, Map));
+                    UnloadTextures();
+                    CloseWindow();
+                    Console.WriteLine($"{DateAndTimeStatus.Execute()} Successfully closed game.");
+                    return;
                 }
             }
         }
 
-        private void LoadTextures()
+        public void LoadTextures()
         {
             _textures = new Dictionary<string, Dictionary<string, Dictionary<string, Texture2D>>>
             {
@@ -158,7 +173,7 @@ namespace Galaxy_enders
             };
         }
 
-        private void UnloadTextures()
+        public void UnloadTextures()
         {
             foreach (Texture2D texture in _textures.Values
             .SelectMany(l => l.Values)
@@ -166,12 +181,13 @@ namespace Galaxy_enders
             { UnloadTexture(texture); }
         }
 
-        private void HandleMainInput()
+        public bool HandleMainInput()
         {
-            if (IsKeyPressed(Escape)) { DrawQuitConfirmationDialouge(); }
+            if (IsKeyPressed(Escape))
+            { return new ConfirmationDialogues().DrawQuitConfirmationDialouge(this, _slot); }
             if (IsKeyDown(LeftControl) && IsKeyPressed(S))
             { SaveGame.Execute(_slot, new(Character, Map)); }
-            if (IsKeyPressed(M)) { _stage = "map"; }
+            if (IsKeyPressed(M)) { Stage = "map"; }
 
             bool moving = false;
 
@@ -200,9 +216,11 @@ namespace Galaxy_enders
                 moving = true;
             }
             if (!moving) { _direction = "nowhere"; }
+
+            return false;
         }
 
-        private void DrawMainScreen()
+        public void DrawMainScreen()
         {
             ClearBackground(Black);
             DrawInfoBar();
@@ -244,10 +262,11 @@ namespace Galaxy_enders
             }
         }
 
-        public void HandleMapInput()
+        public bool HandleMapInput()
         {
-            if (IsKeyPressed(Escape)) { DrawQuitConfirmationDialouge(); }
-            if (IsKeyPressed(M)) { _stage = "main"; }
+            if (IsKeyPressed(Escape))
+            { return new ConfirmationDialogues().DrawQuitConfirmationDialouge(this, _slot); }
+            if (IsKeyPressed(M)) { Stage = "main"; }
             if (IsMouseButtonDown(MouseButton.Left) && _mousePos.Y >= 50)
             {
                 int i = (int)(_mousePos.X / _divToWidth);
@@ -271,12 +290,14 @@ namespace Galaxy_enders
                     Map = Character.GoSomewhere(Map.Sections[Map.FindSection(Character)!.Value].HowFarOut, Map.Sections[Map.FindSection(Character)!.Value].Placement, (i, j), Map);
 
                     if (Map.Sections[Map.FindSection(Character)!.Value].Locations[Character.Coord].WhatsThere != empty)
-                    { _stage = "main"; }
+                    { Stage = "main"; }
                 }
             }
+
+            return false;
         }
 
-        private void DrawMapScreen()
+        public void DrawMapScreen()
         {
             ClearBackground(Black);
 
@@ -347,7 +368,7 @@ namespace Galaxy_enders
             }
         }
 
-        private void TrySectionSwitchOnMapOpen()
+        public void TrySectionSwitchOnMapOpen()
         {
             int x = Character.Coord.Item1;
             int y = Character.Coord.Item2;
@@ -365,254 +386,7 @@ namespace Galaxy_enders
             }
         }
 
-        private void DrawQuitConfirmationDialouge()
-        {
-            _prevStage = null;
-            bool userConfirmedQuit = false;
-
-            while (IsKeyDown(Escape))
-            {
-                BeginDrawing();
-                ClearBackground(Black);
-                DrawText(
-                    "Please release Escape...",
-                    (int)(_screenWidth / 2 -
-                    MeasureText("Please release Escape...", 50) / 2),
-                    (int)(_screenHeight / 2 - 25),
-                    50,
-                    White
-                );
-                EndDrawing();
-            }
-
-            SetMouseCursor(PointingHand);
-
-            while (true)
-            {
-                _mousePos = GetMousePosition();
-
-                BeginDrawing();
-                ClearBackground(Black);
-
-                DrawRectangleV(
-                    new Vector2(0, 0),
-                    new Vector2(_screenWidth / 2, _screenHeight),
-                    Red
-                );
-                DrawRectangleV(
-                    new Vector2(_screenWidth / 2, 0),
-                    new Vector2(_screenWidth / 2, _screenHeight),
-                    Green
-                );
-
-                int fontSize = 50;
-                int quitWidth = MeasureText("Quit", fontSize);
-                int cancelWidth = MeasureText("Cancel", fontSize);
-
-                DrawText(
-                    "Quit",
-                    (int)(_screenWidth * 3 / 4 - quitWidth / 2),
-                    (int)(_screenHeight / 2 - fontSize / 2),
-                    fontSize,
-                    Black
-                );
-
-                DrawText(
-                    "Cancel",
-                    (int)(_screenWidth / 4 - cancelWidth / 2),
-                    (int)(_screenHeight / 2 - fontSize / 2),
-                    fontSize,
-                    White
-                );
-
-                if (IsMouseButtonDown(MouseButton.Left))
-                {
-                    if (_mousePos.X > _screenWidth / 2)
-                    { userConfirmedQuit = true; }
-
-                    break;
-                }
-
-                if (IsKeyPressed(Escape)) { break; }
-
-                EndDrawing();
-            }
-
-            if (userConfirmedQuit)
-            {
-                SaveGame.Execute(_slot, new(Character, Map));
-                UnloadTextures();
-                CloseWindow();
-                Console.WriteLine($"{DateAndTimeStatus.Execute()} Successfully closed game.");
-                Environment.Exit(0);
-            }
-        }
-
-        private bool DrawConfirmationDialouge(string thing)
-        {
-            _prevStage = null;
-            bool userConfirmedThing = false;
-
-            while (IsKeyDown(Escape))
-            {
-                BeginDrawing();
-                ClearBackground(Black);
-                DrawText(
-                    "Please release Escape...",
-                    (int)(_screenWidth / 2 -
-                    MeasureText("Please release Escape...", 50) / 2),
-                    (int)(_screenHeight / 2 - 20),
-                    50,
-                    White
-                );
-                EndDrawing();
-            }
-
-            SetMouseCursor(PointingHand);
-
-            while (true)
-            {
-                _mousePos = GetMousePosition();
-
-                BeginDrawing();
-                ClearBackground(Black);
-
-                DrawRectangleV(
-                    new Vector2(0, 0),
-                    new Vector2(_screenWidth / 2, _screenHeight),
-                    Red
-                );
-                DrawRectangleV(
-                    new Vector2(_screenWidth / 2, 0),
-                    new Vector2(_screenWidth / 2, _screenHeight),
-                    Green
-                );
-
-                int fontSize = 50;
-                int thingWidth = MeasureText(thing, fontSize);
-                int noWidth = MeasureText("No", fontSize);
-
-                DrawText(
-                    thing,
-                    (int)(_screenWidth * 3 / 4 - thingWidth / 2),
-                    (int)(_screenHeight / 2 - fontSize / 2),
-                    fontSize,
-                    Black
-                );
-
-                DrawText(
-                    "No",
-                    (int)(_screenWidth / 4 - noWidth / 2),
-                    (int)(_screenHeight / 2 - fontSize / 2),
-                    fontSize,
-                    White
-                );
-
-                if (IsMouseButtonDown(MouseButton.Left))
-                {
-                    if (_mousePos.X > _screenWidth / 2)
-                    { userConfirmedThing = true; }
-
-                    break;
-                }
-
-                if (IsKeyPressed(Escape)) { break; }
-
-                EndDrawing();
-            }
-
-            if (userConfirmedThing) { return true; }
-            else { return false; }
-        }
-
-        private bool DrawChoiceDialouge(string question, string left, string right)
-        {
-            _prevStage = null;
-            bool choseRight = false;
-
-            while (IsKeyDown(Escape))
-            {
-                BeginDrawing();
-                ClearBackground(Black);
-                DrawText(
-                    "Please release Escape...",
-                    (int)(_screenWidth / 2 -
-                    MeasureText("Please release Escape...", 50) / 2),
-                    (int)(_screenHeight / 2 - 20),
-                    50,
-                    White
-                );
-                EndDrawing();
-            }
-
-            SetMouseCursor(PointingHand);
-
-            while (true)
-            {
-                _mousePos = GetMousePosition();
-
-                BeginDrawing();
-                ClearBackground(Black);
-
-                DrawRectangleV(
-                    new Vector2(0, 0),
-                    new Vector2(_screenWidth / 2, _screenHeight),
-                    Red
-                );
-                DrawRectangleV(
-                    new Vector2(_screenWidth / 2, 0),
-                    new Vector2(_screenWidth / 2, _screenHeight),
-                    Green
-                );
-
-                int questionFontSize = 75;
-                int fontSize = 50;
-                int questionWidth = MeasureText(question, questionFontSize);
-                int rightWidth = MeasureText(right, fontSize);
-                int leftWidth = MeasureText(left, fontSize);
-
-                DrawText(
-                    question,
-                    (int)(_screenWidth / 2 - questionWidth / 2),
-                    (int)(_screenHeight / 4 - fontSize / 2),
-                    questionFontSize,
-                    Black
-                );
-
-                DrawText(
-                    right,
-                    (int)(_screenWidth * 3 / 4 - rightWidth / 2),
-                    (int)(_screenHeight / 2 - fontSize / 2),
-                    fontSize,
-                    Black
-                );
-
-                DrawText(
-                    left,
-                    (int)(_screenWidth / 4 - leftWidth / 2),
-                    (int)(_screenHeight / 2 - fontSize / 2),
-                    fontSize,
-                    White
-                );
-
-                if (IsMouseButtonDown(MouseButton.Left))
-                {
-                    if (_mousePos.X > _screenWidth / 2)
-                    { choseRight = true; }
-
-                    break;
-                }
-
-                if (IsKeyPressed(Escape)) { break; }
-
-                EndDrawing();
-            }
-
-            if (choseRight) { return true; }
-            else { return false; }
-        }
-
-        private void DrawInfoBar()
+        public void DrawInfoBar()
         {
             DrawRectangle(0, 0, (int)_screenWidth, 50, Green);
             DrawText(

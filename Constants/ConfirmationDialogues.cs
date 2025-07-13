@@ -1,0 +1,263 @@
+using Raylib_cs;
+using System.Numerics;
+using static Raylib_cs.Raylib;
+using static Raylib_cs.KeyboardKey;
+using static Raylib_cs.Color;
+using static Raylib_cs.MouseCursor; 
+
+namespace Galaxy_enders.Constants
+{
+    public class ConfirmationDialogues
+    {
+        private Vector2 _mousePos = GetMousePosition();
+        private float _screenWidth = GetScreenWidth();
+        private float _screenHeight = GetScreenHeight();
+
+        private static void GetDeviceVariables()
+        {
+            (Vector2 _mousePos, float _screenWidth, float _screenHeight, float _, float _) =
+            Constants.GetDeviceVariables.Execute();
+        }
+
+        public bool DrawQuitConfirmationDialouge(Game game, string slot)
+        {
+            game.PrevStage = null;
+
+            bool userConfirmedQuit = false;
+
+            while (IsKeyDown(Escape))
+            {
+                BeginDrawing();
+                ClearBackground(Black);
+                DrawText(
+                    "Please release Escape...",
+                    (int)(_screenWidth / 2 -
+                    MeasureText("Please release Escape...", 50) / 2),
+                    (int)(_screenHeight / 2 - 25),
+                    50,
+                    White
+                );
+                EndDrawing();
+            }
+
+            SetMouseCursor(PointingHand);
+
+            while (true)
+            {
+                GetDeviceVariables();
+
+                BeginDrawing();
+                ClearBackground(Black);
+
+                DrawRectangleV(
+                    new Vector2(0, 0),
+                    new Vector2(_screenWidth / 2, _screenHeight),
+                    Red
+                );
+                DrawRectangleV(
+                    new Vector2(_screenWidth / 2, 0),
+                    new Vector2(_screenWidth / 2, _screenHeight),
+                    Green
+                );
+
+                int fontSize = 50;
+                int quitWidth = MeasureText("Quit", fontSize);
+                int cancelWidth = MeasureText("Cancel", fontSize);
+
+                DrawText(
+                    "Quit",
+                    (int)(_screenWidth * 3 / 4 - quitWidth / 2),
+                    (int)(_screenHeight / 2 - fontSize / 2),
+                    fontSize,
+                    Black
+                );
+
+                DrawText(
+                    "Cancel",
+                    (int)(_screenWidth / 4 - cancelWidth / 2),
+                    (int)(_screenHeight / 2 - fontSize / 2),
+                    fontSize,
+                    White
+                );
+
+                if (IsMouseButtonDown(MouseButton.Left))
+                {
+                    if (_mousePos.X > _screenWidth / 2)
+                    { userConfirmedQuit = true; }
+
+                    break;
+                }
+
+                if (IsKeyPressed(Escape)) { break; }
+
+                EndDrawing();
+            }
+
+            return userConfirmedQuit;
+        }
+
+        private bool DrawConfirmationDialouge(string thing, Game game)
+        {
+            game.PrevStage = null;
+            bool userConfirmedThing = false;
+
+            while (IsKeyDown(Escape))
+            {
+                BeginDrawing();
+                ClearBackground(Black);
+                DrawText(
+                    "Please release Escape...",
+                    (int)(_screenWidth / 2 -
+                    MeasureText("Please release Escape...", 50) / 2),
+                    (int)(_screenHeight / 2 - 20),
+                    50,
+                    White
+                );
+                EndDrawing();
+            }
+
+            SetMouseCursor(PointingHand);
+
+            while (true)
+            {
+                GetDeviceVariables();
+
+                BeginDrawing();
+                ClearBackground(Black);
+
+                DrawRectangleV(
+                    new Vector2(0, 0),
+                    new Vector2(_screenWidth / 2, _screenHeight),
+                    Red
+                );
+                DrawRectangleV(
+                    new Vector2(_screenWidth / 2, 0),
+                    new Vector2(_screenWidth / 2, _screenHeight),
+                    Green
+                );
+
+                int fontSize = 50;
+                int thingWidth = MeasureText(thing, fontSize);
+                int noWidth = MeasureText("No", fontSize);
+
+                DrawText(
+                    thing,
+                    (int)(_screenWidth * 3 / 4 - thingWidth / 2),
+                    (int)(_screenHeight / 2 - fontSize / 2),
+                    fontSize,
+                    Black
+                );
+
+                DrawText(
+                    "No",
+                    (int)(_screenWidth / 4 - noWidth / 2),
+                    (int)(_screenHeight / 2 - fontSize / 2),
+                    fontSize,
+                    White
+                );
+
+                if (IsMouseButtonDown(MouseButton.Left))
+                {
+                    if (_mousePos.X > _screenWidth / 2)
+                    { userConfirmedThing = true; }
+
+                    break;
+                }
+
+                if (IsKeyPressed(Escape)) { break; }
+
+                EndDrawing();
+            }
+
+            if (userConfirmedThing) { return true; }
+            else { return false; }
+        }
+
+        private bool DrawChoiceDialouge(string question, string left, string right, Game game)
+        {
+            game.PrevStage = null;
+            bool choseRight = false;
+
+            while (IsKeyDown(Escape))
+            {
+                BeginDrawing();
+                ClearBackground(Black);
+                DrawText(
+                    "Please release Escape...",
+                    (int)(_screenWidth / 2 -
+                    MeasureText("Please release Escape...", 50) / 2),
+                    (int)(_screenHeight / 2 - 20),
+                    50,
+                    White
+                );
+                EndDrawing();
+            }
+
+            SetMouseCursor(PointingHand);
+
+            while (true)
+            {
+                GetDeviceVariables();
+
+                BeginDrawing();
+                ClearBackground(Black);
+
+                DrawRectangleV(
+                    new Vector2(0, 0),
+                    new Vector2(_screenWidth / 2, _screenHeight),
+                    Red
+                );
+                DrawRectangleV(
+                    new Vector2(_screenWidth / 2, 0),
+                    new Vector2(_screenWidth / 2, _screenHeight),
+                    Green
+                );
+
+                int questionFontSize = 75;
+                int fontSize = 50;
+                int questionWidth = MeasureText(question, questionFontSize);
+                int rightWidth = MeasureText(right, fontSize);
+                int leftWidth = MeasureText(left, fontSize);
+
+                DrawText(
+                    question,
+                    (int)(_screenWidth / 2 - questionWidth / 2),
+                    (int)(_screenHeight / 4 - fontSize / 2),
+                    questionFontSize,
+                    Black
+                );
+
+                DrawText(
+                    right,
+                    (int)(_screenWidth * 3 / 4 - rightWidth / 2),
+                    (int)(_screenHeight / 2 - fontSize / 2),
+                    fontSize,
+                    Black
+                );
+
+                DrawText(
+                    left,
+                    (int)(_screenWidth / 4 - leftWidth / 2),
+                    (int)(_screenHeight / 2 - fontSize / 2),
+                    fontSize,
+                    White
+                );
+
+                if (IsMouseButtonDown(MouseButton.Left))
+                {
+                    if (_mousePos.X > _screenWidth / 2)
+                    { choseRight = true; }
+
+                    break;
+                }
+
+                if (IsKeyPressed(Escape)) { break; }
+
+                EndDrawing();
+            }
+
+            if (choseRight) { return true; }
+            else { return false; }
+        }
+    }
+}
