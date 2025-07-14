@@ -4,7 +4,7 @@ namespace Galaxy_enders.Constants
 {
     public static class GetGameSaves
     {
-        public static GameSave? Execute(string slot)
+        public static GameSave? Execute(int slot)
         {
             try
             {

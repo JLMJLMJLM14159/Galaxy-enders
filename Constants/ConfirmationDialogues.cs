@@ -13,13 +13,15 @@ namespace Galaxy_enders.Constants
         private float _screenWidth = GetScreenWidth();
         private float _screenHeight = GetScreenHeight();
 
-        private static void GetDeviceVariables()
+        private (Vector2, float, float) GetDeviceVariables()
         {
             (Vector2 _mousePos, float _screenWidth, float _screenHeight, float _, float _) =
             Constants.GetDeviceVariables.Execute();
+
+            return (_mousePos, _screenWidth, _screenHeight);
         }
 
-        public bool DrawQuitConfirmationDialouge(Game game, string slot)
+        public bool DrawQuitConfirmationDialouge(Game game)
         {
             game.PrevStage = null;
 
@@ -96,9 +98,9 @@ namespace Galaxy_enders.Constants
             return userConfirmedQuit;
         }
 
-        private bool DrawConfirmationDialouge(string thing, Game game)
+        public bool DrawConfirmationDialouge(string thing, Game? game)
         {
-            game.PrevStage = null;
+            if (game != null) { game.PrevStage = null; }
             bool userConfirmedThing = false;
 
             while (IsKeyDown(Escape))
@@ -173,9 +175,9 @@ namespace Galaxy_enders.Constants
             else { return false; }
         }
 
-        private bool DrawChoiceDialouge(string question, string left, string right, Game game)
+        public bool DrawChoiceDialouge(string question, string left, string right, Game? game)
         {
-            game.PrevStage = null;
+            if (game != null) { game.PrevStage = null; }
             bool choseRight = false;
 
             while (IsKeyDown(Escape))

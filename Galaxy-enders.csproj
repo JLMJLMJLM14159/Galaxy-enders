@@ -1,4 +1,5 @@
-﻿<Project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="Galaxy-enders.xsd" Sdk="Microsoft.NET.Sdk">
+﻿<Project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+ xsi:noNamespaceSchemaLocation="Galaxy-enders.xsd" Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
@@ -6,6 +7,7 @@
     <RootNamespace>Galaxy_enders</RootNamespace>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <NuGetAuditLevel>High</NuGetAuditLevel>
   </PropertyGroup>
 
   <ItemGroup>

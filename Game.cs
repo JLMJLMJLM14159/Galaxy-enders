@@ -17,7 +17,7 @@ namespace Galaxy_enders
         public Map Map = null!;
         public string Stage = "main";
         public string? PrevStage = null;
-        private string _slot = null!;
+        private int? _slot = null;
         private Vector2 _mousePos = GetMousePosition();
         private Dictionary<string, Dictionary<string, Dictionary<string, Texture2D>>> _textures = [];
         private readonly Stopwatch _stopwatch = new();
@@ -28,7 +28,7 @@ namespace Galaxy_enders
         private float _divToWidth;
         private float _divToHeight;
 
-        public void Execute(string slot, GameSave gameSave)
+        public void Execute(int slot, GameSave gameSave)
         {
             _stopwatch.Start();
             _slot = slot;
@@ -70,20 +70,19 @@ namespace Galaxy_enders
                     if (Stage == "main") { SetMouseCursor(Arrow); }
                     if (Stage == "map") { SetMouseCursor(Crosshair); TrySectionSwitchOnMapOpen(); }
 
-                    SaveGame.Execute(_slot, new(Character, Map));
+                    SaveGame.Execute(_slot!.Value, new(Character, Map));
 
                     PrevStage = Stage;
                 }
 
-                if (shouldQuit)
-                {
-                    SaveGame.Execute(slot, new(Character, Map));
-                    UnloadTextures();
-                    CloseWindow();
-                    Console.WriteLine($"{DateAndTimeStatus.Execute()} Successfully closed game.");
-                    return;
-                }
+                if (shouldQuit) { break; }
             }
+
+            SaveGame.Execute(slot, new(Character, Map));
+            UnloadTextures();
+            CloseWindow();
+            Console.WriteLine($"{DateAndTimeStatus.Execute()} Successfully closed game.");
+            Environment.Exit(0);
         }
 
         public void LoadTextures()
@@ -184,9 +183,9 @@ namespace Galaxy_enders
         public bool HandleMainInput()
         {
             if (IsKeyPressed(Escape))
-            { return new ConfirmationDialogues().DrawQuitConfirmationDialouge(this, _slot); }
+            { return new ConfirmationDialogues().DrawQuitConfirmationDialouge(this); }
             if (IsKeyDown(LeftControl) && IsKeyPressed(S))
-            { SaveGame.Execute(_slot, new(Character, Map)); }
+            { SaveGame.Execute(_slot!.Value, new(Character, Map)); }
             if (IsKeyPressed(M)) { Stage = "map"; }
 
             bool moving = false;
@@ -265,7 +264,7 @@ namespace Galaxy_enders
         public bool HandleMapInput()
         {
             if (IsKeyPressed(Escape))
-            { return new ConfirmationDialogues().DrawQuitConfirmationDialouge(this, _slot); }
+            { return new ConfirmationDialogues().DrawQuitConfirmationDialouge(this); }
             if (IsKeyPressed(M)) { Stage = "main"; }
             if (IsMouseButtonDown(MouseButton.Left) && _mousePos.Y >= 50)
             {
@@ -421,7 +420,7 @@ namespace Galaxy_enders
             Map = map;
         }
 
-        public void Execute(string slot)
+        public void Execute(int slot)
         {
             Game game = new();
             game.Execute(slot, this);

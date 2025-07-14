@@ -80,10 +80,9 @@ namespace Galaxy_enders
             }
         }
 
-        private static void StartNewGame(int intslot)
+        private static void StartNewGame(int slot)
         {
-            Console.WriteLine($"{DateAndTimeStatus.Execute()} Starting new game on slot {intslot}...");
-            string slot = intslot.ToString();
+            Console.WriteLine($"{DateAndTimeStatus.Execute()} Starting new game on slot {slot}...");
             try
             {
                 Console.WriteLine($"{DateAndTimeStatus.Execute()} Checking for existing slot...");
@@ -97,7 +96,7 @@ namespace Galaxy_enders
                 Console.WriteLine($"{DateAndTimeStatus.Execute()} Successfully retrieved slot data. The slot is available.");
 
                 gameSave = new(new(), new());
-                gameSave.Character.CharacterType = AskForCharacterType.Execute();
+                gameSave.Character.CharacterType = new Test().AskForCharacterType();
                 Console.WriteLine($"{DateAndTimeStatus.Execute()} Creating slot...");
                 SaveGame.Execute(slot, gameSave);
                 Console.WriteLine($"{DateAndTimeStatus.Execute()} Game started in slot {slot}!");
@@ -111,11 +110,9 @@ namespace Galaxy_enders
             }
         }
 
-        private static void LoadGame(int intslot)
+        private static void LoadGame(int slot)
         {
-            
-            Console.WriteLine($"{DateAndTimeStatus.Execute()} Loading game from slot {intslot.ToString()}...");
-            string slot = intslot.ToString();
+            Console.WriteLine($"{DateAndTimeStatus.Execute()} Loading game from slot {slot}...");
             try
             {
                 Console.WriteLine($"{DateAndTimeStatus.Execute()} Retrieving slot data...");
@@ -140,10 +137,9 @@ namespace Galaxy_enders
             }
         }
 
-        private static void DeleteGame(int intslot)
+        private static void DeleteGame(int slot)
         {
-            Console.WriteLine($"{DateAndTimeStatus.Execute()} Deleting game in slot {intslot.ToString()}...");
-            string slot = intslot.ToString();
+            Console.WriteLine($"{DateAndTimeStatus.Execute()} Deleting game in slot {slot}...");
             try
             {
                 GameSave? gameSave = GetGameSaves.Execute(slot);
@@ -178,7 +174,7 @@ namespace Galaxy_enders
             }
         }
 
-        private static void RunGame(string slot, GameSave gameSave)
+        private static void RunGame(int slot, GameSave gameSave)
         {
             gameSave.Execute(slot);
         }
