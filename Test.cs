@@ -1,9 +1,10 @@
 using Raylib_cs;
+using System.Numerics;
+using TextCopy;
 using Galaxy_enders.Constants;
 using static Raylib_cs.Raylib;
 using static Raylib_cs.Color;
 using static Raylib_cs.MouseButton;
-using System.Numerics;
 
 namespace Galaxy_enders
 {
@@ -30,6 +31,28 @@ namespace Galaxy_enders
             while (!WindowShouldClose())
             {
                 (_mousePos, _screenWidth, _screenHeight, _, _) = GetDeviceVariables.Execute();
+
+                ClearBackground(Black);
+
+                if (_errorMessage != null)
+                {
+                    DrawErrorMessageScreen();
+                    _errorMessage = null;
+                    while (IsMouseButtonDown(Left))
+                    {
+                        BeginDrawing();
+                        ClearBackground(Black);
+                        DrawText(
+                            "Please release the mouse button...",
+                            (int)(_screenWidth / 2 -
+                            MeasureText("Please release the mouse button...", 50) / 2),
+                            (int)(_screenHeight / 2 - 20),
+                            50,
+                            White
+                        );
+                        EndDrawing();
+                    }
+                }
 
                 if (_menuPlace == "main")
                 { shouldQuit = GetMainMenuInput(); }
@@ -115,8 +138,6 @@ namespace Galaxy_enders
 
         private bool GetMainMenuInput()
         {
-            _errorMessage = null;
-
             if (
                 IsMouseButtonPressed(Left) &&
                 _mousePos.X < _screenWidth / 2 &&
@@ -226,6 +247,7 @@ namespace Galaxy_enders
                             {
                                 _errorMessage = $"{DateAndTimeStatus.Execute()} Successfully retrieved slot data. Slot {_slot} already has a save.";
                                 _menuPlace = "main";
+                                return;
                             }
                             Console.WriteLine($"{DateAndTimeStatus.Execute()} Successfully retrieved slot data. The slot is available.");
                             gameSave = new(new(), new());
@@ -237,6 +259,7 @@ namespace Galaxy_enders
                         {
                             _errorMessage = $"{DateAndTimeStatus.Execute()} Error starting new game: {ex.Message} StackTrace: {ex.StackTrace}.";
                             _menuPlace = "main";
+                            return;
                         }
                     }
                     if (_menuPlace == "load slots")
@@ -255,12 +278,14 @@ namespace Galaxy_enders
                             {
                                 _errorMessage = $"{DateAndTimeStatus.Execute()} No save found in slot {_slot}.";
                                 _menuPlace = "main";
+                                return;
                             }
                         }
                         catch (Exception ex)
                         {
                             _errorMessage = $"{DateAndTimeStatus.Execute()} Error loading game: {ex.Message} StackTrace: {ex.StackTrace}.";
                             _menuPlace = "main";
+                            return;
                         }
                     }
                     if (_menuPlace == "delete slots")
@@ -280,12 +305,15 @@ namespace Galaxy_enders
                             else
                             {
                                 _errorMessage = $"No save found in slot {_slot}.";
+                                _menuPlace = "main";
+                                return;
                             }
                         }
                         catch (Exception ex)
                         {
                             _errorMessage = $"Error deleting save: {ex.Message} StackTrace: {ex.StackTrace}.";
                             _menuPlace = "main";
+                            return;
                         }
                     }
                 }
@@ -376,6 +404,64 @@ namespace Galaxy_enders
                     _mousePos.X > _screenWidth / 2 &&
                     _mousePos.Y > _screenHeight / 2
                 ) { return "shooter"; }
+            }
+        }
+
+        public void DrawErrorMessageScreen()
+        {
+            bool copiedToClipboard = false;
+
+            while (true)
+            {
+                (_mousePos, _screenWidth, _screenHeight, _, _) = GetDeviceVariables.Execute();
+
+                ClearBackground(Red);
+
+                BeginDrawing();
+
+                DrawRectangle(
+                    0, (int)(_screenHeight / 3 * 2),
+                    (int)(_screenWidth / 2),
+                    (int)(_screenHeight / 3),
+                    Yellow
+                );
+                DrawRectangle(
+                    (int)(_screenWidth / 2), (int)(_screenHeight / 3 * 2),
+                    (int)(_screenWidth / 2),
+                    (int)(_screenHeight / 3),
+                    Blue
+                );
+
+                DrawText(
+                    "Error message:\n" +
+                    _errorMessage,
+                    (int)((_screenWidth - MeasureText("Error message:\n" + _errorMessage, 20)) / 2),
+                    (int)(_screenHeight / 4 - 20),
+                    20,
+                    Black
+                );
+                DrawText(
+                    !copiedToClipboard ? "Copy error to clipboard" : "Copied!",
+                    (int)(_screenWidth / 4 - MeasureText(!copiedToClipboard ? "Copy error to clipboard" : "Copied!", 50) / 2),
+                    (int)(_screenHeight / 6 * 5 - 25),
+                    50,
+                    Black
+                );
+                DrawText(
+                    "Return to main menu",
+                    (int)(_screenWidth / 4 * 3 - MeasureText("Return to main menu", 50) / 2),
+                    (int)(_screenHeight / 6 * 5 - 25),
+                    50,
+                    Black
+                );
+
+                EndDrawing();
+
+                if (IsMouseButtonPressed(Left) && _mousePos.Y > _screenHeight / 3 * 2)
+                {
+                    if (_mousePos.X < _screenWidth / 2) { ClipboardService.SetText(_errorMessage!); copiedToClipboard = true; }
+                    if (_mousePos.X > _screenWidth / 2) { return; }
+                }
             }
         }
     }

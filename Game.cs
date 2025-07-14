@@ -50,6 +50,8 @@ namespace Galaxy_enders
                 (_mousePos, _screenWidth, _screenHeight, _divToWidth, _divToHeight) =
                 GetDeviceVariables.Execute();
 
+                ClearBackground(Black);
+
                 BeginDrawing();
 
                 if (Stage == "main")
@@ -221,7 +223,6 @@ namespace Galaxy_enders
 
         public void DrawMainScreen()
         {
-            ClearBackground(Black);
             DrawInfoBar();
             DrawLevel();
         }
@@ -298,8 +299,6 @@ namespace Galaxy_enders
 
         public void DrawMapScreen()
         {
-            ClearBackground(Black);
-
             DrawInfoBar();
 
             for (int i = 0; i < 20; i++)
