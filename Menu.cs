@@ -1,182 +1,468 @@
+using Raylib_cs;
+using System.Numerics;
+using TextCopy;
 using Galaxy_enders.Constants;
+using static Raylib_cs.Raylib;
+using static Raylib_cs.Color;
+using static Raylib_cs.MouseButton;
 
 namespace Galaxy_enders
 {
-    public static class Menu
+    public class Menu
     {
-        public static void Execute()
+        private string? _errorMessage = null!;
+        private string _menuPlace = "main";
+        private int? _slot = null;
+        private Vector2 _mousePos = GetMousePosition();
+        private float _screenWidth = GetScreenWidth();
+        private float _screenHeight = GetScreenHeight();
+
+        public void Execute()
         {
-            while (true)
+            SetConfigFlags(ConfigFlags.FullscreenMode);
+            SetTraceLogLevel(TraceLogLevel.Warning);
+            InitWindow(0, 0, "Galaxy Enders");
+            SetTargetFPS(60);
+            SetExitKey(KeyboardKey.Null);
+            SetMouseCursor(MouseCursor.PointingHand);
+
+            bool shouldQuit = false;
+
+            while (!WindowShouldClose())
             {
-                Console.Clear();
-                Console.WriteLine("Galaxy Enders");
-                Console.WriteLine("============");
-                Console.WriteLine("1. New Game");
-                Console.WriteLine("2. Load Game");
-                Console.WriteLine("3. Delete Save");
-                Console.WriteLine("4. Exit");
-                Console.Write("Select an option: ");
+                (_mousePos, _screenWidth, _screenHeight, _, _) = GetDeviceVariables.Execute();
 
-                int option;
-                while (true)
+                ClearBackground(Black);
+
+                if (_errorMessage != null)
                 {
-                    string input = Console.ReadLine() ?? string.Empty;
-                    try
+                    DrawErrorMessageScreen();
+                    _errorMessage = null;
+                    while (IsMouseButtonDown(Left))
                     {
-                        option = int.Parse(input);
-
-                        if (option > 4 || option < 1)
-                        {
-                            Console.WriteLine("Please choose a number from 1-4.");
-                            continue;
-                        }
-                        break;
-                    }
-                    catch (FormatException)
-                    {
-                        Console.WriteLine("Please choose a number from 1-4.");
+                        BeginDrawing();
+                        ClearBackground(Black);
+                        DrawText(
+                            "Please release the mouse button...",
+                            (int)(_screenWidth / 2 -
+                            MeasureText("Please release the mouse button...", 50) / 2),
+                            (int)(_screenHeight / 2 - 20),
+                            50,
+                            White
+                        );
+                        EndDrawing();
                     }
                 }
 
-                int slot = 0;
-                if (option != 4)
-                {
-                    Console.Write("Select slot (1-3): ");
+                if (_menuPlace == "main")
+                { shouldQuit = GetMainMenuInput(); }
+                else if (_menuPlace == "new slots")
+                { GetSlotsMenuInput(); }
+                else if (_menuPlace == "load slots")
+                { GetSlotsMenuInput(); }
+                else if (_menuPlace == "delete slots")
+                { GetSlotsMenuInput(); }
 
-                    while (true)
+                if (!shouldQuit)
+                {
+                    if (_menuPlace == "main") { DrawMainMenu(); }
+                    if (_menuPlace == "new slots") { DrawSlotsMenu(); }
+                    if (_menuPlace == "load slots") { DrawSlotsMenu(); }
+                    if (_menuPlace == "delete slots") { DrawSlotsMenu(); }
+                }
+
+                if (shouldQuit) { CloseWindow(); return; }
+            }
+        }
+
+        private void DrawMainMenu()
+        {
+            BeginDrawing();
+
+            DrawRectangle(
+                0, 0,
+                (int)(_screenWidth / 2),
+                (int)(_screenHeight / 2),
+                Green
+            );
+            DrawRectangle(
+                (int)(_screenWidth / 2), 0,
+                (int)(_screenWidth / 2),
+                (int)(_screenHeight / 2),
+                Blue
+            );
+            DrawRectangle(
+                0, (int)(_screenHeight / 2),
+                (int)(_screenWidth / 2),
+                (int)(_screenHeight / 2),
+                Yellow
+            );
+            DrawRectangle(
+                (int)(_screenWidth / 2), (int)(_screenHeight / 2),
+                (int)(_screenWidth / 2),
+                (int)(_screenHeight / 2),
+                Red
+            );
+
+            DrawText(
+                "New game",
+                (int)((_screenWidth / 4) - (MeasureText("New game", 50) / 2)),
+                (int)((_screenHeight - 25) / 4),
+                50,
+                Black
+            );
+            DrawText(
+                "Load game",
+                (int)((_screenWidth / 4 * 3) - (MeasureText("Load game", 50) / 2)),
+                (int)((_screenHeight - 25) / 4),
+                50,
+                Black
+            );
+            DrawText(
+                "Delete game",
+                (int)((_screenWidth / 4) - (MeasureText("Delete game", 50) / 2)),
+                (int)((_screenHeight - 25) / 4 * 3),
+                50,
+                Black
+            );
+            DrawText(
+                "Quit",
+                (int)((_screenWidth / 4 * 3) - (MeasureText("Quit", 50) / 2)),
+                (int)((_screenHeight - 25) / 4 * 3),
+                50,
+                Black
+            );
+
+            EndDrawing();
+        }
+
+        private bool GetMainMenuInput()
+        {
+            if (
+                IsMouseButtonPressed(Left) &&
+                _mousePos.X < _screenWidth / 2 &&
+                _mousePos.Y < _screenHeight / 2
+            ) { _menuPlace = "new slots"; }
+
+            if (
+                IsMouseButtonPressed(Left) &&
+                _mousePos.X > _screenWidth / 2 &&
+                _mousePos.Y < _screenHeight / 2
+            ) { _menuPlace = "load slots"; }
+
+            if (
+                IsMouseButtonPressed(Left) &&
+                _mousePos.X < _screenWidth / 2 &&
+                _mousePos.Y > _screenHeight / 2
+            ) { _menuPlace = "delete slots"; }
+
+            return
+                IsMouseButtonPressed(Left) &&
+                _mousePos.X > _screenWidth / 2 &&
+                _mousePos.Y > _screenHeight / 2
+            ;
+        }
+
+        private void DrawSlotsMenu()
+        {
+            BeginDrawing();
+
+            DrawRectangle(
+                0, 0,
+                (int)(_screenWidth / 3),
+                (int)(_screenHeight / 4 * 3),
+                Red
+            );
+            DrawRectangle(
+                (int)(_screenWidth / 3), 0,
+                (int)(_screenWidth / 3),
+                (int)(_screenHeight / 4 * 3),
+                Yellow
+            );
+            DrawRectangle(
+                (int)(_screenWidth / 3 * 2), 0,
+                (int)(_screenWidth / 3),
+                (int)(_screenHeight / 4 * 3),
+                Blue
+            );
+            DrawRectangle(
+                0, (int)(_screenHeight / 4 * 3),
+                (int)_screenWidth,
+                (int)(_screenHeight / 4),
+                Green
+            );
+
+            DrawText(
+                "Slot 1",
+                (int)(_screenWidth / 6 - MeasureText("Slot 1", 50) / 2),
+                (int)(_screenHeight / 8 * 3 - 25),
+                50,
+                Black
+            );
+            DrawText(
+                "Slot 2",
+                (int)(_screenWidth / 2 - MeasureText("Slot 2", 50) / 2),
+                (int)(_screenHeight / 8 * 3 - 25),
+                50,
+                Black
+            );
+            DrawText(
+                "Slot 3",
+                (int)(_screenWidth / 6 * 5 - MeasureText("Slot 3", 50) / 2),
+                (int)(_screenHeight / 8 * 3 - 25),
+                50,
+                Black
+            );
+            DrawText(
+                "Cancel",
+                (int)(_screenWidth / 2 - MeasureText("Cancel", 50) / 2),
+                (int)(_screenHeight / 8 * 7 - 25),
+                50,
+                Black
+            );
+
+            EndDrawing();
+        }
+
+        private void GetSlotsMenuInput()
+        {
+            if (IsMouseButtonPressed(Left))
+            {
+                if (_mousePos.Y > _screenHeight / 4 * 3)
+                { _menuPlace = "main"; }
+                else
+                {
+                    if (_mousePos.X < _screenWidth / 3) { _slot = 1; }
+                    if (_mousePos.X > _screenWidth / 3 && _mousePos.X < _screenWidth / 3 * 2) { _slot = 2; }
+                    if (_mousePos.X > _screenWidth / 3 * 2) { _slot = 3; }
+
+                    if (_menuPlace == "new slots")
                     {
+                        Console.WriteLine($"{DateAndTimeStatus.Execute()} Starting new game on slot {_slot}...");
                         try
                         {
-                            string? slotInput = Console.ReadLine();
-                            if (slotInput != null)
+                            Console.WriteLine($"{DateAndTimeStatus.Execute()} Checking for existing slot...");
+                            GameSave? gameSave = GetGameSaves.Execute(_slot!.Value);
+                            if (gameSave != null)
                             {
-                                slot = int.Parse(slotInput);
-
-                                if (slot > 3 || slot < 1)
-                                {
-                                    Console.WriteLine($"Please choose a number from 1-3, which is the slot you want to {((option == 1) ? "save" : (option == 2) ? "load" : "delete")}.");
-                                    continue;
-                                }
-
-                                break;
+                                _errorMessage = $"{DateAndTimeStatus.Execute()} Successfully retrieved slot data. Slot {_slot} already has a save.";
+                                _menuPlace = "main";
+                                return;
+                            }
+                            Console.WriteLine($"{DateAndTimeStatus.Execute()} Successfully retrieved slot data. The slot is available.");
+                            gameSave = new(new(), new());
+                            gameSave.Character.CharacterType = AskForCharacterType();
+                            Console.WriteLine($"{DateAndTimeStatus.Execute()} Creating slot...");
+                            gameSave!.Execute(_slot!.Value);
+                        }
+                        catch (Exception ex)
+                        {
+                            _errorMessage = $"{DateAndTimeStatus.Execute()} Error starting new game: {ex.Message} StackTrace: {ex.StackTrace}.";
+                            _menuPlace = "main";
+                            return;
+                        }
+                    }
+                    if (_menuPlace == "load slots")
+                    {
+                        Console.WriteLine($"{DateAndTimeStatus.Execute()} Loading game from slot {_slot}...");
+                        try
+                        {
+                            Console.WriteLine($"{DateAndTimeStatus.Execute()} Retrieving slot data...");
+                            GameSave? gameSave = GetGameSaves.Execute(_slot!.Value);
+                            if (gameSave != null)
+                            {
+                                Console.WriteLine($"{DateAndTimeStatus.Execute()} Loaded game from slot {_slot}.");
+                                gameSave.Execute(_slot!.Value);
                             }
                             else
                             {
-                                Console.WriteLine($"Please choose a number from 1-3, which is the slot you want to {((option == 1) ? "save" : (option == 2) ? "load" : "delete")}.");
+                                _errorMessage = $"{DateAndTimeStatus.Execute()} No save found in slot {_slot}.";
+                                _menuPlace = "main";
+                                return;
                             }
                         }
-                        catch (FormatException)
+                        catch (Exception ex)
                         {
-                            Console.WriteLine($"Please choose a number from 1-3, which is the slot you want to {((option == 1) ? "save" : (option == 2) ? "load" : "delete")}.");
+                            _errorMessage = $"{DateAndTimeStatus.Execute()} Error loading game: {ex.Message} StackTrace: {ex.StackTrace}.";
+                            _menuPlace = "main";
+                            return;
                         }
                     }
-                }
-
-                Console.Clear();
-                if (option == 1) { StartNewGame(slot); }
-                else if (option == 2) { LoadGame(slot); }
-                else if (option == 3) { DeleteGame(slot); }
-                else { Environment.Exit(0); }
-            }
-        }
-
-        private static void StartNewGame(int slot)
-        {
-            Console.WriteLine($"{DateAndTimeStatus.Execute()} Starting new game on slot {slot}...");
-            try
-            {
-                Console.WriteLine($"{DateAndTimeStatus.Execute()} Checking for existing slot...");
-                GameSave? gameSave = GetGameSaves.Execute(slot);
-                if (gameSave != null)
-                {
-                    Console.WriteLine($"{DateAndTimeStatus.Execute()} Successfully retrieved slot data. Slot {slot} already has a save. Press any key to continue.");
-                    Console.ReadKey();
-                    return;
-                }
-                Console.WriteLine($"{DateAndTimeStatus.Execute()} Successfully retrieved slot data. The slot is available.");
-
-                gameSave = new(new(), new());
-                gameSave.Character.CharacterType = new Test().AskForCharacterType();
-                Console.WriteLine($"{DateAndTimeStatus.Execute()} Creating slot...");
-                SaveGame.Execute(slot, gameSave);
-                Console.WriteLine($"{DateAndTimeStatus.Execute()} Game started in slot {slot}!");
-                RunGame(slot, gameSave);
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"{DateAndTimeStatus.Execute()} Error starting new game: {ex.Message} StackTrace: {ex.StackTrace}. Press any key to continue.");
-                Console.ReadKey();
-                return;
-            }
-        }
-
-        private static void LoadGame(int slot)
-        {
-            Console.WriteLine($"{DateAndTimeStatus.Execute()} Loading game from slot {slot}...");
-            try
-            {
-                Console.WriteLine($"{DateAndTimeStatus.Execute()} Retrieving slot data...");
-                GameSave? gameSave = GetGameSaves.Execute(slot);
-                if (gameSave != null)
-                {
-                    Console.WriteLine($"{DateAndTimeStatus.Execute()} Loaded game from slot {slot}.");
-                    RunGame(slot, gameSave);
-                }
-                else
-                {
-                    Console.WriteLine($"{DateAndTimeStatus.Execute()} No save found in slot {slot}. Press any key to continue.");
-                    Console.ReadKey();
-                    return;
-                }
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"{DateAndTimeStatus.Execute()} Error loading game: {ex.Message} StackTrace: {ex.StackTrace}. Press any key to continue.");
-                Console.ReadKey();
-                return;
-            }
-        }
-
-        private static void DeleteGame(int slot)
-        {
-            Console.WriteLine($"{DateAndTimeStatus.Execute()} Deleting game in slot {slot}...");
-            try
-            {
-                GameSave? gameSave = GetGameSaves.Execute(slot);
-                if (gameSave != null)
-                {
-                    while (true)
+                    if (_menuPlace == "delete slots")
                     {
-                        Console.Write($"Are you sure you want to delete save in slot {slot}? (Y/n): ");
-                        string? confirm = Console.ReadLine();
-                        if (confirm?.ToLower() == "y")
+                        Console.WriteLine($"{DateAndTimeStatus.Execute()} Deleting game in slot {_slot}...");
+                        try
                         {
-                            File.WriteAllBytes($"config/game_save_{slot}.db", []);
-                            Console.WriteLine($"{DateAndTimeStatus.Execute()} Save in slot {slot} deleted.");
-                            break;
+                            GameSave? gameSave = GetGameSaves.Execute(_slot!.Value);
+                            if (gameSave != null)
+                            {
+                                if (new ConfirmationDialogues().DrawConfirmationDialouge($"Delete save slot {_slot}", null))
+                                {
+                                    File.WriteAllBytes($"config/game_save_{_slot}.db", []);
+                                    Console.WriteLine($"{DateAndTimeStatus.Execute()} Save in slot {_slot} deleted.");
+                                }
+                            }
+                            else
+                            {
+                                _errorMessage = $"No save found in slot {_slot}.";
+                                _menuPlace = "main";
+                                return;
+                            }
                         }
-                        else if (confirm?.ToLower() != "n") { Console.WriteLine("Type y or n."); }
-                        else { break; }
+                        catch (Exception ex)
+                        {
+                            _errorMessage = $"Error deleting save: {ex.Message} StackTrace: {ex.StackTrace}.";
+                            _menuPlace = "main";
+                            return;
+                        }
                     }
                 }
-                else
-                {
-                    Console.WriteLine($"No save found in slot {slot}. Press any key to continue.");
-                    Console.ReadKey();
-                    return;
-                }
             }
-            catch (Exception ex)
+        }
+        public string AskForCharacterType()
+        {
+            while (true)
             {
-                Console.WriteLine($"Error deleting save: {ex.Message} StackTrace: {ex.StackTrace}. Press any key to continue.");
-                Console.ReadKey();
-                return;
+                BeginDrawing();
+
+                DrawRectangle(
+                    0, 0,
+                    (int)(_screenWidth / 2),
+                    (int)(_screenHeight / 2),
+                    Green
+                );
+                DrawRectangle(
+                    (int)(_screenWidth / 2), 0,
+                    (int)(_screenWidth / 2),
+                    (int)(_screenHeight / 2),
+                    Blue
+                );
+                DrawRectangle(
+                    0, (int)(_screenHeight / 2),
+                    (int)(_screenWidth / 2),
+                    (int)(_screenHeight / 2),
+                    Yellow
+                );
+                DrawRectangle(
+                    (int)(_screenWidth / 2), (int)(_screenHeight / 2),
+                    (int)(_screenWidth / 2),
+                    (int)(_screenHeight / 2),
+                    Red
+                );
+
+                DrawText(
+                    "Fighter",
+                    (int)((_screenWidth / 4) - (MeasureText("Fighter", 50) / 2)),
+                    (int)((_screenHeight - 25) / 4),
+                    50,
+                    Black
+                );
+                DrawText(
+                    "Tank",
+                    (int)((_screenWidth / 4 * 3) - (MeasureText("Tank", 50) / 2)),
+                    (int)((_screenHeight - 25) / 4),
+                    50,
+                    Black
+                );
+                DrawText(
+                    "Rogue",
+                    (int)((_screenWidth / 4) - (MeasureText("Rogue", 50) / 2)),
+                    (int)((_screenHeight - 25) / 4 * 3),
+                    50,
+                    Black
+                );
+                DrawText(
+                    "Shooter",
+                    (int)((_screenWidth / 4 * 3) - (MeasureText("Shooter", 50) / 2)),
+                    (int)((_screenHeight - 25) / 4 * 3),
+                    50,
+                    Black
+                );
+
+                EndDrawing();
+
+                if (
+                    IsMouseButtonPressed(Left) &&
+                    _mousePos.X < _screenWidth / 2 &&
+                    _mousePos.Y < _screenHeight / 2
+                ) { return "fighter"; }
+
+                if (
+                    IsMouseButtonPressed(Left) &&
+                    _mousePos.X > _screenWidth / 2 &&
+                    _mousePos.Y < _screenHeight / 2
+                ) { return "tank"; }
+
+                if (
+                    IsMouseButtonPressed(Left) &&
+                    _mousePos.X < _screenWidth / 2 &&
+                    _mousePos.Y > _screenHeight / 2
+                ) { return "rogue"; }
+
+                if (
+                    IsMouseButtonPressed(Left) &&
+                    _mousePos.X > _screenWidth / 2 &&
+                    _mousePos.Y > _screenHeight / 2
+                ) { return "shooter"; }
             }
         }
 
-        private static void RunGame(int slot, GameSave gameSave)
+        public void DrawErrorMessageScreen()
         {
-            gameSave.Execute(slot);
+            bool copiedToClipboard = false;
+
+            while (true)
+            {
+                (_mousePos, _screenWidth, _screenHeight, _, _) = GetDeviceVariables.Execute();
+
+                ClearBackground(Red);
+
+                BeginDrawing();
+
+                DrawRectangle(
+                    0, (int)(_screenHeight / 3 * 2),
+                    (int)(_screenWidth / 2),
+                    (int)(_screenHeight / 3),
+                    Yellow
+                );
+                DrawRectangle(
+                    (int)(_screenWidth / 2), (int)(_screenHeight / 3 * 2),
+                    (int)(_screenWidth / 2),
+                    (int)(_screenHeight / 3),
+                    Blue
+                );
+
+                DrawText(
+                    "Error message:\n" +
+                    _errorMessage,
+                    (int)((_screenWidth - MeasureText("Error message:\n" + _errorMessage, 20)) / 2),
+                    (int)(_screenHeight / 4 - 20),
+                    20,
+                    Black
+                );
+                DrawText(
+                    !copiedToClipboard ? "Copy error to clipboard" : "Copied!",
+                    (int)(_screenWidth / 4 - MeasureText(!copiedToClipboard ? "Copy error to clipboard" : "Copied!", 50) / 2),
+                    (int)(_screenHeight / 6 * 5 - 25),
+                    50,
+                    Black
+                );
+                DrawText(
+                    "Return to main menu",
+                    (int)(_screenWidth / 4 * 3 - MeasureText("Return to main menu", 50) / 2),
+                    (int)(_screenHeight / 6 * 5 - 25),
+                    50,
+                    Black
+                );
+
+                EndDrawing();
+
+                if (IsMouseButtonPressed(Left) && _mousePos.Y > _screenHeight / 3 * 2)
+                {
+                    if (_mousePos.X < _screenWidth / 2) { ClipboardService.SetText(_errorMessage!); copiedToClipboard = true; }
+                    if (_mousePos.X > _screenWidth / 2) { return; }
+                }
+            }
         }
     }
 }
