@@ -107,11 +107,9 @@ namespace Galaxy_enders.Constants
             RoomType = roomType;
             Direction = direction;
 
-            Dictionary<(int, int), SquareTypes> squares = [];
-
             if (roomType == control_room)
             {
-
+                
             }
             if (roomType == spaceship)
             {
@@ -155,9 +153,6 @@ namespace Galaxy_enders.Constants
             }
             if (roomType == empty)
             { return; }
-
-            foreach (KeyValuePair<(int, int), SquareTypes> kvp in squares)
-            { Squares.Add(kvp.Key, new(kvp.Value)); }
         }
     }
 

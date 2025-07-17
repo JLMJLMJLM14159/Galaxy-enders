@@ -8,21 +8,25 @@ namespace Galaxy_enders.Constants
     {
         public Color FloorColor { get; set; }
         public bool Walkable { get; set; }
-        public SquareTypes ThingThere { get; set; }
+        public SquareTypes? ThingThere { get; set; }
 
         public enum SquareTypes
         {
 
         }
 
-        public Square(SquareTypes thingThere)
+        public Square(Color floorColor)
         {
-            ThingThere = thingThere;
+            FloorColor = floorColor;
+            Walkable = true;
+            ThingThere = null;
+        }
 
-            if (false)
-            {
-                
-            }
+        public Square(Color floorColor, bool walkable, SquareTypes? thingThere)
+        {
+            FloorColor = floorColor;
+            Walkable = walkable;
+            ThingThere = thingThere;
         }
     }
 }

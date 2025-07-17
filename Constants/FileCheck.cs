@@ -1,6 +1,3 @@
-using System;
-using System.IO;
-
 namespace Galaxy_enders.Constants
 {
     public static class FileCheck
