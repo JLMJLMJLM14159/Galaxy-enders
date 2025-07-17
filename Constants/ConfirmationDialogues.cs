@@ -13,12 +13,14 @@ namespace Galaxy_enders.Constants
         private float _screenWidth = GetScreenWidth();
         private float _screenHeight = GetScreenHeight();
 
-        private (Vector2, float, float) GetDeviceVariables()
+        private void GetDeviceVariables()
         {
-            (Vector2 _mousePos, float _screenWidth, float _screenHeight, float _, float _) =
+            (Vector2 mousePos, float screenWidth, float screenHeight, float _, float _) =
             Constants.GetDeviceVariables.Execute();
 
-            return (_mousePos, _screenWidth, _screenHeight);
+            _mousePos = mousePos;
+            _screenWidth = screenWidth;
+            _screenHeight = screenHeight;
         }
 
         public bool DrawQuitConfirmationDialouge(Game game)
@@ -36,6 +38,20 @@ namespace Galaxy_enders.Constants
                     (int)(_screenWidth / 2 -
                     MeasureText("Please release Escape...", 50) / 2),
                     (int)(_screenHeight / 2 - 25),
+                    50,
+                    White
+                );
+                EndDrawing();
+            }
+            while (IsMouseButtonDown(MouseButton.Left))
+            {
+                BeginDrawing();
+                ClearBackground(Black);
+                DrawText(
+                    "Please release the mouse button...",
+                    (int)(_screenWidth / 2 -
+                    MeasureText("Please release the mouse button...", 50) / 2),
+                    (int)(_screenHeight / 2 - 20),
                     50,
                     White
                 );
@@ -82,7 +98,7 @@ namespace Galaxy_enders.Constants
                     White
                 );
 
-                if (IsMouseButtonDown(MouseButton.Left))
+                if (IsMouseButtonPressed(MouseButton.Left))
                 {
                     if (_mousePos.X > _screenWidth / 2)
                     { userConfirmedQuit = true; }
@@ -111,6 +127,20 @@ namespace Galaxy_enders.Constants
                     "Please release Escape...",
                     (int)(_screenWidth / 2 -
                     MeasureText("Please release Escape...", 50) / 2),
+                    (int)(_screenHeight / 2 - 20),
+                    50,
+                    White
+                );
+                EndDrawing();
+            }
+            while (IsMouseButtonDown(MouseButton.Left))
+            {
+                BeginDrawing();
+                ClearBackground(Black);
+                DrawText(
+                    "Please release the mouse button...",
+                    (int)(_screenWidth / 2 -
+                    MeasureText("Please release the mouse button...", 50) / 2),
                     (int)(_screenHeight / 2 - 20),
                     50,
                     White
@@ -158,7 +188,7 @@ namespace Galaxy_enders.Constants
                     White
                 );
 
-                if (IsMouseButtonDown(MouseButton.Left))
+                if (IsMouseButtonPressed(MouseButton.Left))
                 {
                     if (_mousePos.X > _screenWidth / 2)
                     { userConfirmedThing = true; }
@@ -171,8 +201,7 @@ namespace Galaxy_enders.Constants
                 EndDrawing();
             }
 
-            if (userConfirmedThing) { return true; }
-            else { return false; }
+            return userConfirmedThing;
         }
 
         public bool DrawChoiceDialouge(string question, string left, string right, Game? game)
@@ -188,6 +217,20 @@ namespace Galaxy_enders.Constants
                     "Please release Escape...",
                     (int)(_screenWidth / 2 -
                     MeasureText("Please release Escape...", 50) / 2),
+                    (int)(_screenHeight / 2 - 20),
+                    50,
+                    White
+                );
+                EndDrawing();
+            }
+            while (IsMouseButtonDown(MouseButton.Left))
+            {
+                BeginDrawing();
+                ClearBackground(Black);
+                DrawText(
+                    "Please release the mouse button...",
+                    (int)(_screenWidth / 2 -
+                    MeasureText("Please release the mouse button...", 50) / 2),
                     (int)(_screenHeight / 2 - 20),
                     50,
                     White
@@ -245,7 +288,7 @@ namespace Galaxy_enders.Constants
                     White
                 );
 
-                if (IsMouseButtonDown(MouseButton.Left))
+                if (IsMouseButtonPressed(MouseButton.Left))
                 {
                     if (_mousePos.X > _screenWidth / 2)
                     { choseRight = true; }
@@ -253,13 +296,10 @@ namespace Galaxy_enders.Constants
                     break;
                 }
 
-                if (IsKeyPressed(Escape)) { break; }
-
                 EndDrawing();
             }
 
-            if (choseRight) { return true; }
-            else { return false; }
+            return choseRight;
         }
     }
 }

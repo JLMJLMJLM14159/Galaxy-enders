@@ -300,6 +300,8 @@ namespace Galaxy_enders
                                 {
                                     File.WriteAllBytes($"config/game_save_{_slot}.db", []);
                                     Console.WriteLine($"{DateAndTimeStatus.Execute()} Save in slot {_slot} deleted.");
+                                    _menuPlace = "main";
+                                    return;
                                 }
                             }
                             else
@@ -323,6 +325,8 @@ namespace Galaxy_enders
         {
             while (true)
             {
+                (_mousePos, _screenWidth, _screenHeight, _, _) = GetDeviceVariables.Execute();
+
                 BeginDrawing();
 
                 DrawRectangle(
