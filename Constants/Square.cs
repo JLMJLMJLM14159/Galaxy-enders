@@ -12,7 +12,10 @@ namespace Galaxy_enders.Constants
 
         public enum SquareTypes
         {
-
+            terminal,
+            doorway,
+            wall,
+            vending_machine
         }
 
         public Square(Color floorColor)

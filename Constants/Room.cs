@@ -1,7 +1,7 @@
 using MessagePack;
 using static Galaxy_enders.Constants.Room.RoomTypes;
-using static Galaxy_enders.Constants.Square;
 using static Galaxy_enders.Constants.Square.SquareTypes;
+using static Galaxy_enders.Constants.ColoUrs;
 
 namespace Galaxy_enders.Constants
 {
@@ -109,11 +109,33 @@ namespace Galaxy_enders.Constants
 
             if (roomType == control_room)
             {
-                
+                for (int i = 0; i <= 14; i++)
+                {
+                    for (int j = 0; j <= 14; j++)
+                    {
+                        if (i == 7 && i == j)
+                        { Squares.Add((i, j), new(SpaceshipFloorColour, false, terminal)); }
+                        if (((i == 0 || i == 14) && j < 9 && j > 5) || ((j == 0 || j == 14) && i <= 8 && i >= 6))
+                        { Squares.Add((i, j), new(SpaceshipDoorwayColour, false, doorway)); }
+                        else if (i == 0 || i == 14 || j == 0 || j == 14)
+                        { Squares.Add((i, j), new(SpaceshipWallColour, false, wall)); }
+                    }
+                }
             }
             if (roomType == spaceship)
             {
-
+                for (int i = 0; i <= 14; i++)
+                {
+                    for (int j = 0; j <= 14; j++)
+                    {
+                        if (i == 5 && j == 5)
+                        { Squares.Add((i, j), new(SpaceshipFloorColour, false, vending_machine)); }
+                        if (i <= 4 || j >= 10 || j <= 4)
+                        { Squares.Add((i, j), new(SpaceshipWallColour, false, wall)); }
+                        if (i == 14 && j != 7)
+                        { Squares.Add((i, j), new(SpaceshipWallColour, false, wall)); }
+                    }
+                }
             }
             if (roomType == decompression_chamber)
             {
