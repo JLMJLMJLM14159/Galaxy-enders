@@ -4,7 +4,7 @@ namespace Galaxy_enders
 {
     class Program
     {
-        static void Main(string[] args)
+        public static void Main()
         {
             FileCheck.Execute();
             new Menu().Execute();

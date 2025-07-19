@@ -2,6 +2,7 @@ using MessagePack;
 using static Galaxy_enders.Constants.Room.RoomTypes;
 using static Galaxy_enders.Constants.Square.SquareTypes;
 using static Galaxy_enders.Constants.ColoUrs;
+using System.Security.Principal;
 
 namespace Galaxy_enders.Constants
 {
@@ -26,7 +27,7 @@ namespace Galaxy_enders.Constants
             merchant_room,
 
             [Up, Right, Down, Left]
-            fountain,
+            greenhouse,
 
             [Down]
             battle_room,
@@ -114,11 +115,13 @@ namespace Galaxy_enders.Constants
                     for (int j = 0; j <= 14; j++)
                     {
                         if (i == 7 && i == j)
-                        { Squares.Add((i, j), new(SpaceshipFloorColour, false, terminal)); }
-                        if (((i == 0 || i == 14) && j < 9 && j > 5) || ((j == 0 || j == 14) && i <= 8 && i >= 6))
-                        { Squares.Add((i, j), new(SpaceshipDoorwayColour, false, doorway)); }
+                        { Squares[(i, j)] = new(SpaceshipFloorColour, false, terminal, new("Hack terminal", "loot terminal")); }
+                        else if (((i == 0 || i == 14) && j <= 8 && j >= 6) || ((j == 0 || j == 14) && i <= 8 && i >= 6))
+                        { Squares[(i, j)] = new(SpaceshipDoorwayColour, false, doorway, null); }
                         else if (i == 0 || i == 14 || j == 0 || j == 14)
-                        { Squares.Add((i, j), new(SpaceshipWallColour, false, wall)); }
+                        { Squares[(i, j)] = new(SpaceshipWallColour, false, wall, null); }
+                        else
+                        { Squares[(i, j)] = new(SpaceshipFloorColour, true, floor, null); }
                     }
                 }
             }
@@ -129,29 +132,113 @@ namespace Galaxy_enders.Constants
                     for (int j = 0; j <= 14; j++)
                     {
                         if (i == 5 && j == 5)
-                        { Squares.Add((i, j), new(SpaceshipFloorColour, false, vending_machine)); }
-                        if (i <= 4 || j >= 10 || j <= 4)
-                        { Squares.Add((i, j), new(SpaceshipWallColour, false, wall)); }
-                        if (i == 14 && j != 7)
-                        { Squares.Add((i, j), new(SpaceshipWallColour, false, wall)); }
+                        { Squares[(i, j)] = new(SpaceshipFloorColour, false, vending_machine, new("View items in vending machine", "menu vendingmachine")); }
+                        else if (i <= 4 || i == 14 || j >= 10 || j <= 4)
+                        {
+                            if (i == 14 && j <= 8 && j >= 6)
+                            { Squares[(i, j)] = new(SpaceshipDoorwayColour, true, doorway, null); }
+                            else
+                            { Squares[(i, j)] = new(SpaceshipWallColour, false, wall, null); }
+                        }
+                        else
+                        { Squares[(i, j)] = new(SpaceshipFloorColour, true, floor, null); }
                     }
                 }
             }
             if (roomType == decompression_chamber)
             {
-
+                for (int i = 0; i <= 14; i++)
+                {
+                    for (int j = 0; j <= 14; j++)
+                    {
+                        if (i <= 4 || i >= 10)
+                        { Squares[(i, j)] = new(SpaceshipWallColour, false, wall, null); }
+                        else if (j == 0 || j == 14)
+                        {
+                            if (i <= 8 && i >= 6)
+                            { Squares[(i, j)] = new(SpaceshipDoorwayColour, true, doorway, null); }
+                            else
+                            { Squares[(i, j)] = new(SpaceshipWallColour, false, wall, null); }
+                        }
+                        else if ((i == 5 && j == 1) || (i == 9 && j == 13))
+                        { Squares[(i, j)] = new(SpaceshipFloorColour, false, button, new("Press button", "change decompressionchamber")); }
+                        else
+                        { Squares[(i, j)] = new(SpaceshipFloorColour, true, floor, null); }
+                    }
+                }
             }
             if (roomType == merchant_room)
             {
-
+                for (int i = 0; i <= 14; i++)
+                {
+                    for (int j = 0; j <= 14; j++)
+                    {
+                        if (i == 0 || i == 14 || j == 0 || j == 14)
+                        {
+                            if (i == 0 && j <= 8 && j >= 6)
+                            { Squares[(i, j)] = new(SpaceshipDoorwayColour, true, doorway, null); }
+                            else
+                            { Squares[(i, j)] = new(SpaceshipWallColour, false, wall, null); }
+                        }
+                        else if (i == 7 && i == j)
+                        { Squares[(i, j)] = new(SpaceshipFloorColour, false, merchant, new("Talk to merchant", "menu merchant")); }
+                        else
+                        { Squares[(i, j)] = new(SpaceshipFloorColour, true, floor, null); }
+                    }
+                }
             }
-            if (roomType == fountain)
+            if (roomType == greenhouse)
             {
-
+                for (int i = 0; i <= 14; i++)
+                {
+                    for (int j = 0; j <= 14; j++)
+                    {
+                        if (i == 7 && i == j)
+                        { Squares[(i, j)] = new(GreenhouseFloorColour, false, fountain, null); }
+                        else if (((i == 0 || i == 14) && j <= 8 && j >= 6) || ((j == 0 || j == 14) && i <= 8 && i >= 6))
+                        { Squares[(i, j)] = new(GreenhouseDoorwayColour, false, doorway, null); }
+                        else if (i == 0 || i == 14 || j == 0 || j == 14)
+                        { Squares[(i, j)] = new(GreenhouseWallColour, false, wall, null); }
+                        else
+                        { Squares[(i, j)] = new(GreenhouseFloorColour, true, floor, null); }
+                        
+                    }
+                }
             }
             if (roomType == battle_room)
             {
+                for (int i = 0; i <= 14; i++)
+                {
+                    for (int j = 0; j <= 14; j++)
+                    {
+                        if (i == 0 || i == 14 || j == 0 || j == 14)
+                        {
+                            if (j == 14 && i <= 8 && i >= 6)
+                            { Squares[(i, j)] = new(SpaceshipDoorwayColour, true, doorway, null); }
+                            else
+                            { Squares[(i, j)] = new(SpaceshipWallColour, false, wall, null); }
+                        }
+                    }
+                }
 
+                int numberOfEnemies = new Random().Next(5, 11);
+                while (numberOfEnemies > 0)
+                {
+                    int i = new Random().Next(1, 14);
+                    int j = new Random().Next(1, 14);
+
+                    if (!Squares.ContainsKey((i, j)))
+                    { Squares.Add((i, j), new(SpaceshipFloorColour, true, enemy, null)); numberOfEnemies--; }
+                }
+
+                for (int i = 1; i <= 13; i++)
+                {
+                    for (int j = 1; j <= 13; j++)
+                    {
+                        if (!Squares.ContainsKey((i, j)))
+                        { Squares.Add((i, j), new(SpaceshipFloorColour, false, floor, null)); }
+                    }
+                }
             }
             if (roomType == boss_room)
             {

@@ -167,7 +167,7 @@ namespace Galaxy_enders.Constants
             {
                 Rooms.Add([4, 6], new(spaceship, "up"));
                 Rooms.Add([4, 5], new(decompression_chamber, "up"));
-                Rooms.Add([4, 4], new(fountain, "up"));
+                Rooms.Add([4, 4], new(greenhouse, "up"));
             }
             if (WhatsThere == boss)
             {

@@ -4,32 +4,24 @@ using MessagePack;
 namespace Galaxy_enders.Constants
 {
     [MessagePackObject(keyAsPropertyName: true)]
-    public class Square
+    public class Square(Color floorColor, bool walkable, Square.SquareTypes? thingThere, InteractValues? interactValues)
     {
-        public Color FloorColor { get; set; }
-        public bool Walkable { get; set; }
-        public SquareTypes? ThingThere { get; set; }
+        public Color FloorColor { get; set; } = floorColor;
+        public bool Walkable { get; set; } = walkable;
+        public SquareTypes? ThingThere { get; set; } = thingThere;
+        public InteractValues? InteractValues = interactValues;
 
         public enum SquareTypes
         {
             terminal,
             doorway,
             wall,
-            vending_machine
-        }
-
-        public Square(Color floorColor)
-        {
-            FloorColor = floorColor;
-            Walkable = true;
-            ThingThere = null;
-        }
-
-        public Square(Color floorColor, bool walkable, SquareTypes? thingThere)
-        {
-            FloorColor = floorColor;
-            Walkable = walkable;
-            ThingThere = thingThere;
+            floor,
+            vending_machine,
+            button,
+            merchant,
+            fountain,
+            enemy
         }
     }
 }
