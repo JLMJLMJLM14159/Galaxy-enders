@@ -1,8 +1,8 @@
 namespace Galaxy_enders.Constants
 {
-    public class InteractValues(string message, string signal)
+    public class InteractValues(string message, Signal signal)
     {
         public string Message = message;
-        public string Signal = signal;
+        public Signal Signal = signal;
     }
 }

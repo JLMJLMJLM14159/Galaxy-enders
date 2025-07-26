@@ -4,9 +4,9 @@ using MessagePack;
 namespace Galaxy_enders.Constants
 {
     [MessagePackObject(keyAsPropertyName: true)]
-    public class Square(Color floorColor, bool walkable, Square.SquareTypes? thingThere, InteractValues? interactValues)
+    public class Square(Color mainColor, bool walkable, Square.SquareTypes? thingThere, InteractValues? interactValues)
     {
-        public Color FloorColor { get; set; } = floorColor;
+        public Color MainColor { get; set; } = mainColor;
         public bool Walkable { get; set; } = walkable;
         public SquareTypes? ThingThere { get; set; } = thingThere;
         public InteractValues? InteractValues = interactValues;
@@ -16,12 +16,12 @@ namespace Galaxy_enders.Constants
             terminal,
             doorway,
             wall,
-            floor,
             vending_machine,
             button,
             merchant,
             fountain,
-            enemy
+            enemy,
+            boss_summoner
         }
     }
 }

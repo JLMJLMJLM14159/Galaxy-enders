@@ -1,8 +1,9 @@
 using MessagePack;
 using static Galaxy_enders.Constants.Room.RoomTypes;
 using static Galaxy_enders.Constants.Square.SquareTypes;
+using static Galaxy_enders.Constants.Signal.Verbs;
+using static Galaxy_enders.Constants.Signal.Nouns;
 using static Galaxy_enders.Constants.ColoUrs;
-using System.Security.Principal;
 
 namespace Galaxy_enders.Constants
 {
@@ -115,13 +116,11 @@ namespace Galaxy_enders.Constants
                     for (int j = 0; j <= 14; j++)
                     {
                         if (i == 7 && i == j)
-                        { Squares[(i, j)] = new(SpaceshipFloorColour, false, terminal, new("Hack terminal", "loot terminal")); }
-                        else if (((i == 0 || i == 14) && j <= 8 && j >= 6) || ((j == 0 || j == 14) && i <= 8 && i >= 6))
+                        { Squares[(i, j)] = new(SpaceshipFloorColour, false, Square.SquareTypes.terminal, new("Hack terminal", new(loot, Signal.Nouns.terminal, false))); }
+                        if (((i == 0 || i == 14) && j <= 8 && j >= 6) || ((j == 0 || j == 14) && i <= 8 && i >= 6))
                         { Squares[(i, j)] = new(SpaceshipDoorwayColour, false, doorway, null); }
-                        else if (i == 0 || i == 14 || j == 0 || j == 14)
+                        if (i == 0 || i == 14 || j == 0 || j == 14)
                         { Squares[(i, j)] = new(SpaceshipWallColour, false, wall, null); }
-                        else
-                        { Squares[(i, j)] = new(SpaceshipFloorColour, true, floor, null); }
                     }
                 }
             }
@@ -132,20 +131,18 @@ namespace Galaxy_enders.Constants
                     for (int j = 0; j <= 14; j++)
                     {
                         if (i == 5 && j == 5)
-                        { Squares[(i, j)] = new(SpaceshipFloorColour, false, vending_machine, new("View items in vending machine", "menu vendingmachine")); }
-                        else if (i <= 4 || i == 14 || j >= 10 || j <= 4)
+                        { Squares[(i, j)] = new(SpaceshipFloorColour, false, Square.SquareTypes.vending_machine, new("View items in vending machine", new(openmenu, Signal.Nouns.vending_machine, false))); }
+                        if (i <= 4 || i == 14 || j >= 10 || j <= 4)
                         {
                             if (i == 14 && j <= 8 && j >= 6)
                             { Squares[(i, j)] = new(SpaceshipDoorwayColour, true, doorway, null); }
                             else
                             { Squares[(i, j)] = new(SpaceshipWallColour, false, wall, null); }
                         }
-                        else
-                        { Squares[(i, j)] = new(SpaceshipFloorColour, true, floor, null); }
                     }
                 }
             }
-            if (roomType == decompression_chamber)
+            if (roomType == RoomTypes.decompression_chamber)
             {
                 for (int i = 0; i <= 14; i++)
                 {
@@ -153,17 +150,15 @@ namespace Galaxy_enders.Constants
                     {
                         if (i <= 4 || i >= 10)
                         { Squares[(i, j)] = new(SpaceshipWallColour, false, wall, null); }
-                        else if (j == 0 || j == 14)
+                        if (j == 0 || j == 14)
                         {
                             if (i <= 8 && i >= 6)
                             { Squares[(i, j)] = new(SpaceshipDoorwayColour, true, doorway, null); }
                             else
                             { Squares[(i, j)] = new(SpaceshipWallColour, false, wall, null); }
                         }
-                        else if ((i == 5 && j == 1) || (i == 9 && j == 13))
-                        { Squares[(i, j)] = new(SpaceshipFloorColour, false, button, new("Press button", "change decompressionchamber")); }
-                        else
-                        { Squares[(i, j)] = new(SpaceshipFloorColour, true, floor, null); }
+                        if ((i == 5 && j == 1) || (i == 9 && j == 13))
+                        { Squares[(i, j)] = new(SpaceshipFloorColour, false, button, new("Press button", new(changelevel, Signal.Nouns.decompression_chamber, false))); }
                     }
                 }
             }
@@ -175,15 +170,13 @@ namespace Galaxy_enders.Constants
                     {
                         if (i == 0 || i == 14 || j == 0 || j == 14)
                         {
-                            if (i == 0 && j <= 8 && j >= 6)
+                            if (i <= 8 && i >= 6 && j == 0)
                             { Squares[(i, j)] = new(SpaceshipDoorwayColour, true, doorway, null); }
                             else
                             { Squares[(i, j)] = new(SpaceshipWallColour, false, wall, null); }
                         }
-                        else if (i == 7 && i == j)
-                        { Squares[(i, j)] = new(SpaceshipFloorColour, false, merchant, new("Talk to merchant", "menu merchant")); }
-                        else
-                        { Squares[(i, j)] = new(SpaceshipFloorColour, true, floor, null); }
+                        if (i == 7 && i == j)
+                        { Squares[(i, j)] = new(SpaceshipFloorColour, false, Square.SquareTypes.merchant, new("Talk to merchant", new(openmenu, Signal.Nouns.merchant, false))); }
                     }
                 }
             }
@@ -195,13 +188,11 @@ namespace Galaxy_enders.Constants
                     {
                         if (i == 7 && i == j)
                         { Squares[(i, j)] = new(GreenhouseFloorColour, false, fountain, null); }
-                        else if (((i == 0 || i == 14) && j <= 8 && j >= 6) || ((j == 0 || j == 14) && i <= 8 && i >= 6))
+                        if (((i == 0 || i == 14) && j <= 8 && j >= 6) || ((j == 0 || j == 14) && i <= 8 && i >= 6))
                         { Squares[(i, j)] = new(GreenhouseDoorwayColour, false, doorway, null); }
-                        else if (i == 0 || i == 14 || j == 0 || j == 14)
+                        if (i == 0 || i == 14 || j == 0 || j == 14)
                         { Squares[(i, j)] = new(GreenhouseWallColour, false, wall, null); }
-                        else
-                        { Squares[(i, j)] = new(GreenhouseFloorColour, true, floor, null); }
-                        
+
                     }
                 }
             }
@@ -223,26 +214,25 @@ namespace Galaxy_enders.Constants
 
                 int numberOfEnemies = new Random().Next(5, 11);
                 while (numberOfEnemies > 0)
-                {
-                    int i = new Random().Next(1, 14);
-                    int j = new Random().Next(1, 14);
-
-                    if (!Squares.ContainsKey((i, j)))
-                    { Squares.Add((i, j), new(SpaceshipFloorColour, true, enemy, null)); numberOfEnemies--; }
-                }
-
-                for (int i = 1; i <= 13; i++)
-                {
-                    for (int j = 1; j <= 13; j++)
-                    {
-                        if (!Squares.ContainsKey((i, j)))
-                        { Squares.Add((i, j), new(SpaceshipFloorColour, false, floor, null)); }
-                    }
-                }
+                { Squares.Add((new Random().Next(1, 14), new Random().Next(1, 14)), new(SpaceshipFloorColour, true, enemy, null)); numberOfEnemies--; }
             }
             if (roomType == boss_room)
             {
-
+                for (int i = 0; i <= 14; i++)
+                {
+                    for (int j = 0; j <= 14; j++)
+                    {
+                        if (i == 0 || i == 14 || j == 0 || j == 14)
+                        {
+                            if (j == 14 && i <= 8 && i >= 6)
+                            { Squares[(i, j)] = new(SpaceshipDoorwayColour, true, doorway, null); }
+                            else
+                            { Squares[(i, j)] = new(SpaceshipWallColour, false, wall, null); }
+                        }
+                        else if (i == 7 && i == j)
+                        { Squares[(i, j)] = new(SpaceshipFloorColour, false, boss_summoner, new("Summon boss", new(spawn, boss, false))); }
+                    }
+                }
             }
             if (roomType == corridor)
             {
@@ -262,6 +252,20 @@ namespace Galaxy_enders.Constants
             }
             if (roomType == empty)
             { return; }
+
+            for (int i = 0; i <= 14; i++)
+            {
+                for (int j = 0; j <= 14; j++)
+                {
+                    if (!Squares.ContainsKey((i, j)))
+                    {
+                        if (RoomType == greenhouse)
+                        { Squares.Add((i, j), new(GreenhouseFloorColour, true, null, null)); }
+                        else
+                        { Squares.Add((i, j), new(SpaceshipFloorColour, true, null, null)); }
+                    }
+                }
+            }
         }
     }
 
