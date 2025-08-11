@@ -20,9 +20,7 @@ namespace Galaxy_enders.Constants
                     return gameSave;
                 }
                 else
-                {
-                    return null;
-                }
+                { return null; }
             }
             catch (Exception ex)
             {

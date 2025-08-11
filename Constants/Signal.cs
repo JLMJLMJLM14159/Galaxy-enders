@@ -32,13 +32,20 @@ namespace Galaxy_enders.Constants
 
         public Signal(Verbs verb, Nouns noun, bool executeImmediately)
         {
+            Attribute[] attributes = [.. typeof(Nouns).GetMember(noun.ToString())[0].GetCustomAttributes(false).Cast<Attribute>()];
+
+            bool canYouVerbNoun = false;
+            foreach (Attribute attr in attributes)
+            { if (LinkNounAttrToVerb(attr).Contains(Verb)) { canYouVerbNoun = true; } }
+            if (!canYouVerbNoun) { return; }
+
             Verb = verb;
             Noun = noun;
 
             if (executeImmediately) { Execute(); }
         }
 
-        public Verbs[] LinkNounAttrToVerb(Attribute attr)
+        public static Verbs[] LinkNounAttrToVerb(Attribute attr)
         {
             if (attr is LootableAttribute) { return [loot]; }
             if (attr is MobAttribute) { return [spawn, despawn, kill]; }
@@ -50,7 +57,13 @@ namespace Galaxy_enders.Constants
         public void Execute()
         {
             Attribute[] attributes = [.. typeof(Nouns).GetMember(Noun.ToString())[0].GetCustomAttributes(false).Cast<Attribute>()];
-            if ()
+
+            bool canYouVerbNoun = false;
+            foreach (Attribute attr in attributes)
+            { if (LinkNounAttrToVerb(attr).Contains(Verb)) { canYouVerbNoun = true; } }
+            if (!canYouVerbNoun) { return; }
+
+            // ACTUALLY DO THE THING
         }
     }
 
