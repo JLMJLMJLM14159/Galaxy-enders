@@ -4,6 +4,8 @@ using System.Numerics;
 using System.Diagnostics;
 using MessagePack;
 using static Galaxy_enders.Constants.Location.LocationTypes;
+using static Galaxy_enders.Constants.DirectionsClass;
+using static Galaxy_enders.Constants.DirectionsClass.Directions;
 using static Raylib_cs.Raylib;
 using static Raylib_cs.KeyboardKey;
 using static Raylib_cs.Color;
@@ -21,8 +23,8 @@ namespace Galaxy_enders
         private Vector2 _mousePos = GetMousePosition();
         private Dictionary<string, Dictionary<string, Dictionary<string, Texture2D>>> _textures = [];
         private readonly Stopwatch _stopwatch = new();
-        private string _direction = "nowhere";
-        private string _prevDirection = "nowhere";
+        private Directions? _direction = null;
+        private Directions? _prevDirection = null;
         private float _screenWidth;
         private float _screenHeight;
         private float _divToWidth;
@@ -194,29 +196,29 @@ namespace Galaxy_enders
 
             if (IsKeyDown(A) || IsKeyDown(Left))
             {
-                _prevDirection = "left";
-                _direction = "left";
+                _prevDirection = left;
+                _direction = left;
                 moving = true;
             }
             if (IsKeyDown(D) || IsKeyDown(Right))
             {
-                _prevDirection = "right";
-                _direction = "right";
+                _prevDirection = right;
+                _direction = right;
                 moving = true;
             }
             if (IsKeyDown(W) || IsKeyDown(Up))
             {
-                _prevDirection = "up";
-                _direction = "up";
+                _prevDirection = up;
+                _direction = up;
                 moving = true;
             }
             if (IsKeyDown(S) || IsKeyDown(Down))
             {
-                _prevDirection = "down";
-                _direction = "down";
+                _prevDirection = down;
+                _direction = down;
                 moving = true;
             }
-            if (!moving) { _direction = "nowhere"; }
+            if (!moving) { _direction = null; }
 
             return false;
         }
@@ -244,14 +246,14 @@ namespace Galaxy_enders
             }
             else
             {
-                Texture2D texture = _textures["Characters"]
-                [char.ToUpper(Character.CharacterType![0]) + Character.CharacterType![1..]]
-                [(_prevDirection == "left" ? "left" :
-                _prevDirection == "right" ? "right" :
-                _prevDirection == "up" ? "back" :
-                _prevDirection == "down" ? "front" : "front")
+                Texture2D texture =
+                _textures["Characters"][char.ToUpper(Character.CharacterType![0]) + Character.CharacterType![1..]]
+                [(_prevDirection == left ? "left" :
+                _prevDirection == right ? "right" :
+                _prevDirection == up ? "back" :
+                _prevDirection == down ? "front" : "front")
                 + " " + (
-                _direction == "nowhere" ? "still" :
+                _direction == null ? "still" :
                 _stopwatch.Elapsed.Milliseconds % 1000 < 500 ? "1" : "2")];
                 float scale = 0.5f;
                 float drawWidth = texture.Width * scale;
@@ -373,11 +375,13 @@ namespace Galaxy_enders
 
             if (x == 0 || x == 19 || y == 0 || y == 19)
             {
-                string direction = string.Empty;
-                if (x == 0) direction = "left";
-                else if (x == 19) direction = "right";
-                else if (y == 0) direction = "up";
-                else if (y == 19) direction = "down";
+                Directions direction;
+
+                if (y == 0) direction = up;
+                else if (x == 19) direction = right;
+                else if (y == 19) direction = down;
+                else if (x == 0) direction = left;
+                else { Menu.DrawErrorMessageScreen("Cannot find direction in TrySectionSwitchOnMapOpen() in Game.cs"); Environment.Exit(1); return; }
 
                 (int newHowFarOut, int newPlacement, (int, int) newCoord) = Map.FindAdjacentSection(Character.HowFarOut, Character.Placement, direction, Character.Coord);
                 Map = Character.GoSomewhere(newHowFarOut, newPlacement, newCoord, Map);

@@ -1,0 +1,1 @@
+namespace Galaxy_enders.Constants { public static class DirectionsClass { public enum Directions { up, right, down, left } } }

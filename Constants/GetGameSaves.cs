@@ -24,8 +24,7 @@ namespace Galaxy_enders.Constants
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"{DateAndTimeStatus.Execute()} Error loading save file: {ex}");
-                Console.ReadKey();
+                Menu.DrawErrorMessageScreen($"{DateAndTimeStatus.Execute()} Error loading save file: {ex}");
                 return null;
             }
         }

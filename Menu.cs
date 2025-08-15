@@ -36,7 +36,7 @@ namespace Galaxy_enders
 
                 if (_errorMessage != null)
                 {
-                    DrawErrorMessageScreen();
+                    DrawErrorMessageScreen(_errorMessage);
                     _errorMessage = null;
                     while (IsMouseButtonDown(Left))
                     {
@@ -411,60 +411,60 @@ namespace Galaxy_enders
             }
         }
 
-        public void DrawErrorMessageScreen()
+        public static void DrawErrorMessageScreen(string errorMessage)
         {
             bool copiedToClipboard = false;
 
             while (true)
             {
-                (_mousePos, _screenWidth, _screenHeight, _, _) = GetDeviceVariables.Execute();
+                (Vector2 mousePos, float screenWidth, float screenHeight, _, _) = GetDeviceVariables.Execute();
 
                 ClearBackground(Red);
 
                 BeginDrawing();
 
                 DrawRectangle(
-                    0, (int)(_screenHeight / 3 * 2),
-                    (int)(_screenWidth / 2),
-                    (int)(_screenHeight / 3),
+                    0, (int)(screenHeight / 3 * 2),
+                    (int)(screenWidth / 2),
+                    (int)(screenHeight / 3),
                     Yellow
                 );
                 DrawRectangle(
-                    (int)(_screenWidth / 2), (int)(_screenHeight / 3 * 2),
-                    (int)(_screenWidth / 2),
-                    (int)(_screenHeight / 3),
+                    (int)(screenWidth / 2), (int)(screenHeight / 3 * 2),
+                    (int)(screenWidth / 2),
+                    (int)(screenHeight / 3),
                     Blue
                 );
 
                 DrawText(
                     "Error message:\n" +
-                    _errorMessage,
-                    (int)((_screenWidth - MeasureText("Error message:\n" + _errorMessage, 20)) / 2),
-                    (int)(_screenHeight / 4 - 20),
+                    errorMessage,
+                    (int)((screenWidth - MeasureText("Error message:\n" + errorMessage, 20)) / 2),
+                    (int)(screenHeight / 4 - 20),
                     20,
                     Black
                 );
                 DrawText(
                     !copiedToClipboard ? "Copy error to clipboard" : "Copied!",
-                    (int)(_screenWidth / 4 - MeasureText(!copiedToClipboard ? "Copy error to clipboard" : "Copied!", 50) / 2),
-                    (int)(_screenHeight / 6 * 5 - 25),
+                    (int)(screenWidth / 4 - MeasureText(!copiedToClipboard ? "Copy error to clipboard" : "Copied!", 50) / 2),
+                    (int)(screenHeight / 6 * 5 - 25),
                     50,
                     Black
                 );
                 DrawText(
                     "Return to main menu",
-                    (int)(_screenWidth / 4 * 3 - MeasureText("Return to main menu", 50) / 2),
-                    (int)(_screenHeight / 6 * 5 - 25),
+                    (int)(screenWidth / 4 * 3 - MeasureText("Return to main menu", 50) / 2),
+                    (int)(screenHeight / 6 * 5 - 25),
                     50,
                     Black
                 );
 
                 EndDrawing();
 
-                if (IsMouseButtonPressed(Left) && _mousePos.Y > _screenHeight / 3 * 2)
+                if (IsMouseButtonPressed(Left) && mousePos.Y > screenHeight / 3 * 2)
                 {
-                    if (_mousePos.X < _screenWidth / 2) { ClipboardService.SetText(_errorMessage!); copiedToClipboard = true; }
-                    if (_mousePos.X > _screenWidth / 2) { return; }
+                    if (mousePos.X < screenWidth / 2) { ClipboardService.SetText(errorMessage!); copiedToClipboard = true; }
+                    if (mousePos.X > screenWidth / 2) { return; }
                 }
             }
         }

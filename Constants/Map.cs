@@ -1,4 +1,6 @@
 using MessagePack;
+using static Galaxy_enders.Constants.DirectionsClass;
+using static Galaxy_enders.Constants.DirectionsClass.Directions;
 
 namespace Galaxy_enders.Constants
 {
@@ -24,9 +26,9 @@ namespace Galaxy_enders.Constants
             return null;
         }
 
-        public static (int, int, (int, int)) FindAdjacentSection(int howFarOut, int placement, string direction, (int, int) coord)
+        public static (int, int, (int, int)) FindAdjacentSection(int howFarOut, int placement, Directions direction, (int, int) coord)
         {
-            List<List<string>> potentialSections = [];
+            List<List<Directions>> potentialSections = [];
             int totalSections;
             int newHowFarOut;
             int newPlacement;
@@ -40,15 +42,15 @@ namespace Galaxy_enders.Constants
                     potentialSections.Add([]);
 
                     if (howFarOut >= i)
-                    { potentialSections[^1].Add("up"); }
+                    { potentialSections[^1].Add(up); }
                     if (howFarOut * 3 >= i && i >= howFarOut)
-                    { potentialSections[^1].Add("right"); }
+                    { potentialSections[^1].Add(right); }
                     if (howFarOut * 5 >= i && i >= howFarOut * 3)
-                    { potentialSections[^1].Add("down"); }
+                    { potentialSections[^1].Add(down); }
                     if (howFarOut * 7 >= i && i >= howFarOut * 5)
-                    { potentialSections[^1].Add("left"); }
+                    { potentialSections[^1].Add(left); }
                     if (totalSections - 1 >= i && i >= howFarOut * 7)
-                    { potentialSections[^1].Add("up"); }
+                    { potentialSections[^1].Add(up); }
                 }
 
                 newHowFarOut = howFarOut;
@@ -56,12 +58,12 @@ namespace Galaxy_enders.Constants
 
                 if (!potentialSections[placement].Contains(direction))
                 {
-                    if (potentialSections[placement].Contains("up"))
+                    if (potentialSections[placement].Contains(up))
                     {
                         if (placement < totalSections / 2)
                         {
-                            if (direction == "right") { newPlacement++; }
-                            if (direction == "left")
+                            if (direction == right) { newPlacement++; }
+                            if (direction == left)
                             {
                                 if (placement == 0) { newPlacement = totalSections - 1; }
                                 else { newPlacement--; }
@@ -69,41 +71,41 @@ namespace Galaxy_enders.Constants
                         }
                         else
                         {
-                            if (direction == "right")
+                            if (direction == right)
                             {
                                 if (placement == totalSections - 1) { newPlacement = 0; }
                                 else { newPlacement++; }
                             }
-                            if (direction == "left") { newPlacement--; }
+                            if (direction == left) { newPlacement--; }
                         }
                     }
-                    if (potentialSections[placement].Contains("right"))
+                    if (potentialSections[placement].Contains(right))
                     {
-                        if (direction == "down") { newPlacement++; }
-                        if (direction == "up") { newPlacement--; }
+                        if (direction == down) { newPlacement++; }
+                        if (direction == up) { newPlacement--; }
                     }
-                    if (potentialSections[placement].Contains("down"))
+                    if (potentialSections[placement].Contains(down))
                     {
-                        if (direction == "left") { newPlacement++; }
-                        if (direction == "right") { newPlacement--; }
+                        if (direction == left) { newPlacement++; }
+                        if (direction == right) { newPlacement--; }
                     }
-                    if (potentialSections[placement].Contains("left"))
+                    if (potentialSections[placement].Contains(left))
                     {
-                        if (direction == "up") { newPlacement++; }
-                        if (direction == "down") { newPlacement--; }
+                        if (direction == up) { newPlacement++; }
+                        if (direction == down) { newPlacement--; }
                     }
                 }
                 else
                 {
-                    if (direction == "up" && placement < totalSections / 2)
+                    if (direction == up && placement < totalSections / 2)
                     { newHowFarOut++; }
-                    if (direction == "right")
+                    if (direction == right)
                     { newPlacement += 2; newHowFarOut++; }
-                    if (direction == "down")
+                    if (direction == down)
                     { newPlacement += 4; newHowFarOut++; }
-                    if (direction == "left")
+                    if (direction == left)
                     { newPlacement += 6; newHowFarOut++; }
-                    if (direction == "up" && placement > totalSections / 2)
+                    if (direction == up && placement > totalSections / 2)
                     { newPlacement += 8; newHowFarOut++; }
                 }
             }
@@ -112,13 +114,13 @@ namespace Galaxy_enders.Constants
                 newHowFarOut = 1;
                 newPlacement = placement;
 
-                if (direction == "up")
+                if (direction == up)
                 { newPlacement = 0; }
-                if (direction == "right")
+                if (direction == right)
                 { newPlacement = 2; }
-                if (direction == "down")
+                if (direction == down)
                 { newPlacement = 4; }
-                if (direction == "left")
+                if (direction == left)
                 { newPlacement = 6; }
             }
 
@@ -127,13 +129,13 @@ namespace Galaxy_enders.Constants
             int newX = x;
             int newY = y;
 
-            if (direction == "up")
+            if (direction == up)
             { newX = x; newY = 18; }
-            if (direction == "right")
+            if (direction == right)
             { newX = 1; newY = y; }
-            if (direction == "down")
+            if (direction == down)
             { newX = x; newY = 1; }
-            if (direction == "left")
+            if (direction == left)
             { newX = 18; newY = y; }
 
             return (newHowFarOut, newPlacement, (newX, newY));

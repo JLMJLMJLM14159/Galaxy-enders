@@ -2,6 +2,8 @@ using MessagePack;
 using static Galaxy_enders.Constants.Room;
 using static Galaxy_enders.Constants.Room.RoomTypes;
 using static Galaxy_enders.Constants.Location.LocationTypes;
+using static Galaxy_enders.Constants.DirectionsClass;
+using static Galaxy_enders.Constants.DirectionsClass.Directions;
 
 namespace Galaxy_enders.Constants
 {
@@ -33,15 +35,15 @@ namespace Galaxy_enders.Constants
                     Rooms.Clear();
 
                     int numberOfRoomsLeft = 7;
-                    Rooms.Add([4, 4], new(control_room, "down"));
+                    Rooms.Add([4, 4], new(control_room, down));
 
                     int spaceshipPos = new Random().Next(0, 8);
                     while (spaceshipPos > 2 && spaceshipPos < 6)
                     { spaceshipPos = new Random().Next(0, 8); }
-                    Rooms.Add([4, spaceshipPos], new(spaceship, "down"));
+                    Rooms.Add([4, spaceshipPos], new(spaceship, down));
                     Rooms.Add(
                     [4, spaceshipPos > 4 ? spaceshipPos - 1 : spaceshipPos + 1],
-                    new(decompression_chamber, "down"));
+                    new(decompression_chamber, down));
 
                     for (int i = 1; i <= 4; i++)
                     {
@@ -53,7 +55,7 @@ namespace Galaxy_enders.Constants
                         if (i == 4) { potentialPlaces = [3, 4]; }
 
                         if (!Rooms.ContainsKey(potentialPlaces))
-                        { Rooms.Add(potentialPlaces, new(intersection, "up")); }
+                        { Rooms.Add(potentialPlaces, new(intersection, up)); }
                     }
 
                     List<int[]> failedRooms = [];
@@ -63,7 +65,7 @@ namespace Galaxy_enders.Constants
                         if (Rooms.ContainsKey(testingRoomCoord) || failedRooms.Contains(testingRoomCoord))
                         { continue; }
 
-                        (string[] availableDirections, int[][] surroundingRooms) = FindAvailableAdjacentRooms(testingRoomCoord);
+                        (Directions[] availableDirections, int[][] surroundingRooms) = FindAvailableAdjacentRooms(testingRoomCoord);
 
                         if (availableDirections.Length == 1)
                         {
@@ -75,7 +77,7 @@ namespace Galaxy_enders.Constants
 
                         if (availableDirections.Length >= 2 && availableDirections.Length <= 4)
                         {
-                            Rooms.Add(testingRoomCoord, new(intersection, "up"));
+                            Rooms.Add(testingRoomCoord, new(intersection, up));
                             failedRooms.Clear();
                             numberOfRoomsLeft--;
                             continue;
@@ -96,58 +98,28 @@ namespace Galaxy_enders.Constants
                                 {
                                     if (Rooms[[i, j]].RoomType == intersection)
                                     {
-                                        List<string> dataToEdit = [];
+                                        (Directions[] availableDirections, _) = FindAvailableAdjacentRooms([i, j]);
 
-                                        try
-                                        {
-                                            if (FindRoomDirections(Rooms[[testingRoomCoord[0], testingRoomCoord[1] - 1]].RoomType, "up").Contains("up"))
-                                            { dataToEdit.Add("up"); }
-                                        }
-                                        catch { }
-                                        try
-                                        {
-                                            if (FindRoomDirections(Rooms[[testingRoomCoord[0] - 1, testingRoomCoord[1]]].RoomType, "right").Contains("right"))
-                                            { dataToEdit.Add("right"); }
-                                        }
-                                        catch { }
-                                        try
-                                        {
-                                            if (FindRoomDirections(Rooms[[testingRoomCoord[0], testingRoomCoord[1] + 1]].RoomType, "down").Contains("down"))
-                                            { dataToEdit.Add("down"); }
-                                        }
-                                        catch { }
-                                        try
-                                        {
-                                            if (FindRoomDirections(Rooms[[testingRoomCoord[0] + 1, testingRoomCoord[1]]].RoomType, "left").Contains("left"))
-                                            { dataToEdit.Add("left"); }
-                                        }
-                                        catch { }
-
-                                        List<string> availableDirections = [];
-
-                                        for (int a = 0; i <= dataToEdit.Count - 1; i++)
-                                        { availableDirections.Add(OppositeOfDirection(dataToEdit[a])!); }
-
-                                        if (availableDirections.Count == 1)
+                                        if (availableDirections.Length == 1)
                                         { Rooms.Add(testingRoomCoord, new(battle_room, availableDirections[0])); }
-                                        if (availableDirections.Count == 2)
+                                        if (availableDirections.Length == 2)
                                         {
                                             if (availableDirections[1] == OppositeOfDirection(availableDirections[0]))
                                             { Rooms.Add(testingRoomCoord, new(corridor, availableDirections[0])); }
-                                            else if (availableDirections[0] != "left")
+                                            else if (availableDirections[0] != left)
                                             { Rooms.Add(testingRoomCoord, new(turn, availableDirections[0])); }
-                                            else { Rooms.Add(testingRoomCoord, new(turn, "left")); }
+                                            else { Rooms.Add(testingRoomCoord, new(turn, left)); }
                                         }
-                                        if (availableDirections.Count == 3)
+                                        if (availableDirections.Length == 3)
                                         {
-                                            List<string> directionsList = ["up", "right", "down", "left"];
-                                            foreach (string direction in availableDirections)
+                                            List<Directions> directionsList = [up, right, down, left];
+                                            foreach (Directions direction in availableDirections)
                                             { directionsList.Remove(direction); }
 
-                                            Rooms.Add(testingRoomCoord, new(junction, OppositeOfDirection(directionsList[0])!));
+                                            Rooms.Add(testingRoomCoord, new(junction, OppositeOfDirection(directionsList[0])!.Value));
                                         }
-                                        if (availableDirections.Count == 4)
-                                        { Rooms.Add(testingRoomCoord, new(intersection, "up")); }
+                                        if (availableDirections.Length == 4)
+                                        { Rooms.Add(testingRoomCoord, new(intersection, up)); }
                                     }
                                 }
                             }
@@ -159,21 +131,21 @@ namespace Galaxy_enders.Constants
             }
             if (WhatsThere == merchant)
             {
-                Rooms.Add([3, 4], new(spaceship, "right"));
-                Rooms.Add([4, 4], new(decompression_chamber, "right"));
-                Rooms.Add([5, 4], new(merchant_room, "right"));
+                Rooms.Add([3, 4], new(spaceship, right));
+                Rooms.Add([4, 4], new(decompression_chamber, right));
+                Rooms.Add([5, 4], new(merchant_room, right));
             }
             if (WhatsThere == civilisation)
             {
-                Rooms.Add([4, 6], new(spaceship, "up"));
-                Rooms.Add([4, 5], new(decompression_chamber, "up"));
-                Rooms.Add([4, 4], new(greenhouse, "up"));
+                Rooms.Add([4, 6], new(spaceship, up));
+                Rooms.Add([4, 5], new(decompression_chamber, up));
+                Rooms.Add([4, 4], new(greenhouse, up));
             }
             if (WhatsThere == boss)
             {
-                Rooms.Add([2, 4], new(spaceship, "right"));
-                Rooms.Add([3, 4], new(decompression_chamber, "right"));
-                Rooms.Add([4, 4], new(boss_room, "right"));
+                Rooms.Add([2, 4], new(spaceship, right));
+                Rooms.Add([3, 4], new(decompression_chamber, right));
+                Rooms.Add([4, 4], new(boss_room, right));
             }
 
             for (int i = 0; i <= 8; i++)
@@ -181,55 +153,55 @@ namespace Galaxy_enders.Constants
                 for (int j = 0; j <= 8; j++)
                 {
                     if (!Rooms.ContainsKey([i, j]))
-                    { Rooms[[i, j]] = new(RoomTypes.empty, "up"); }
+                    { Rooms[[i, j]] = new(RoomTypes.empty, up); }
                 }
             }
         }
 
-        public (string[], int[][]) FindAvailableAdjacentRooms(int[] testingRoomCoord)
+        public (Directions[], int[][]) FindAvailableAdjacentRooms(int[] testingRoomCoord)
         {
-            List<string> dataToEdit = [];
+            List<Directions> dataToEdit = [];
 
             try
             {
                 if (Rooms[[testingRoomCoord[0], testingRoomCoord[1] - 1]].RoomType == RoomTypes.empty)
-                { dataToEdit.Add("up"); }
+                { dataToEdit.Add(up); }
             }
-            catch { dataToEdit.Add("up"); }
+            catch { dataToEdit.Add(up); }
             try
             {
                 if (Rooms[[testingRoomCoord[0] - 1, testingRoomCoord[1]]].RoomType == RoomTypes.empty)
-                { dataToEdit.Add("right"); }
+                { dataToEdit.Add(right); }
             }
-            catch { dataToEdit.Add("right"); }
+            catch { dataToEdit.Add(right); }
             try
             {
                 if (Rooms[[testingRoomCoord[0], testingRoomCoord[1] + 1]].RoomType == RoomTypes.empty)
-                { dataToEdit.Add("down"); }
+                { dataToEdit.Add(down); }
             }
-            catch { dataToEdit.Add("down"); }
+            catch { dataToEdit.Add(down); }
             try
             {
                 if (Rooms[[testingRoomCoord[0] + 1, testingRoomCoord[1]]].RoomType == RoomTypes.empty)
-                { dataToEdit.Add("left"); }
+                { dataToEdit.Add(left); }
             }
-            catch { dataToEdit.Add("left"); }
+            catch { dataToEdit.Add(left); }
 
-            List<string> availableDirections = [];
+            List<Directions> availableDirections = [];
             List<List<int>> surroundingCoords = [];
 
             for (int i = 0; i <= dataToEdit.Count - 1; i++)
-            { availableDirections.Add(OppositeOfDirection(dataToEdit[i])!); }
+            { availableDirections.Add(OppositeOfDirection(dataToEdit[i])!.Value); }
 
-            foreach (string direction in availableDirections)
+            foreach (Directions direction in availableDirections)
             {
-                if (direction == "up")
+                if (direction == up)
                 { surroundingCoords.Add([testingRoomCoord[0], testingRoomCoord[1] - 1]); }
-                if (direction == "right")
+                if (direction == right)
                 { surroundingCoords.Add([testingRoomCoord[0] + 1, testingRoomCoord[1]]); }
-                if (direction == "down")
+                if (direction == down)
                 { surroundingCoords.Add([testingRoomCoord[0], testingRoomCoord[1] + 1]); }
-                if (direction == "left")
+                if (direction == left)
                 { surroundingCoords.Add([testingRoomCoord[0] - 1, testingRoomCoord[1]]); }
             }
 

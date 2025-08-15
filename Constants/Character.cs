@@ -1,5 +1,7 @@
 using MessagePack;
 using static Galaxy_enders.Constants.Location.LocationTypes;
+using static Galaxy_enders.Constants.DirectionsClass;
+using static Galaxy_enders.Constants.DirectionsClass.Directions;
 
 namespace Galaxy_enders.Constants
 {
@@ -63,34 +65,34 @@ namespace Galaxy_enders.Constants
             { map.Sections.Add(new(HowFarOut, Placement)); }
 
             int i = map.Sections[map.FindSection(this)!.Value].Placement;
-            List<string> outDirections = [];
-            List<string> unavailableDirections = [];
+            List<Directions> outDirections = [];
+            List<Directions> unavailableDirections = [];
             int totalSections = ((howFarOut * 2 + 1) * (howFarOut * 2 + 1)) - ((howFarOut * 2 - 1) * (howFarOut * 2 - 1));
 
             if (i <= howFarOut)
-            { outDirections.Add("up"); }
+            { outDirections.Add(up); }
             if (howFarOut * 3 >= i && i >= howFarOut)
-            { outDirections.Add("right"); }
+            { outDirections.Add(right); }
             if (howFarOut * 5 >= i && i >= howFarOut * 3)
-            { outDirections.Add("down"); }
+            { outDirections.Add(down); }
             if (howFarOut * 7 >= i && i >= howFarOut * 5)
-            { outDirections.Add("left"); }
+            { outDirections.Add(left); }
             if (totalSections - 1 >= i && i >= howFarOut * 7)
-            { outDirections.Add("up"); }
+            { outDirections.Add(up); }
 
             if (outDirections.Count == 1)
             {
-                if (outDirections[0] == "up")
-                { unavailableDirections.Add("down"); }
-                if (outDirections[0] == "right")
-                { unavailableDirections.Add("left"); }
-                if (outDirections[0] == "down")
-                { unavailableDirections.Add("up"); }
-                if (outDirections[0] == "left")
-                { unavailableDirections.Add("right"); }
+                if (outDirections[0] == up)
+                { unavailableDirections.Add(down); }
+                if (outDirections[0] == right)
+                { unavailableDirections.Add(left); }
+                if (outDirections[0] == down)
+                { unavailableDirections.Add(up); }
+                if (outDirections[0] == left)
+                { unavailableDirections.Add(right); }
             }
 
-            if (unavailableDirections.Contains("up"))
+            if (unavailableDirections.Contains(up))
             {
                 foreach (KeyValuePair<(int, int), Location> kvp in map.Sections[map.FindSection(this)!.Value].Locations)
                 {
@@ -101,7 +103,7 @@ namespace Galaxy_enders.Constants
                     { map.Sections[map.FindSection(this)!.Value].Locations[kvp.Key].WhatsThere = not_allowed; }
                 }
             }
-            if (unavailableDirections.Contains("right"))
+            if (unavailableDirections.Contains(right))
             {
                 foreach (KeyValuePair<(int, int), Location> kvp in map.Sections[map.FindSection(this)!.Value].Locations)
                 {
@@ -112,7 +114,7 @@ namespace Galaxy_enders.Constants
                     { map.Sections[map.FindSection(this)!.Value].Locations[kvp.Key].WhatsThere = not_allowed; }
                 }
             }
-            if (unavailableDirections.Contains("down"))
+            if (unavailableDirections.Contains(down))
             {
                 foreach (KeyValuePair<(int, int), Location> kvp in map.Sections[map.FindSection(this)!.Value].Locations)
                 {
@@ -123,7 +125,7 @@ namespace Galaxy_enders.Constants
                     { map.Sections[map.FindSection(this)!.Value].Locations[kvp.Key].WhatsThere = not_allowed; }
                 }
             }
-            if (unavailableDirections.Contains("left"))
+            if (unavailableDirections.Contains(left))
             {
                 foreach (KeyValuePair<(int, int), Location> kvp in map.Sections[map.FindSection(this)!.Value].Locations)
                 {

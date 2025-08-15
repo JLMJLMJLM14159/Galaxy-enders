@@ -1,8 +1,9 @@
-using MessagePack.Formatters;
+using MessagePack;
 using static Galaxy_enders.Constants.Signal.Verbs;
 
 namespace Galaxy_enders.Constants
 {
+    [MessagePackObject(keyAsPropertyName: true)]
     public class Signal
     {
         public readonly Verbs Verb;
@@ -44,6 +45,8 @@ namespace Galaxy_enders.Constants
 
             if (executeImmediately) { Execute(); }
         }
+
+        public Signal() { }
 
         public static Verbs[] LinkNounAttrToVerb(Attribute attr)
         {

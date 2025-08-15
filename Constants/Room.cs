@@ -1,10 +1,11 @@
 using MessagePack;
 using static Galaxy_enders.Constants.Room.RoomTypes;
 using static Galaxy_enders.Constants.Square.SquareTypes;
+using static Galaxy_enders.Constants.DirectionsClass;
+using static Galaxy_enders.Constants.DirectionsClass.Directions;
 using static Galaxy_enders.Constants.Signal.Verbs;
 using static Galaxy_enders.Constants.Signal.Nouns;
 using static Galaxy_enders.Constants.ColoUrs;
-using System.Runtime.ExceptionServices;
 
 namespace Galaxy_enders.Constants
 {
@@ -13,7 +14,7 @@ namespace Galaxy_enders.Constants
     {
         public RoomTypes RoomType { get; set; }
         public Dictionary<(int, int), Square> Squares { get; set; } = [];
-        public string Direction { get; set; }
+        public Directions Direction { get; set; }
         public enum RoomTypes
         {
             [Up, Right, Down, Left]
@@ -52,60 +53,7 @@ namespace Galaxy_enders.Constants
             empty
         }
 
-        public static string[] FindRoomDirections(RoomTypes roomType, string direction)
-        {
-            int rotations = 0;
-
-            if (direction == "up")
-            { rotations = 0; }
-            else if (direction == "right")
-            { rotations = 1; }
-            else if (direction == "down")
-            { rotations = 2; }
-            else if (direction == "left")
-            { rotations = 3; }
-
-            List<string> sectionDirections = [];
-
-            foreach (Attribute attr in typeof(RoomTypes).GetMember(roomType.ToString())[0].GetCustomAttributes(false).Cast<Attribute>())
-            {
-                if (attr is UpAttribute)
-                {
-                    if (rotations == 0) { sectionDirections.Add("up"); }
-                    if (rotations == 1) { sectionDirections.Add("right"); }
-                    if (rotations == 2) { sectionDirections.Add("down"); }
-                    if (rotations == 3) { sectionDirections.Add("left"); }
-                }
-                if (attr is RightAttribute)
-                {
-                    if (rotations == 0) { sectionDirections.Add("right"); }
-                    if (rotations == 1) { sectionDirections.Add("down"); }
-                    if (rotations == 2) { sectionDirections.Add("left"); }
-                    if (rotations == 3) { sectionDirections.Add("up"); }
-                }
-                if (attr is DownAttribute)
-                {
-                    if (rotations == 0) { sectionDirections.Add("down"); }
-                    if (rotations == 1) { sectionDirections.Add("left"); }
-                    if (rotations == 2) { sectionDirections.Add("up"); }
-                    if (rotations == 3) { sectionDirections.Add("right"); }
-                }
-                if (attr is LeftAttribute)
-                {
-                    if (rotations == 0) { sectionDirections.Add("left"); }
-                    if (rotations == 1) { sectionDirections.Add("up"); }
-                    if (rotations == 2) { sectionDirections.Add("right"); }
-                    if (rotations == 3) { sectionDirections.Add("down"); }
-                }
-            }
-
-            return [.. sectionDirections];
-        }
-
-        public static string? OppositeOfDirection(string direction)
-        { return direction == "up" ? "down" : direction == "right" ? "left" : direction == "down" ? "up" : direction == "left" ? "right" : null; }
-
-        public Room(RoomTypes roomType, string direction)
+        public Room(RoomTypes roomType, Directions direction)
         {
             RoomType = roomType;
             Direction = direction;
@@ -272,11 +220,49 @@ namespace Galaxy_enders.Constants
             }
             if (roomType == junction)
             {
-
+                for (int i = 0; i <= 14; i++)
+                {
+                    for (int j = 0; j <= 14; j++)
+                    {
+                        if (j >= 10)
+                        { Squares[(i, j)] = new(wall, false, SpaceshipWallColour, null); }
+                        if (i <= 4 && j <= 4)
+                        { Squares[(i, j)] = new(wall, false, SpaceshipWallColour, null); }
+                        if (i >= 10 && j <= 4)
+                        { Squares[(i, j)] = new(wall, false, SpaceshipWallColour, null); }
+                        if (i == 0 || i == 14 || j == 0 || j == 14)
+                        {
+                            if ((j == 14 && i <= 8 && i >= 6) || ((i == 14 || i == 0) && j <= 8 && j >= 6))
+                            { Squares[(i, j)] = new(doorway, true, SpaceshipDoorwayColour, null); }
+                            else
+                            { Squares[(i, j)] = new(wall, false, SpaceshipWallColour, null); }
+                        }
+                    }
+                }
             }
             if (roomType == intersection)
             {
-
+                for (int i = 0; i <= 14; i++)
+                {
+                    for (int j = 0; j <= 14; j++)
+                    {
+                        if (i <= 4 && j <= 4)
+                        { Squares[(i, j)] = new(wall, false, SpaceshipWallColour, null); }
+                        if (i >= 10 && j <= 4)
+                        { Squares[(i, j)] = new(wall, false, SpaceshipWallColour, null); }
+                        if (i >= 4 && j >= 10)
+                        { Squares[(i, j)] = new(wall, false, SpaceshipWallColour, null); }
+                        if (i >= 10 && j >= 10)
+                        { Squares[(i, j)] = new(wall, false, SpaceshipWallColour, null); }
+                        if (i == 0 || i == 14 || j == 0 || j == 14)
+                        {
+                            if (((j == 0 || j == 14) && i <= 8 && i >= 6) || ((i == 0 || i == 14) && j <= 8 && j >= 6))
+                            { Squares[(i, j)] = new(doorway, true, SpaceshipDoorwayColour, null); }
+                            else
+                            { Squares[(i, j)] = new(wall, false, SpaceshipWallColour, null); }
+                        }
+                    }
+                }
             }
             if (roomType == empty)
             { return; }
@@ -294,7 +280,40 @@ namespace Galaxy_enders.Constants
                     }
                 }
             }
+
+            int rotations;
+
+            if (direction == up)
+            { rotations = 0; }
+            else if (direction == right)
+            { rotations = 1; }
+            else if (direction == down)
+            { rotations = 2; }
+            else if (direction == left)
+            { rotations = 3; }
+            else { Menu.DrawErrorMessageScreen("Cannot find room direction in Room() in Room.cs"); Environment.Exit(1); return; }
+
+            if (rotations > 0)
+            {
+                Dictionary<(int, int), Square> newSquares = [];
+                int xAndYSizeOfSquaresGrid = 14;
+
+                foreach (KeyValuePair<(int, int), Square> kvp in Squares)
+                {
+                    for (int i = 0; i < rotations; i++)
+                    {
+                        newSquares
+                        [(kvp.Key.Item2, xAndYSizeOfSquaresGrid - kvp.Key.Item1)]
+                        = Squares[kvp.Key];
+                    }
+                }
+
+                Squares = newSquares;
+            }
         }
+
+        public static Directions? OppositeOfDirection(Directions direction)
+        { return direction == up ? down : direction == right ? left : direction == down ? up : direction == left ? right : null; }
     }
 
     [AttributeUsage(AttributeTargets.Field)]
