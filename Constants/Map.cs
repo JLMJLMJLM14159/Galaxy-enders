@@ -8,10 +8,8 @@ namespace Galaxy_enders.Constants
     public class Map
     {
         public List<Section> Sections { get; set; }
-
         public Map(List<Section> sections) { Sections = sections; }
-
-        public Map() { Sections = [new(0, 0)]; }
+        public Map() { Sections = [new(0, 0, true)]; }
 
         public int? FindSection(Character character)
         {

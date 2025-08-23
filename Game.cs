@@ -29,6 +29,7 @@ namespace Galaxy_enders
         private float _screenHeight;
         private float _divToWidth;
         private float _divToHeight;
+        public Minimap? Minimap;
 
         public void Execute(int slot, GameSave gameSave)
         {
@@ -225,13 +226,14 @@ namespace Galaxy_enders
 
         public void DrawMainScreen()
         {
-            DrawInfoBar();
             DrawLevel();
+            DrawInfoBar();
+            DrawMinimap();
         }
 
         public void DrawLevel()
         {
-            if (Map.Sections[Map.FindSection(Character)!.Value].Locations[Character.Coord].WhatsThere == empty)
+            if (Map.Sections[Map.FindSection(Character)!.Value].Locations[Character.LocationsCoord].WhatsThere == empty)
             {
                 string text = "Empty location, please go somewhere else.\n"
                 + "Press 'M' to open the map and choose somewhere else to go.";
@@ -264,6 +266,11 @@ namespace Galaxy_enders
             }
         }
 
+        public void DrawMinimap()
+        {
+            Minimap = new(Character, Map);
+        }
+
         public bool HandleMapInput()
         {
             if (IsKeyPressed(Escape))
@@ -278,20 +285,20 @@ namespace Galaxy_enders
                 j = Math.Clamp(j, 0, 19);
 
                 if (
-                    Character.Coord == (i - 1, j - 1) ||
-                    Character.Coord == (i, j - 1) ||
-                    Character.Coord == (i + 1, j - 1) ||
-                    Character.Coord == (i + 1, j) ||
-                    Character.Coord == (i + 1, j + 1) ||
-                    Character.Coord == (i, j + 1) ||
-                    Character.Coord == (i - 1, j + 1) ||
-                    Character.Coord == (i - 1, j)
+                    Character.LocationsCoord == (i - 1, j - 1) ||
+                    Character.LocationsCoord == (i, j - 1) ||
+                    Character.LocationsCoord == (i + 1, j - 1) ||
+                    Character.LocationsCoord == (i + 1, j) ||
+                    Character.LocationsCoord == (i + 1, j + 1) ||
+                    Character.LocationsCoord == (i, j + 1) ||
+                    Character.LocationsCoord == (i - 1, j + 1) ||
+                    Character.LocationsCoord == (i - 1, j)
                 )
                 {
-                    Map.Sections[Map.FindSection(Character)!.Value].Locations[Character.Coord].WhatsThere = empty;
+                    Map.Sections[Map.FindSection(Character)!.Value].Locations[Character.LocationsCoord].WhatsThere = empty;
                     Map = Character.GoSomewhere(Map.Sections[Map.FindSection(Character)!.Value].HowFarOut, Map.Sections[Map.FindSection(Character)!.Value].Placement, (i, j), Map);
 
-                    if (Map.Sections[Map.FindSection(Character)!.Value].Locations[Character.Coord].WhatsThere != empty)
+                    if (Map.Sections[Map.FindSection(Character)!.Value].Locations[Character.LocationsCoord].WhatsThere != empty)
                     { Stage = "main"; }
                 }
             }
@@ -344,7 +351,7 @@ namespace Galaxy_enders
                 int j = coord.Item2;
 
                 string? textureKey = null;
-                if (coord == Character.Coord)
+                if (coord == Character.LocationsCoord)
                 {
                     if (Character.CharacterType == "fighter") { textureKey = "fightership"; }
                     if (Character.CharacterType == "tank") { textureKey = "tankship"; }
@@ -370,8 +377,8 @@ namespace Galaxy_enders
 
         public void TrySectionSwitchOnMapOpen()
         {
-            int x = Character.Coord.Item1;
-            int y = Character.Coord.Item2;
+            int x = Character.LocationsCoord.Item1;
+            int y = Character.LocationsCoord.Item2;
 
             if (x == 0 || x == 19 || y == 0 || y == 19)
             {
@@ -383,7 +390,7 @@ namespace Galaxy_enders
                 else if (x == 0) direction = left;
                 else { Menu.DrawErrorMessageScreen("Cannot find direction in TrySectionSwitchOnMapOpen() in Game.cs"); Environment.Exit(1); return; }
 
-                (int newHowFarOut, int newPlacement, (int, int) newCoord) = Map.FindAdjacentSection(Character.HowFarOut, Character.Placement, direction, Character.Coord);
+                (int newHowFarOut, int newPlacement, (int, int) newCoord) = Map.FindAdjacentSection(Character.HowFarOut, Character.Placement, direction, Character.LocationsCoord);
                 Map = Character.GoSomewhere(newHowFarOut, newPlacement, newCoord, Map);
             }
         }
@@ -399,8 +406,8 @@ namespace Galaxy_enders
                 Black
             );
             DrawText(
-                $"({Character.Coord.Item1}, {Character.Coord.Item2})",
-                (int)(_screenWidth - 1 - MeasureText($"({Character.Coord.Item1}, {Character.Coord.Item2})", 22)),
+                $"({Character.LocationsCoord.Item1}, {Character.LocationsCoord.Item2})",
+                (int)(_screenWidth - 1 - MeasureText($"({Character.LocationsCoord.Item1}, {Character.LocationsCoord.Item2})", 22)),
                 27,
                 22,
                 Black

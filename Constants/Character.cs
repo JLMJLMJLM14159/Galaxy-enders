@@ -10,7 +10,9 @@ namespace Galaxy_enders.Constants
     {
         public int HowFarOut { get; set; }
         public int Placement { get; set; }
-        public (int, int) Coord { get; set; }
+        public (int, int) LocationsCoord { get; set; }
+        public (int, int) RoomsCoord { get; set; }
+        public (int, int) SquaresCoord { get; set; }
         public string? CharacterType { get; set; }
         public int Level { get; set; }
         public int Xp { get; set; }
@@ -23,14 +25,14 @@ namespace Galaxy_enders.Constants
         public int Gold { get; set; }
         public List<string> Potions { get; set; }
         public List<string> Artifacts { get; set; }
-        public List<string> Inventory { get; set; }
+        public Dictionary<(int, int), string> Inventory { get; set; }
 
         public Character()
         {
             Random random = new();
             HowFarOut = 0;
             Placement = 0;
-            Coord = (random.Next(0, 2) + 9, random.Next(0, 2) + 9);
+            LocationsCoord = (random.Next(0, 2) + 9, random.Next(0, 2) + 9);
             Level = 0;
             Xp = 0;
             Hp = 500;
@@ -53,16 +55,16 @@ namespace Galaxy_enders.Constants
                 map.Sections[map.FindSection(new() { HowFarOut = howFarOut, Placement = placement })!.Value] =
                 map.Sections[map.FindSection(new() { HowFarOut = howFarOut, Placement = placement })!.Value];
             }
-            catch { map.Sections.Add(new(howFarOut, placement)); }
+            catch { map.Sections.Add(new(howFarOut, placement, false)); }
             if (map.Sections[map.FindSection(new() { HowFarOut = howFarOut, Placement = placement })!.Value].Locations[coord].WhatsThere == not_allowed)
             { return map; }
 
             HowFarOut = howFarOut;
             Placement = placement;
-            Coord = coord;
+            LocationsCoord = coord;
 
             if (map.FindSection(this) == null)
-            { map.Sections.Add(new(HowFarOut, Placement)); }
+            { map.Sections.Add(new(HowFarOut, Placement, false)); }
 
             int i = map.Sections[map.FindSection(this)!.Value].Placement;
             List<Directions> outDirections = [];
