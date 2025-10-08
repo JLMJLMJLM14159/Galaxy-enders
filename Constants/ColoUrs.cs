@@ -2,6 +2,8 @@ using Raylib_cs;
 
 namespace Galaxy_enders.Constants
 {
+
+    // JUST AN ENUM
     public static class ColoUrs
     {
         public static readonly Color SpaceshipFloorColour = new(0x43, 0x43, 0x43);

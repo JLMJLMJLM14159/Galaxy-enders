@@ -15,7 +15,6 @@ namespace Galaxy_enders.Constants
 
         public enum LocationTypes
         {
-            empty,
             mystery,
             elite,
             merchant,
@@ -213,7 +212,6 @@ namespace Galaxy_enders.Constants
         {
             LocationTypes locationType = WhatsThere;
 
-            if (locationType == LocationTypes.empty) { return "empty"; }
             if (locationType == mystery) { return "mystery"; }
             if (locationType == elite) { return "elite"; }
             if (locationType == merchant) { return "merchant"; }

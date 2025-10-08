@@ -1,5 +1,10 @@
 using MessagePack;
+using System.Numerics;
+using static Raylib_cs.Raylib;
+using static Raylib_cs.Color;
+using static Raylib_cs.MouseButton;
 using static Galaxy_enders.Constants.Location.LocationTypes;
+using static Galaxy_enders.Constants.Character.CharacterTypes;
 using static Galaxy_enders.Constants.DirectionsClass;
 using static Galaxy_enders.Constants.DirectionsClass.Directions;
 
@@ -8,31 +13,42 @@ namespace Galaxy_enders.Constants
     [MessagePackObject(keyAsPropertyName: true)]
     public class Character
     {
-        public int HowFarOut { get; set; }
-        public int Placement { get; set; }
-        public (int, int) LocationsCoord { get; set; }
-        public (int, int) RoomsCoord { get; set; }
-        public (int, int) SquaresCoord { get; set; }
-        public string? CharacterType { get; set; }
-        public int Level { get; set; }
-        public int Xp { get; set; }
-        public int Hp { get; set; }
-        public int MaxHp { get; set; }
-        public float AttackMultiplier { get; set; }
-        public float ArmourMultiplier { get; set; }
-        public float SpeedMultiplier { get; set; }
-        public float RangeMultiplier { get; set; }
-        public int Gold { get; set; }
-        public List<string> Potions { get; set; }
-        public List<string> Artifacts { get; set; }
-        public Dictionary<(int, int), string> Inventory { get; set; }
+        public enum CharacterTypes
+        {
+            fighter,
+            tank,
+            rogue,
+            shooter
+        }
 
+        public int HowFarOut { get; set; } // FOR SECTIONS LOCATION
+        public int Placement { get; set; } // FOR SECTIONS LOCATION
+        public (int, int) LocationsCoord { get; set; } // INSIDE SECTION, WHICH LOCATION IN
+        public (int, int) RoomsCoord { get; set; } // INSIDE LOCATION (MAIN LEVEL), WHICH ROOM IN
+        public (int, int) SquaresCoord { get; set; } // INSIDE ROOM, WHICH SQUARE IN
+        public CharacterTypes CharacterType { get; set; } // IS AN ENUM
+        public int Level { get; set; } // WILL INCREASE (NAHHHHH)
+        public int Xp { get; set; } // WHEN REACHES MaxHp THEN RESET
+        public int MaxXp { get; set; } // WILL RISE EVERY TIME Xp REACHES IT AND THAT WILL INCREASE Level
+        public int Hp { get; set; } // WILL FLUCTUATE
+        public int MaxHp { get; set; } // WILL RISE WITH STUFF
+        public float AttackMultiplier { get; set; } // WILL RISE WITH STUFF
+        public float ArmourMultiplier { get; set; } // WILL RISE WITH STUFF
+        public float SpeedMultiplier { get; set; } // WILL RISE WITH STUFF
+        public float RangeMultiplier { get; set; } // WILL RISE WITH STUFF
+        public int Gold { get; set; } // WILL FLUCTUATE
+        public List<string> Potions { get; set; } // MAKE AN ENUM!!!!!!!!!!
+        public List<string> Artifacts { get; set; } // THE SAME HERE
+        public Dictionary<(int, int), string> Inventory { get; set; } // KEEPING IT A STRING IS ILLEGAL
+
+        // STANDARD CONSTRUCTOR
         public Character()
         {
             Random random = new();
             HowFarOut = 0;
             Placement = 0;
             LocationsCoord = (random.Next(0, 2) + 9, random.Next(0, 2) + 9);
+            CharacterType = AskForCharacterType();
             Level = 0;
             Xp = 0;
             Hp = 500;
@@ -47,6 +63,7 @@ namespace Galaxy_enders.Constants
             Inventory = [];
         }
 
+        // WHAT DO YOU THINK IT DOES
         public Map GoSomewhere(int howFarOut, int placement, (int, int) coord, Map map)
         {
 
@@ -56,8 +73,12 @@ namespace Galaxy_enders.Constants
                 map.Sections[map.FindSection(new() { HowFarOut = howFarOut, Placement = placement })!.Value];
             }
             catch { map.Sections.Add(new(howFarOut, placement, false)); }
-            if (map.Sections[map.FindSection(new() { HowFarOut = howFarOut, Placement = placement })!.Value].Locations[coord].WhatsThere == not_allowed)
-            { return map; }
+            try
+            {
+                if (map.Sections[map.FindSection(new() { HowFarOut = howFarOut, Placement = placement })!.Value].Locations[coord]!.WhatsThere == not_allowed)
+                { return map; }
+            }
+            catch { }
 
             HowFarOut = howFarOut;
             Placement = placement;
@@ -96,50 +117,141 @@ namespace Galaxy_enders.Constants
 
             if (unavailableDirections.Contains(up))
             {
-                foreach (KeyValuePair<(int, int), Location> kvp in map.Sections[map.FindSection(this)!.Value].Locations)
+                foreach (KeyValuePair<(int, int), Location?> kvp in map.Sections[map.FindSection(this)!.Value].Locations)
                 {
                     int x = kvp.Key.Item1;
                     int y = kvp.Key.Item2;
 
                     if (y == 0)
-                    { map.Sections[map.FindSection(this)!.Value].Locations[kvp.Key].WhatsThere = not_allowed; }
+                    { map.Sections[map.FindSection(this)!.Value].Locations[kvp.Key] = new(not_allowed); }
                 }
             }
             if (unavailableDirections.Contains(right))
             {
-                foreach (KeyValuePair<(int, int), Location> kvp in map.Sections[map.FindSection(this)!.Value].Locations)
+                foreach (KeyValuePair<(int, int), Location?> kvp in map.Sections[map.FindSection(this)!.Value].Locations)
                 {
                     int x = kvp.Key.Item1;
                     int y = kvp.Key.Item2;
 
                     if (x == 19)
-                    { map.Sections[map.FindSection(this)!.Value].Locations[kvp.Key].WhatsThere = not_allowed; }
+                    { map.Sections[map.FindSection(this)!.Value].Locations[kvp.Key] = new(not_allowed); }
                 }
             }
             if (unavailableDirections.Contains(down))
             {
-                foreach (KeyValuePair<(int, int), Location> kvp in map.Sections[map.FindSection(this)!.Value].Locations)
+                foreach (KeyValuePair<(int, int), Location?> kvp in map.Sections[map.FindSection(this)!.Value].Locations)
                 {
                     int x = kvp.Key.Item1;
                     int y = kvp.Key.Item2;
 
                     if (y == 19)
-                    { map.Sections[map.FindSection(this)!.Value].Locations[kvp.Key].WhatsThere = not_allowed; }
+                    { map.Sections[map.FindSection(this)!.Value].Locations[kvp.Key] = new(not_allowed); }
                 }
             }
             if (unavailableDirections.Contains(left))
             {
-                foreach (KeyValuePair<(int, int), Location> kvp in map.Sections[map.FindSection(this)!.Value].Locations)
+                foreach (KeyValuePair<(int, int), Location?> kvp in map.Sections[map.FindSection(this)!.Value].Locations)
                 {
                     int x = kvp.Key.Item1;
                     int y = kvp.Key.Item2;
 
                     if (x == 0)
-                    { map.Sections[map.FindSection(this)!.Value].Locations[kvp.Key].WhatsThere = not_allowed; }
+                    { map.Sections[map.FindSection(this)!.Value].Locations[kvp.Key] = new(not_allowed); }
                 }
             }
 
             return map;
+        }
+
+        // CONTAINS OWN LOOP
+        public static CharacterTypes AskForCharacterType()
+        {
+            while (true)
+            {
+                (Vector2 mousePos, float screenWidth, float screenHeight, _, _) = GetDeviceVariables.Execute();
+
+                BeginDrawing();
+
+                DrawRectangle(
+                    0, 0,
+                    (int)(screenWidth / 2),
+                    (int)(screenHeight / 2),
+                    Green
+                );
+                DrawRectangle(
+                    (int)(screenWidth / 2), 0,
+                    (int)(screenWidth / 2),
+                    (int)(screenHeight / 2),
+                    Blue
+                );
+                DrawRectangle(
+                    0, (int)(screenHeight / 2),
+                    (int)(screenWidth / 2),
+                    (int)(screenHeight / 2),
+                    Yellow
+                );
+                DrawRectangle(
+                    (int)(screenWidth / 2), (int)(screenHeight / 2),
+                    (int)(screenWidth / 2),
+                    (int)(screenHeight / 2),
+                    Red
+                );
+
+                DrawText(
+                    "Fighter",
+                    (int)((screenWidth / 4) - (MeasureText("Fighter", 50) / 2)),
+                    (int)((screenHeight - 25) / 4),
+                    50,
+                    Black
+                );
+                DrawText(
+                    "Tank",
+                    (int)((screenWidth / 4 * 3) - (MeasureText("Tank", 50) / 2)),
+                    (int)((screenHeight - 25) / 4),
+                    50,
+                    Black
+                );
+                DrawText(
+                    "Rogue",
+                    (int)((screenWidth / 4) - (MeasureText("Rogue", 50) / 2)),
+                    (int)((screenHeight - 25) / 4 * 3),
+                    50,
+                    Black
+                );
+                DrawText(
+                    "Shooter",
+                    (int)((screenWidth / 4 * 3) - (MeasureText("Shooter", 50) / 2)),
+                    (int)((screenHeight - 25) / 4 * 3),
+                    50,
+                    Black
+                );
+
+                EndDrawing();
+
+                if (
+                    IsMouseButtonPressed(Left) &&
+                    mousePos.X < screenWidth / 2 &&
+                    mousePos.Y < screenHeight / 2
+                ) { return fighter; }
+
+                if (
+                    IsMouseButtonPressed(Left) &&
+                    mousePos.X > screenWidth / 2 &&
+                    mousePos.Y < screenHeight / 2
+                ) { return tank; }
+
+                if (
+                    IsMouseButtonPressed(Left) &&
+                    mousePos.X < screenWidth / 2 &&
+                    mousePos.Y > screenHeight / 2
+                ) { return rogue; }
+
+                if (
+                    IsMouseButtonPressed(Left) &&
+                    mousePos.X > screenWidth / 2 &&
+                    mousePos.Y > screenHeight / 2
+                ) { return shooter; }
+            }
         }
     }
 }

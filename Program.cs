@@ -7,7 +7,7 @@ namespace Galaxy_enders
         public static void Main()
         {
             FileCheck.Execute();
-            new Menu().Execute();
+            _ = new Menu();
         }
     }
 }

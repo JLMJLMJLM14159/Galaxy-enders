@@ -9,7 +9,7 @@ namespace Galaxy_enders.Constants
     {
         public int HowFarOut { get; set; }
         public int Placement { get; set; }
-        public Dictionary<(int, int), Location> Locations { get; set; }
+        public Dictionary<(int, int), Location?> Locations { get; set; }
 
         public Section(int howFarOut, int placement, bool startingSection)
         {
@@ -18,7 +18,7 @@ namespace Galaxy_enders.Constants
             Locations = [];
 
             Random random = new();
-            LocationTypes[] options = [empty, mystery, merchant, civilisation, elite];
+            LocationTypes?[] options = [null, mystery, merchant, civilisation, elite];
             double[] weights = [0.5, 0.2, 0.08, 0.08, 0.04];
 
             for (int i = 0; i < 20; i++)
@@ -50,7 +50,7 @@ namespace Galaxy_enders.Constants
                     {
                         double rand = random.NextDouble();
                         double cumulative = 0.0;
-                        LocationTypes selected = empty;
+                        LocationTypes? selected = null;
 
                         for (int k = 0; k < options.Length; k++)
                         {
@@ -62,7 +62,8 @@ namespace Galaxy_enders.Constants
                             }
                         }
 
-                        Locations[coord] = new Location(selected);
+                        if (selected != null)
+                        { Locations[coord] = new Location(selected.Value); }
                     }
                 }
             }
@@ -75,7 +76,7 @@ namespace Galaxy_enders.Constants
             Locations = [];
 
             Random random = new();
-            LocationTypes[] options = [empty, mystery, merchant, civilisation, elite];
+            LocationTypes?[] options = [null, mystery, merchant, civilisation, elite];
             double[] weights = [0.5, 0.2, 0.08, 0.08, 0.04];
 
             for (int i = 0; i < 20; i++)
@@ -98,7 +99,7 @@ namespace Galaxy_enders.Constants
                     {
                         double rand = random.NextDouble();
                         double cumulative = 0.0;
-                        LocationTypes selected = empty;
+                        LocationTypes? selected = null;
 
                         for (int k = 0; k < options.Length; k++)
                         {
@@ -110,7 +111,8 @@ namespace Galaxy_enders.Constants
                             }
                         }
 
-                        Locations[coord] = new Location(selected);
+                        if (selected != null)
+                        { Locations[coord] = new Location(selected.Value); }
                     }
                 }
             }

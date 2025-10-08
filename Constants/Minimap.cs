@@ -9,11 +9,14 @@ namespace Galaxy_enders.Constants
     {
         public Texture2D? MainTexture;
         public Dictionary<(int, int), Texture2D> RoomTextures = [];
-        private Location _currentLocation;
+        private readonly Location _currentLocation;
+        private (int, int) _prevRoomsCoord;
+        // MAKE IT SO THAT IT CAN CHECK THE LAST LOCATION STATE, SEE IF ANYTHING IS CHANGED, AND THEN CHANGE THOSE SQUARES ON MINIMAP
 
         public Minimap(Game game)
         {
-            _currentLocation = game.Map.Sections[game.Map.FindSection(game.Character)!.Value].Locations[game.Character.LocationsCoord];
+            _currentLocation = game.Map.Sections[game.Map.FindSection(game.Character)!.Value].Locations[game.Character.LocationsCoord]!;
+            _prevRoomsCoord = game.Character.RoomsCoord;
 
             foreach ((int, int) coord in _currentLocation.Rooms.Keys)
             { RoomTextures[coord] = DrawRoom(coord, game); }
@@ -21,9 +24,13 @@ namespace Galaxy_enders.Constants
             MainTexture = PutAllRoomTexturesTogether(game);
         }
 
-        public void UpdateMinimap()
+        public void UpdateMinimap(Game game)
         {
-            // KEEP TRACK OF CHARACTER MOVEMENTS AND STUFF JUST TO SEE HOW MUCH MOVING NEEDED
+            if (game.Character.RoomsCoord != _prevRoomsCoord)
+            { RoomTextures[_prevRoomsCoord] = DrawRoom(_prevRoomsCoord, game); }
+            RoomTextures[game.Character.RoomsCoord] = DrawRoom(game.Character.RoomsCoord, game);
+
+            MainTexture = PutAllRoomTexturesTogether(game);
         }
 
         private Texture2D? PutAllRoomTexturesTogether(Game game)
@@ -65,7 +72,7 @@ namespace Galaxy_enders.Constants
             return target.Texture;
         }
 
-        private static Texture2D DrawRoom((int, int) targetRoomCoord, Game game)
+        private Texture2D DrawRoom((int, int) targetRoomCoord, Game game)
         {
             RenderTexture2D target = LoadRenderTexture(15, 15);
 
@@ -73,7 +80,7 @@ namespace Galaxy_enders.Constants
 
             ClearBackground(Blank);
 
-            foreach (KeyValuePair<(int, int), Square> kvp in game.Map.Sections[game.Map.FindSection(game.Character)!.Value].Locations[game.Character.LocationsCoord].Rooms[targetRoomCoord].Squares)
+            foreach (KeyValuePair<(int, int), Square> kvp in _currentLocation.Rooms[targetRoomCoord].Squares)
             {
                 DrawRectangle(kvp.Key.Item1, kvp.Key.Item2, 1, 1, kvp.Value.MainColor);
 

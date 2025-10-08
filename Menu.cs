@@ -8,16 +8,18 @@ using static Raylib_cs.MouseButton;
 
 namespace Galaxy_enders
 {
+
+    // SEPERATE FROM MAIN GAME
     public class Menu
     {
-        private string? _errorMessage = null!;
+        private string? _errorMessage = null;
         private string _menuPlace = "main";
         private int? _slot = null;
         private Vector2 _mousePos = GetMousePosition();
         private float _screenWidth = GetScreenWidth();
         private float _screenHeight = GetScreenHeight();
 
-        public void Execute()
+        public Menu()
         {
             SetConfigFlags(ConfigFlags.FullscreenMode);
             SetTraceLogLevel(TraceLogLevel.Warning);
@@ -75,6 +77,7 @@ namespace Galaxy_enders
             }
         }
 
+        // SELF-EXPLANATORY, RUNS EVERY FRAME WHEN ON MAIN MENU
         private void DrawMainMenu()
         {
             BeginDrawing();
@@ -136,6 +139,7 @@ namespace Galaxy_enders
             EndDrawing();
         }
 
+        // SELF-EXPLANATORY, RUNS EVERY FRAME WHEN ON MAIN MENU
         private bool GetMainMenuInput()
         {
             if (
@@ -163,6 +167,7 @@ namespace Galaxy_enders
             ;
         }
 
+        // SELF-EXPLANATORY, RUNS EVERY FRAME
         private void DrawSlotsMenu()
         {
             BeginDrawing();
@@ -224,6 +229,7 @@ namespace Galaxy_enders
             EndDrawing();
         }
 
+        // SELF-EXPLANATORY, RUNS EVERY FRAME
         private void GetSlotsMenuInput()
         {
             if (IsMouseButtonPressed(Left))
@@ -251,7 +257,6 @@ namespace Galaxy_enders
                             }
                             Console.WriteLine($"{DateAndTimeStatus.Execute()} Successfully retrieved slot data. The slot is available.");
                             gameSave = new(new(), new());
-                            gameSave.Character.CharacterType = AskForCharacterType();
                             Console.WriteLine($"{DateAndTimeStatus.Execute()} Creating slot...");
                             gameSave!.Execute(_slot!.Value);
                         }
@@ -321,96 +326,8 @@ namespace Galaxy_enders
                 }
             }
         }
-        public string AskForCharacterType()
-        {
-            while (true)
-            {
-                (_mousePos, _screenWidth, _screenHeight, _, _) = GetDeviceVariables.Execute();
 
-                BeginDrawing();
-
-                DrawRectangle(
-                    0, 0,
-                    (int)(_screenWidth / 2),
-                    (int)(_screenHeight / 2),
-                    Green
-                );
-                DrawRectangle(
-                    (int)(_screenWidth / 2), 0,
-                    (int)(_screenWidth / 2),
-                    (int)(_screenHeight / 2),
-                    Blue
-                );
-                DrawRectangle(
-                    0, (int)(_screenHeight / 2),
-                    (int)(_screenWidth / 2),
-                    (int)(_screenHeight / 2),
-                    Yellow
-                );
-                DrawRectangle(
-                    (int)(_screenWidth / 2), (int)(_screenHeight / 2),
-                    (int)(_screenWidth / 2),
-                    (int)(_screenHeight / 2),
-                    Red
-                );
-
-                DrawText(
-                    "Fighter",
-                    (int)((_screenWidth / 4) - (MeasureText("Fighter", 50) / 2)),
-                    (int)((_screenHeight - 25) / 4),
-                    50,
-                    Black
-                );
-                DrawText(
-                    "Tank",
-                    (int)((_screenWidth / 4 * 3) - (MeasureText("Tank", 50) / 2)),
-                    (int)((_screenHeight - 25) / 4),
-                    50,
-                    Black
-                );
-                DrawText(
-                    "Rogue",
-                    (int)((_screenWidth / 4) - (MeasureText("Rogue", 50) / 2)),
-                    (int)((_screenHeight - 25) / 4 * 3),
-                    50,
-                    Black
-                );
-                DrawText(
-                    "Shooter",
-                    (int)((_screenWidth / 4 * 3) - (MeasureText("Shooter", 50) / 2)),
-                    (int)((_screenHeight - 25) / 4 * 3),
-                    50,
-                    Black
-                );
-
-                EndDrawing();
-
-                if (
-                    IsMouseButtonPressed(Left) &&
-                    _mousePos.X < _screenWidth / 2 &&
-                    _mousePos.Y < _screenHeight / 2
-                ) { return "fighter"; }
-
-                if (
-                    IsMouseButtonPressed(Left) &&
-                    _mousePos.X > _screenWidth / 2 &&
-                    _mousePos.Y < _screenHeight / 2
-                ) { return "tank"; }
-
-                if (
-                    IsMouseButtonPressed(Left) &&
-                    _mousePos.X < _screenWidth / 2 &&
-                    _mousePos.Y > _screenHeight / 2
-                ) { return "rogue"; }
-
-                if (
-                    IsMouseButtonPressed(Left) &&
-                    _mousePos.X > _screenWidth / 2 &&
-                    _mousePos.Y > _screenHeight / 2
-                ) { return "shooter"; }
-            }
-        }
-
+        // SELF-EXPLANATORY, CONTAINS OWN LOOP
         public static void DrawErrorMessageScreen(string errorMessage)
         {
             bool copiedToClipboard = false;

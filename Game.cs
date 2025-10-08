@@ -6,6 +6,7 @@ using MessagePack;
 using static Galaxy_enders.Constants.Location.LocationTypes;
 using static Galaxy_enders.Constants.DirectionsClass;
 using static Galaxy_enders.Constants.DirectionsClass.Directions;
+using static Galaxy_enders.Constants.Character.CharacterTypes;
 using static Raylib_cs.Raylib;
 using static Raylib_cs.KeyboardKey;
 using static Raylib_cs.Color;
@@ -15,28 +16,30 @@ namespace Galaxy_enders
 {
     public class Game
     {
-        public Character Character = null!;
-        public Map Map = null!;
-        public string Stage = "main";
-        public string? PrevStage = null;
-        private int? _slot = null;
-        private Vector2 _mousePos = GetMousePosition();
-        private Dictionary<string, Dictionary<string, Dictionary<string, Texture2D>>> _textures = [];
-        private readonly Stopwatch _stopwatch = new();
-        private Directions? _direction = null;
-        private Directions? _prevDirection = null;
-        private float _screenWidth;
-        private float _screenHeight;
-        private float _divToWidth;
-        private float _divToHeight;
-        public Minimap? Minimap;
+        public Character Character; // MAIN CHARACTER OBJECT, TO CHANGE CHARACTER, CHANGE THIS
+        public Map Map; // MAIN MAP OBJECT, TO CHANGE MAP, CHANGE THIS
+        public string Stage = "main"; // WHAT SCREEN YOU'RE ON, FOR EXAMPLE INVENTORY
+        public string? PrevStage = null; // WHAT SCREEN YOU USED TO BE ON
+        private readonly int _slot; // FILE SLOT IN SAVE FILES
+        private Vector2 _mousePos = GetMousePosition(); // SELF-EXPLANATORY, UPDATES EACH FRAME
+        private Dictionary<string, Dictionary<string, Dictionary<string, Texture2D>>> _textures = []; // ALL LOADED CONSTANT TEXTURES
+        private readonly Stopwatch _stopwatch = new(); // RUNS DURING GAME AT ALL TIMES
+        private Directions? _direction = null; // DIRECTION CHARACTER'S MOVING
+        private Directions? _prevDirection = null; // DIRECTION CHARACTER WAS MOVING
+        private readonly float _screenWidth; // SELF-EXPLANATORY, WON'T CHANGE
+        private readonly float _screenHeight; // SELF-EXPLANATORY, WON'T CHANGE
+        private readonly float _divToWidth; // SELF-EXPLANATORY, WON'T CHANGE
+        private readonly float _divToHeight; // SELF-EXPLANATORY, WON'T CHANGE
+        public Minimap Minimap; // SELF-EXPLANATORY, UPDATES EACH FRAME
 
-        public void Execute(int slot, GameSave gameSave)
+        // MAIN GAME, RUN THIS TO START
+        public Game(int slot, GameSave gameSave)
         {
             _stopwatch.Start();
             _slot = slot;
             Character = gameSave.Character;
             Map = gameSave.Map;
+            Minimap = new(this);
 
             SetConfigFlags(ConfigFlags.FullscreenMode);
             SetTraceLogLevel(TraceLogLevel.Warning);
@@ -75,7 +78,7 @@ namespace Galaxy_enders
                     if (Stage == "main") { SetMouseCursor(Arrow); }
                     if (Stage == "map") { SetMouseCursor(Crosshair); TrySectionSwitchOnMapOpen(); }
 
-                    SaveGame.Execute(_slot!.Value, new(Character, Map));
+                    SaveGame.Execute(_slot, new(Character, Map));
 
                     PrevStage = Stage;
                 }
@@ -90,6 +93,7 @@ namespace Galaxy_enders
             Environment.Exit(0);
         }
 
+        // SELF-EXPLANATORY
         public void LoadTextures()
         {
             _textures = new Dictionary<string, Dictionary<string, Dictionary<string, Texture2D>>>
@@ -177,6 +181,7 @@ namespace Galaxy_enders
             };
         }
 
+        // ALSO SELF-EXPLANATORY
         public void UnloadTextures()
         {
             foreach (Texture2D texture in _textures.Values
@@ -185,12 +190,13 @@ namespace Galaxy_enders
             { UnloadTexture(texture); }
         }
 
+        // SELF-EXPLANATORY, RUNS EVERY FRAME
         public bool HandleMainInput()
         {
             if (IsKeyPressed(Escape))
             { return new ConfirmationDialogues().DrawQuitConfirmationDialouge(this); }
             if (IsKeyDown(LeftControl) && IsKeyPressed(S))
-            { SaveGame.Execute(_slot!.Value, new(Character, Map)); }
+            { SaveGame.Execute(_slot, new(Character, Map)); }
             if (IsKeyPressed(M)) { Stage = "map"; }
 
             bool moving = false;
@@ -224,16 +230,10 @@ namespace Galaxy_enders
             return false;
         }
 
+        // RUNS FUNCTIONS TO DRAW ON
         public void DrawMainScreen()
         {
-            DrawLevel();
-            DrawInfoBar();
-            DrawMinimap();
-        }
-
-        public void DrawLevel()
-        {
-            if (Map.Sections[Map.FindSection(Character)!.Value].Locations[Character.LocationsCoord].WhatsThere == empty)
+            if (Map.Sections[Map.FindSection(Character)!.Value].Locations[Character.LocationsCoord] == null)
             {
                 string text = "Empty location, please go somewhere else.\n"
                 + "Press 'M' to open the map and choose somewhere else to go.";
@@ -248,29 +248,39 @@ namespace Galaxy_enders
             }
             else
             {
-                Texture2D texture =
-                _textures["Characters"][char.ToUpper(Character.CharacterType![0]) + Character.CharacterType![1..]]
-                [(_prevDirection == left ? "left" :
-                _prevDirection == right ? "right" :
-                _prevDirection == up ? "back" :
-                _prevDirection == down ? "front" : "front")
-                + " " + (
-                _direction == null ? "still" :
-                _stopwatch.Elapsed.Milliseconds % 1000 < 500 ? "1" : "2")];
-                float scale = 0.5f;
-                float drawWidth = texture.Width * scale;
-                float drawHeight = texture.Height * scale;
-                float x = (_screenWidth - drawWidth) / 2;
-                float y = 50 + ((_screenHeight - drawHeight) / 2);
-                DrawTextureEx(texture, new Vector2(x, y), 0, scale, White);
+                DrawLevel();
+                DrawInfoBar();
+                DrawMinimap();
             }
         }
 
-        public void DrawMinimap()
+        // DRAWING THE CHARACTER AND THE STAGE THEY'RE ON
+        public void DrawLevel()
         {
-            Minimap = new(Character, Map);
+            Texture2D texture =
+            _textures["Characters"][char.ToUpper(Character.CharacterType.ToString()![0]) + Character.CharacterType.ToString()![1..]]
+            [(_prevDirection == left ? "left" :
+            _prevDirection == right ? "right" :
+            _prevDirection == up ? "back" :
+            _prevDirection == down ? "front" : "front")
+            + " " + (
+            _direction == null ? "still" :
+            _stopwatch.Elapsed.Milliseconds % 1000 < 500 ? "1" : "2")];
+            float scale = 0.5f;
+            float drawWidth = texture.Width * scale;
+            float drawHeight = texture.Height * scale;
+            float x = (_screenWidth - drawWidth) / 2;
+            float y = 50 + ((_screenHeight - drawHeight) / 2);
+            DrawTextureEx(texture, new Vector2(x, y), 0, scale, White);
         }
 
+        // SELF-EXPLANATORY, RUNS EVERY FRAME
+        public void DrawMinimap()
+        {
+            Minimap.UpdateMinimap(this);
+        }
+
+        // SELF-EXPLANATORY, RUNS EVERY FRAME
         public bool HandleMapInput()
         {
             if (IsKeyPressed(Escape))
@@ -295,10 +305,10 @@ namespace Galaxy_enders
                     Character.LocationsCoord == (i - 1, j)
                 )
                 {
-                    Map.Sections[Map.FindSection(Character)!.Value].Locations[Character.LocationsCoord].WhatsThere = empty;
+                    Map.Sections[Map.FindSection(Character)!.Value].Locations[Character.LocationsCoord] = null;
                     Map = Character.GoSomewhere(Map.Sections[Map.FindSection(Character)!.Value].HowFarOut, Map.Sections[Map.FindSection(Character)!.Value].Placement, (i, j), Map);
 
-                    if (Map.Sections[Map.FindSection(Character)!.Value].Locations[Character.LocationsCoord].WhatsThere != empty)
+                    if (Map.Sections[Map.FindSection(Character)!.Value].Locations[Character.LocationsCoord] != null)
                     { Stage = "main"; }
                 }
             }
@@ -306,6 +316,7 @@ namespace Galaxy_enders
             return false;
         }
 
+        // SELF-EXPLANATORY, RUNS EVERY FRAME
         public void DrawMapScreen()
         {
             DrawInfoBar();
@@ -343,22 +354,22 @@ namespace Galaxy_enders
             );
 
 
-            foreach (KeyValuePair<(int, int), Location> kvp in Map.Sections[Map.FindSection(Character)!.Value].Locations)
+            foreach (KeyValuePair<(int, int), Location?> kvp in Map.Sections[Map.FindSection(Character)!.Value].Locations)
             {
                 (int, int) coord = kvp.Key;
-                Location loc = kvp.Value;
+                Location? loc = kvp.Value;
                 int i = coord.Item1;
                 int j = coord.Item2;
 
                 string? textureKey = null;
                 if (coord == Character.LocationsCoord)
                 {
-                    if (Character.CharacterType == "fighter") { textureKey = "fightership"; }
-                    if (Character.CharacterType == "tank") { textureKey = "tankship"; }
-                    if (Character.CharacterType == "rogue") { textureKey = "rogueship"; }
-                    if (Character.CharacterType == "shooter") { textureKey = "shootership"; }
+                    if (Character.CharacterType == fighter) { textureKey = "fightership"; }
+                    if (Character.CharacterType == tank) { textureKey = "tankship"; }
+                    if (Character.CharacterType == rogue) { textureKey = "rogueship"; }
+                    if (Character.CharacterType == shooter) { textureKey = "shootership"; }
                 }
-                else if (loc.WhatsThere != empty)
+                else if (loc != null)
                 { textureKey = loc.GetTextureFromSectionType(); }
 
                 if (textureKey != null)
@@ -375,6 +386,7 @@ namespace Galaxy_enders
             }
         }
 
+        // WHEN OPENING MAP, TRYING TO SEE WHETHER TO GO TO A NEW SECTION
         public void TrySectionSwitchOnMapOpen()
         {
             int x = Character.LocationsCoord.Item1;
@@ -394,7 +406,8 @@ namespace Galaxy_enders
                 Map = Character.GoSomewhere(newHowFarOut, newPlacement, newCoord, Map);
             }
         }
-
+        
+        // FILLED WITH INFO, RUNS EVERY FRAME
         public void DrawInfoBar()
         {
             DrawRectangle(0, 0, (int)_screenWidth, 50, Green);
@@ -414,26 +427,17 @@ namespace Galaxy_enders
             );
         }
     }
-
-
+    
+    // CONTAINS CHARACTER AND MAP, SAVES THIS TO GAME FILES
     [MessagePackObject(keyAsPropertyName: true)]
-    public class GameSave
+    public class GameSave(Character character, Map map)
     {
-        public Character Character { get; set; } = null!;
-        public Map Map { get; set; } = null!;
-
-        public GameSave() { }
-
-        public GameSave(Character character, Map map)
-        {
-            Character = character;
-            Map = map;
-        }
+        public Character Character { get; set; } = character;
+        public Map Map { get; set; } = map;
 
         public void Execute(int slot)
         {
-            Game game = new();
-            game.Execute(slot, this);
+            Game game = new(slot, this);
         }
     }
 }
