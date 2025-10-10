@@ -49,8 +49,6 @@ namespace Galaxy_enders.Constants
 
             [Up, Right, Down, Left]
             intersection,
-
-            empty
         }
 
         public Room(RoomTypes roomType, Directions direction)
@@ -264,8 +262,6 @@ namespace Galaxy_enders.Constants
                     }
                 }
             }
-            if (roomType == empty)
-            { return; }
 
             for (int i = 0; i <= 14; i++)
             {

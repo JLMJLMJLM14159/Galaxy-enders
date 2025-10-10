@@ -7,7 +7,8 @@ namespace Galaxy_enders.Constants
 {
     public class Minimap
     {
-        public Texture2D? MainTexture;
+        public Location _lastLocationState;
+        public Texture2D MainTexture;
         public Dictionary<(int, int), Texture2D> RoomTextures = [];
         private readonly Location _currentLocation;
         private (int, int) _prevRoomsCoord;
@@ -16,6 +17,7 @@ namespace Galaxy_enders.Constants
         public Minimap(Game game)
         {
             _currentLocation = game.Map.Sections[game.Map.FindSection(game.Character)!.Value].Locations[game.Character.LocationsCoord]!;
+            _lastLocationState = _currentLocation;
             _prevRoomsCoord = game.Character.RoomsCoord;
 
             foreach ((int, int) coord in _currentLocation.Rooms.Keys)
@@ -30,10 +32,27 @@ namespace Galaxy_enders.Constants
             { RoomTextures[_prevRoomsCoord] = DrawRoom(_prevRoomsCoord, game); }
             RoomTextures[game.Character.RoomsCoord] = DrawRoom(game.Character.RoomsCoord, game);
 
+            foreach (KeyValuePair<(int, int), Room?> kvp in _lastLocationState.Rooms)
+            {
+                (int, int) coord = kvp.Key;
+                Room? lastRoomState = kvp.Value;
+
+                try
+                {
+                    if (lastRoomState != _currentLocation.Rooms[coord])
+                    {
+                        RoomTextures[coord] = DrawRoom(kvp.Key, game);
+                    }
+                }
+                catch { }
+            }
+
+            _lastLocationState = _currentLocation;
+
             MainTexture = PutAllRoomTexturesTogether(game);
         }
 
-        private Texture2D? PutAllRoomTexturesTogether(Game game)
+        private Texture2D PutAllRoomTexturesTogether(Game game)
         {
             int xSquish;
             int ySquish;
@@ -61,8 +80,7 @@ namespace Galaxy_enders.Constants
             for (int i = topLeftRoomCoord.Item1; i <= topLeftRoomCoord.Item1 + 4; i++)
             {
                 for (int j = topLeftRoomCoord.Item2; j <= topLeftRoomCoord.Item2 + 4; j++)
-                {
-                    if (!RoomTextures.ContainsKey((i, j))) { Menu.DrawErrorMessageScreen("Cannot find room texture in PutAllRoomTexturesTogether() in Minimap.cs"); Environment.Exit(1); return null; }
+                {                    
                     DrawTexture(RoomTextures[(i, j)], (i - topLeftRoomCoord.Item1) * 15, (j - topLeftRoomCoord.Item2) * 15, White);
                 }
             }
@@ -80,21 +98,26 @@ namespace Galaxy_enders.Constants
 
             ClearBackground(Blank);
 
-            foreach (KeyValuePair<(int, int), Square> kvp in _currentLocation.Rooms[targetRoomCoord].Squares)
+            if (_currentLocation.Rooms[targetRoomCoord] == null)
+            { DrawRectangleV(new(0, 0), new(15, 15), Black); }
+            else
             {
-                DrawRectangle(kvp.Key.Item1, kvp.Key.Item2, 1, 1, kvp.Value.MainColor);
-
-                if (game.Character.RoomsCoord == targetRoomCoord)
+                foreach (KeyValuePair<(int, int), Square> kvp in _currentLocation.Rooms[targetRoomCoord]!.Squares)
                 {
-                    if (game.Character.SquaresCoord == kvp.Key)
-                    { DrawRectangle(kvp.Key.Item1, kvp.Key.Item2, 1, 1, PlayerIconColour); }
-                    if (
-                        game.Character.SquaresCoord == (kvp.Key.Item1, kvp.Key.Item2 + 1) ||
-                        game.Character.SquaresCoord == (kvp.Key.Item1 + 1, kvp.Key.Item2) ||
-                        game.Character.SquaresCoord == (kvp.Key.Item1, kvp.Key.Item2 - 1) ||
-                        game.Character.SquaresCoord == (kvp.Key.Item1 - 1, kvp.Key.Item2)
-                    )
-                    { DrawRectangle(kvp.Key.Item1, kvp.Key.Item2, 1, 1, PlayerIconSurroundColour); }
+                    DrawRectangleV(new(kvp.Key.Item1, kvp.Key.Item2), new(1, 1), kvp.Value.MainColor);
+
+                    if (game.Character.RoomsCoord == targetRoomCoord)
+                    {
+                        if (game.Character.SquaresCoord == kvp.Key)
+                        { DrawRectangleV(new(kvp.Key.Item1, kvp.Key.Item2), new(1, 1), PlayerIconColour); }
+                        if (
+                            game.Character.SquaresCoord == (kvp.Key.Item1, kvp.Key.Item2 + 1) ||
+                            game.Character.SquaresCoord == (kvp.Key.Item1 + 1, kvp.Key.Item2) ||
+                            game.Character.SquaresCoord == (kvp.Key.Item1, kvp.Key.Item2 - 1) ||
+                            game.Character.SquaresCoord == (kvp.Key.Item1 - 1, kvp.Key.Item2)
+                        )
+                        { DrawRectangleV(new(kvp.Key.Item1, kvp.Key.Item2), new(1, 1), PlayerIconSurroundColour); }
+                    }
                 }
             }
 

@@ -277,7 +277,43 @@ namespace Galaxy_enders
         // SELF-EXPLANATORY, RUNS EVERY FRAME
         public void DrawMinimap()
         {
-            Minimap.UpdateMinimap(this);
+            if (Stage != PrevStage)
+            { Minimap = new(this); }
+            else
+            { Minimap.UpdateMinimap(this); }
+
+            DrawRectangleV(
+                new(
+                    _screenWidth -
+                    5 - // TO KEEP IT JUST OFFSET FROM THE EDGE OF THE SCREEN
+                    1 - // A 1 PIXEL FRAME
+                    75, // WIDTH OF ACTUAL MINIMAP
+
+                    50 + // SIZE OF INFO BAR
+                    5 + // OFFSET
+                    -1 // FRAME AGAIN
+                ),
+                new(
+                    75 + // ACTUAL MINIMAP WIDTH
+                    2 // FRAME WIDTH (X2)
+
+                    // USING THE VECTOR2 SQUARE THINGYS WITH JUST 1 PARAM AND MAKES IT 2 OF THE SAME, BECAUSE THE MINIMAP + FRAME IS A SQUARE
+                ),
+                Black
+            );
+
+            DrawTextureV(
+                Minimap.MainTexture,
+                new(
+                    _screenWidth -
+                    5 - // TO KEEP IT JUST OFFSET FROM THE EDGE OF THE SCREEN
+                    75, // WIDTH OF ACTUAL MINIMAP
+
+                    50 + // SIZE OF INFO BAR
+                    5 // OFFSET
+                ),
+                Blank
+            );
         }
 
         // SELF-EXPLANATORY, RUNS EVERY FRAME
