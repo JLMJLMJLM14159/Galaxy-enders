@@ -2,6 +2,7 @@ using Raylib_cs;
 using System.Numerics;
 using TextCopy;
 using Galaxy_enders.Constants;
+using static Galaxy_enders.Menu.MenuPlaces;
 using static Raylib_cs.Raylib;
 using static Raylib_cs.Color;
 using static Raylib_cs.MouseButton;
@@ -13,11 +14,18 @@ namespace Galaxy_enders
     public class Menu
     {
         private string? _errorMessage = null;
-        private string _menuPlace = "main";
+        private MenuPlaces _menuPlace = main;
         private int? _slot = null;
         private Vector2 _mousePos = GetMousePosition();
         private float _screenWidth = GetScreenWidth();
         private float _screenHeight = GetScreenHeight();
+        public enum MenuPlaces
+        {
+            main,
+            newgame,
+            loadgame,
+            delgame,
+        }
 
         public Menu()
         {
@@ -56,21 +64,21 @@ namespace Galaxy_enders
                     }
                 }
 
-                if (_menuPlace == "main")
+                if (_menuPlace == main)
                 { shouldQuit = GetMainMenuInput(); }
-                else if (_menuPlace == "new slots")
+                else if (_menuPlace == newgame)
                 { GetSlotsMenuInput(); }
-                else if (_menuPlace == "load slots")
+                else if (_menuPlace == loadgame)
                 { GetSlotsMenuInput(); }
-                else if (_menuPlace == "delete slots")
+                else if (_menuPlace == delgame)
                 { GetSlotsMenuInput(); }
 
                 if (!shouldQuit)
                 {
-                    if (_menuPlace == "main") { DrawMainMenu(); }
-                    if (_menuPlace == "new slots") { DrawSlotsMenu(); }
-                    if (_menuPlace == "load slots") { DrawSlotsMenu(); }
-                    if (_menuPlace == "delete slots") { DrawSlotsMenu(); }
+                    if (_menuPlace == main) { DrawMainMenu(); }
+                    if (_menuPlace == newgame) { DrawSlotsMenu(); }
+                    if (_menuPlace == loadgame) { DrawSlotsMenu(); }
+                    if (_menuPlace == delgame) { DrawSlotsMenu(); }
                 }
 
                 if (shouldQuit) { CloseWindow(); return; }
@@ -146,19 +154,19 @@ namespace Galaxy_enders
                 IsMouseButtonPressed(Left) &&
                 _mousePos.X < _screenWidth / 2 &&
                 _mousePos.Y < _screenHeight / 2
-            ) { _menuPlace = "new slots"; }
+            ) { _menuPlace = newgame; }
 
             if (
                 IsMouseButtonPressed(Left) &&
                 _mousePos.X > _screenWidth / 2 &&
                 _mousePos.Y < _screenHeight / 2
-            ) { _menuPlace = "load slots"; }
+            ) { _menuPlace = loadgame; }
 
             if (
                 IsMouseButtonPressed(Left) &&
                 _mousePos.X < _screenWidth / 2 &&
                 _mousePos.Y > _screenHeight / 2
-            ) { _menuPlace = "delete slots"; }
+            ) { _menuPlace = delgame; }
 
             return
                 IsMouseButtonPressed(Left) &&
@@ -235,14 +243,14 @@ namespace Galaxy_enders
             if (IsMouseButtonPressed(Left))
             {
                 if (_mousePos.Y > _screenHeight / 4 * 3)
-                { _menuPlace = "main"; }
+                { _menuPlace = main; }
                 else
                 {
                     if (_mousePos.X < _screenWidth / 3) { _slot = 1; }
                     if (_mousePos.X > _screenWidth / 3 && _mousePos.X < _screenWidth / 3 * 2) { _slot = 2; }
                     if (_mousePos.X > _screenWidth / 3 * 2) { _slot = 3; }
 
-                    if (_menuPlace == "new slots")
+                    if (_menuPlace == newgame)
                     {
                         Console.WriteLine($"{DateAndTimeStatus.Execute()} Starting new game on slot {_slot}...");
                         try
@@ -252,22 +260,23 @@ namespace Galaxy_enders
                             if (gameSave != null)
                             {
                                 _errorMessage = $"{DateAndTimeStatus.Execute()} Successfully retrieved slot data. Slot {_slot} already has a save.";
-                                _menuPlace = "main";
+                                _menuPlace = main;
                                 return;
                             }
                             Console.WriteLine($"{DateAndTimeStatus.Execute()} Successfully retrieved slot data. The slot is available.");
                             gameSave = new(new(), new());
                             Console.WriteLine($"{DateAndTimeStatus.Execute()} Creating slot...");
+                            SaveGame.Execute(_slot!.Value, gameSave);
                             gameSave!.Execute(_slot!.Value);
                         }
                         catch (Exception ex)
                         {
                             _errorMessage = $"{DateAndTimeStatus.Execute()} Error starting new game: {ex.Message} StackTrace: {ex.StackTrace}.";
-                            _menuPlace = "main";
+                            _menuPlace = main;
                             return;
                         }
                     }
-                    if (_menuPlace == "load slots")
+                    if (_menuPlace == loadgame)
                     {
                         Console.WriteLine($"{DateAndTimeStatus.Execute()} Loading game from slot {_slot}...");
                         try
@@ -282,18 +291,18 @@ namespace Galaxy_enders
                             else
                             {
                                 _errorMessage = $"{DateAndTimeStatus.Execute()} No save found in slot {_slot}.";
-                                _menuPlace = "main";
+                                _menuPlace = main;
                                 return;
                             }
                         }
                         catch (Exception ex)
                         {
                             _errorMessage = $"{DateAndTimeStatus.Execute()} Error loading game: {ex.Message} StackTrace: {ex.StackTrace}.";
-                            _menuPlace = "main";
+                            _menuPlace = main;
                             return;
                         }
                     }
-                    if (_menuPlace == "delete slots")
+                    if (_menuPlace == delgame)
                     {
                         Console.WriteLine($"{DateAndTimeStatus.Execute()} Deleting game in slot {_slot}...");
                         try
@@ -305,21 +314,21 @@ namespace Galaxy_enders
                                 {
                                     File.WriteAllBytes($"config/game_save_{_slot}.db", []);
                                     Console.WriteLine($"{DateAndTimeStatus.Execute()} Save in slot {_slot} deleted.");
-                                    _menuPlace = "main";
+                                    _menuPlace = main;
                                     return;
                                 }
                             }
                             else
                             {
                                 _errorMessage = $"No save found in slot {_slot}.";
-                                _menuPlace = "main";
+                                _menuPlace = main;
                                 return;
                             }
                         }
                         catch (Exception ex)
                         {
                             _errorMessage = $"Error deleting save: {ex.Message} StackTrace: {ex.StackTrace}.";
-                            _menuPlace = "main";
+                            _menuPlace = main;
                             return;
                         }
                     }
@@ -328,7 +337,7 @@ namespace Galaxy_enders
         }
 
         // SELF-EXPLANATORY, CONTAINS OWN LOOP
-        public static void DrawErrorMessageScreen(string errorMessage)
+        public void DrawErrorMessageScreen(string errorMessage)
         {
             bool copiedToClipboard = false;
 
@@ -381,7 +390,21 @@ namespace Galaxy_enders
                 if (IsMouseButtonPressed(Left) && mousePos.Y > screenHeight / 3 * 2)
                 {
                     if (mousePos.X < screenWidth / 2) { ClipboardService.SetText(errorMessage!); copiedToClipboard = true; }
-                    if (mousePos.X > screenWidth / 2) { return; }
+                    if (mousePos.X > screenWidth / 2)
+                    {
+                        CloseWindow();
+
+                        SetConfigFlags(ConfigFlags.FullscreenMode);
+                        SetTraceLogLevel(TraceLogLevel.Warning);
+                        InitWindow(0, 0, "Galaxy Enders");
+                        SetTargetFPS(60);
+                        SetExitKey(KeyboardKey.Null);
+                        SetMouseCursor(MouseCursor.PointingHand);
+
+                        _menuPlace = main;
+
+                        return;
+                    }
                 }
             }
         }

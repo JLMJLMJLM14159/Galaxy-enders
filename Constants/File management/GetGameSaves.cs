@@ -8,11 +8,7 @@ namespace Galaxy_enders.Constants
         {
             try
             {
-                string path = $"config/game_save_{slot}.db";
-
-                if (!File.Exists(path))
-                    return null;
-
+                string path = $"{AppContext.BaseDirectory}/config/game_save_{slot}.db";
                 byte[] bytes = File.ReadAllBytes(path);
                 if (bytes.Length != 0)
                 {
