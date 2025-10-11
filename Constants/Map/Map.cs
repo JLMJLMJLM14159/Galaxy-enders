@@ -1,14 +1,13 @@
-using MessagePack;
+using MemoryPack;
 using static Galaxy_enders.Constants.DirectionsClass;
 using static Galaxy_enders.Constants.DirectionsClass.Directions;
 
 namespace Galaxy_enders.Constants
 {
-    [MessagePackObject(keyAsPropertyName: true)]
-    public class Map
+    [MemoryPackable]
+    public partial class Map
     {
         public List<Section> Sections { get; set; }
-        public Map(List<Section> sections) { Sections = sections; }
         public Map() { Sections = [new(0, 0, true)]; }
 
         public int? FindSection(Character character)

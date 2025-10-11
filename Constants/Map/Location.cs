@@ -1,4 +1,4 @@
-using MessagePack;
+using MemoryPack;
 using static Galaxy_enders.Constants.Room;
 using static Galaxy_enders.Constants.Room.RoomTypes;
 using static Galaxy_enders.Constants.Location.LocationTypes;
@@ -7,8 +7,8 @@ using static Galaxy_enders.Constants.DirectionsClass.Directions;
 
 namespace Galaxy_enders.Constants
 {
-    [MessagePackObject(keyAsPropertyName: true)]
-    public class Location
+    [MemoryPackable]
+    public partial class Location
     {
         public LocationTypes WhatsThere { get; set; }
         public Dictionary<(int, int), Room?> Rooms { get; set; } = [];

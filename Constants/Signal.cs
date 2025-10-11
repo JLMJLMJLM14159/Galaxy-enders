@@ -1,13 +1,15 @@
-using MessagePack;
+using MemoryPack;
 using static Galaxy_enders.Constants.Signal.Verbs;
 
 namespace Galaxy_enders.Constants
 {
-    [MessagePackObject(keyAsPropertyName: true)]
-    public class Signal
+    [MemoryPackable]
+    public partial class Signal
     {
+        public readonly string Message;
         public readonly Verbs Verb;
         public readonly Nouns Noun;
+        public readonly bool ExecuteImmediately;
         public enum Verbs
         {
             loot,
@@ -31,8 +33,11 @@ namespace Galaxy_enders.Constants
             merchant
         }
 
-        public Signal(Verbs verb, Nouns noun, bool executeImmediately)
+        public Signal(string message, Verbs verb, Nouns noun, bool executeImmediately)
         {
+            ExecuteImmediately = executeImmediately;
+            Message = message;
+
             Attribute[] attributes = [.. typeof(Nouns).GetMember(noun.ToString())[0].GetCustomAttributes(false).Cast<Attribute>()];
 
             bool canYouVerbNoun = false;
@@ -45,8 +50,6 @@ namespace Galaxy_enders.Constants
 
             if (executeImmediately) { Execute(); }
         }
-
-        public Signal() { }
 
         public static Verbs[] LinkNounAttrToVerb(Attribute attr)
         {

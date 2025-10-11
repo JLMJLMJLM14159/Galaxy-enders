@@ -1,4 +1,4 @@
-using MessagePack;
+using MemoryPack;
 
 namespace Galaxy_enders.Constants
 {
@@ -16,7 +16,7 @@ namespace Galaxy_enders.Constants
                 byte[] bytes = File.ReadAllBytes(path);
                 if (bytes.Length != 0)
                 {
-                    GameSave? gameSave = MessagePackSerializer.Deserialize<GameSave>(bytes);
+                    GameSave? gameSave = MemoryPackSerializer.Deserialize<GameSave>(bytes);
                     return gameSave;
                 }
                 else

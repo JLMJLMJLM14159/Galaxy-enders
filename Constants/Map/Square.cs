@@ -1,15 +1,15 @@
 using Raylib_cs;
-using MessagePack;
+using MemoryPack;
 
 namespace Galaxy_enders.Constants
 {
-    [MessagePackObject(keyAsPropertyName: true)]
-    public class Square(Square.SquareTypes? thingThere, bool walkable, Color mainColor, InteractValues? interactValues)
+    [MemoryPackable]
+    public partial class Square(Square.SquareTypes? thingThere, bool walkable, Color mainColor, Signal? signal)
     {
         public SquareTypes? ThingThere { get; set; } = thingThere;
         public bool Walkable { get; set; } = walkable;
         public Color MainColor { get; set; } = mainColor;
-        public InteractValues? InteractValues = interactValues;
+        public Signal? Signal = signal;
 
         public enum SquareTypes
         {

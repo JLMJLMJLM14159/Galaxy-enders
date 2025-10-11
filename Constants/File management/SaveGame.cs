@@ -1,4 +1,4 @@
-using MessagePack;
+using MemoryPack;
 
 namespace Galaxy_enders.Constants
 {
@@ -8,13 +8,12 @@ namespace Galaxy_enders.Constants
         {
             try
             {
-                byte[] bytes = MessagePackSerializer.Serialize(gameSave);
+                byte[] bytes = MemoryPackSerializer.Serialize(gameSave);
                 File.WriteAllBytes($"config/game_save_{slot}.db", bytes);
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"{DateAndTimeStatus.Execute()} Error writing to save file: {ex}");
-                Console.ReadKey();
+                Menu.DrawErrorMessageScreen($"{DateAndTimeStatus.Execute()} Error writing to save file: {ex}");
                 return;
             }
         }

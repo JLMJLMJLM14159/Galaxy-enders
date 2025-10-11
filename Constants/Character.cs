@@ -1,4 +1,4 @@
-using MessagePack;
+using MemoryPack;
 using System.Numerics;
 using static Raylib_cs.Raylib;
 using static Raylib_cs.Color;
@@ -10,8 +10,8 @@ using static Galaxy_enders.Constants.DirectionsClass.Directions;
 
 namespace Galaxy_enders.Constants
 {
-    [MessagePackObject(keyAsPropertyName: true)]
-    public class Character
+    [MemoryPackable]
+    public partial class Character
     {
         public enum CharacterTypes
         {

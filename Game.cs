@@ -1,9 +1,8 @@
 using Raylib_cs;
+using MemoryPack;
 using Galaxy_enders.Constants;
 using System.Numerics;
 using System.Diagnostics;
-using MessagePack;
-using static Galaxy_enders.Constants.Location.LocationTypes;
 using static Galaxy_enders.Constants.DirectionsClass;
 using static Galaxy_enders.Constants.DirectionsClass.Directions;
 using static Galaxy_enders.Constants.Character.CharacterTypes;
@@ -297,7 +296,7 @@ namespace Galaxy_enders
                     75 + // ACTUAL MINIMAP WIDTH
                     2 // FRAME WIDTH (X2)
 
-                    // USING THE VECTOR2 SQUARE THINGYS WITH JUST 1 PARAM AND MAKES IT 2 OF THE SAME, BECAUSE THE MINIMAP + FRAME IS A SQUARE
+                // USING THE VECTOR2 SQUARE THINGYS WITH JUST 1 PARAM AND MAKES IT 2 OF THE SAME, BECAUSE THE MINIMAP + FRAME IS A SQUARE
                 ),
                 Black
             );
@@ -442,7 +441,7 @@ namespace Galaxy_enders
                 Map = Character.GoSomewhere(newHowFarOut, newPlacement, newCoord, Map);
             }
         }
-        
+
         // FILLED WITH INFO, RUNS EVERY FRAME
         public void DrawInfoBar()
         {
@@ -465,8 +464,8 @@ namespace Galaxy_enders
     }
     
     // CONTAINS CHARACTER AND MAP, SAVES THIS TO GAME FILES
-    [MessagePackObject(keyAsPropertyName: true)]
-    public class GameSave(Character character, Map map)
+    [MemoryPackable]
+    public partial class GameSave(Character character, Map map)
     {
         public Character Character { get; set; } = character;
         public Map Map { get; set; } = map;
