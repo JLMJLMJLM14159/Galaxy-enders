@@ -285,9 +285,8 @@ namespace Galaxy_enders.Constants
             { rotations = 1; }
             else if (direction == down)
             { rotations = 2; }
-            else if (direction == left)
+            else
             { rotations = 3; }
-            else { Menu.DrawErrorMessageScreen("Cannot find room direction in Room() in Room.cs"); Environment.Exit(1); return; }
 
             if (rotations > 0)
             {

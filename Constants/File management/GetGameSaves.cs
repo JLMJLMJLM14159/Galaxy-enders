@@ -20,7 +20,7 @@ namespace Galaxy_enders.Constants
             }
             catch (Exception ex)
             {
-                Menu.DrawErrorMessageScreen($"{DateAndTimeStatus.Execute()} Error loading save file: {ex}");
+                new Menu().DrawErrorMessageScreen($"{DateAndTimeStatus.Execute()} Error loading save file: {ex}");
                 return null;
             }
         }
