@@ -14,7 +14,7 @@ namespace Galaxy_enders.Constants
             }
             catch (Exception ex)
             {
-                new Menu().DrawErrorMessageScreen($"{DateAndTimeStatus.Execute()} Error writing to save file: {ex}");
+                Menu.DrawErrorMessageScreen($"{DateAndTimeStatus.Execute()} Error writing to save file: {ex}");
                 return;
             }
         }

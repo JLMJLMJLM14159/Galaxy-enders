@@ -435,7 +435,7 @@ namespace Galaxy_enders
                 else if (x == 19) direction = right;
                 else if (y == 19) direction = down;
                 else if (x == 0) direction = left;
-                else { new Menu().DrawErrorMessageScreen("Cannot find direction in TrySectionSwitchOnMapOpen() in Game.cs"); Environment.Exit(1); return; }
+                else { Menu.DrawErrorMessageScreen("Cannot find direction in TrySectionSwitchOnMapOpen() in Game.cs"); Environment.Exit(1); return; }
 
                 (int newHowFarOut, int newPlacement, (int, int) newCoord) = Map.FindAdjacentSection(Character.HowFarOut, Character.Placement, direction, Character.LocationsCoord);
                 Map = Character.GoSomewhere(newHowFarOut, newPlacement, newCoord, Map);

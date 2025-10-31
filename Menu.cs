@@ -13,12 +13,11 @@ namespace Galaxy_enders
     // SEPERATE FROM MAIN GAME
     public class Menu
     {
-        private string? _errorMessage = null;
         private MenuPlaces _menuPlace = main;
         private int? _slot = null;
-        private Vector2 _mousePos = GetMousePosition();
-        private float _screenWidth = GetScreenWidth();
-        private float _screenHeight = GetScreenHeight();
+        private Vector2 _mousePos;
+        private float _screenWidth;
+        private float _screenHeight;
         public enum MenuPlaces
         {
             main,
@@ -43,26 +42,6 @@ namespace Galaxy_enders
                 (_mousePos, _screenWidth, _screenHeight, _, _) = GetDeviceVariables.Execute();
 
                 ClearBackground(Black);
-
-                if (_errorMessage != null)
-                {
-                    DrawErrorMessageScreen(_errorMessage);
-                    _errorMessage = null;
-                    while (IsMouseButtonDown(Left))
-                    {
-                        BeginDrawing();
-                        ClearBackground(Black);
-                        DrawText(
-                            "Please release the mouse button...",
-                            (int)(_screenWidth / 2 -
-                            MeasureText("Please release the mouse button...", 50) / 2),
-                            (int)(_screenHeight / 2 - 20),
-                            50,
-                            White
-                        );
-                        EndDrawing();
-                    }
-                }
 
                 if (_menuPlace == main)
                 { shouldQuit = GetMainMenuInput(); }
@@ -259,7 +238,7 @@ namespace Galaxy_enders
                             GameSave? gameSave = GetGameSaves.Execute(_slot!.Value);
                             if (gameSave != null)
                             {
-                                _errorMessage = $"{DateAndTimeStatus.Execute()} Successfully retrieved slot data. Slot {_slot} already has a save.";
+                                DrawErrorMessageScreen($"{DateAndTimeStatus.Execute()} Successfully retrieved slot data. Slot {_slot} already has a save.");
                                 _menuPlace = main;
                                 return;
                             }
@@ -271,7 +250,7 @@ namespace Galaxy_enders
                         }
                         catch (Exception ex)
                         {
-                            _errorMessage = $"{DateAndTimeStatus.Execute()} Error starting new game: {ex.Message} StackTrace: {ex.StackTrace}.";
+                            DrawErrorMessageScreen($"{DateAndTimeStatus.Execute()} Error starting new game: {ex.Message} StackTrace: {ex.StackTrace}.");
                             _menuPlace = main;
                             return;
                         }
@@ -290,14 +269,14 @@ namespace Galaxy_enders
                             }
                             else
                             {
-                                _errorMessage = $"{DateAndTimeStatus.Execute()} No save found in slot {_slot}.";
+                                DrawErrorMessageScreen($"{DateAndTimeStatus.Execute()} No save found in slot {_slot}.");
                                 _menuPlace = main;
                                 return;
                             }
                         }
                         catch (Exception ex)
                         {
-                            _errorMessage = $"{DateAndTimeStatus.Execute()} Error loading game: {ex.Message} StackTrace: {ex.StackTrace}.";
+                            DrawErrorMessageScreen($"{DateAndTimeStatus.Execute()} Error loading game: {ex.Message} StackTrace: {ex.StackTrace}.");
                             _menuPlace = main;
                             return;
                         }
@@ -320,14 +299,14 @@ namespace Galaxy_enders
                             }
                             else
                             {
-                                _errorMessage = $"No save found in slot {_slot}.";
+                                DrawErrorMessageScreen($"No save found in slot {_slot}.");
                                 _menuPlace = main;
                                 return;
                             }
                         }
                         catch (Exception ex)
                         {
-                            _errorMessage = $"Error deleting save: {ex.Message} StackTrace: {ex.StackTrace}.";
+                            DrawErrorMessageScreen($"Error deleting save: {ex.Message} StackTrace: {ex.StackTrace}.");
                             _menuPlace = main;
                             return;
                         }
@@ -337,8 +316,14 @@ namespace Galaxy_enders
         }
 
         // SELF-EXPLANATORY, CONTAINS OWN LOOP
-        public void DrawErrorMessageScreen(string errorMessage)
+        public static void DrawErrorMessageScreen(string errorMessage)
         {
+            SetConfigFlags(ConfigFlags.FullscreenMode);
+            SetTraceLogLevel(TraceLogLevel.Warning);
+            InitWindow(0, 0, "Galaxy Enders: Error");
+            SetTargetFPS(60);
+            SetMouseCursor(MouseCursor.PointingHand);
+
             bool copiedToClipboard = false;
 
             while (true)
@@ -393,16 +378,7 @@ namespace Galaxy_enders
                     if (mousePos.X > screenWidth / 2)
                     {
                         CloseWindow();
-
-                        SetConfigFlags(ConfigFlags.FullscreenMode);
-                        SetTraceLogLevel(TraceLogLevel.Warning);
-                        InitWindow(0, 0, "Galaxy Enders");
-                        SetTargetFPS(60);
-                        SetExitKey(KeyboardKey.Null);
-                        SetMouseCursor(MouseCursor.PointingHand);
-
-                        _menuPlace = main;
-
+                        Environment.Exit(0);
                         return;
                     }
                 }

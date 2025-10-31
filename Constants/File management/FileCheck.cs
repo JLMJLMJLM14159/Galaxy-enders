@@ -4,7 +4,7 @@ namespace Galaxy_enders.Constants
     {
         public static void Execute()
         {
-            string configDir = $"{Environment.CurrentDirectory}/config";
+            string configDir = $"{AppContext.BaseDirectory}/config";
             string[] files = [
                 "game_save_1.db",
                 "game_save_2.db",
