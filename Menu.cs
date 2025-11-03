@@ -359,8 +359,8 @@ namespace Galaxy_enders
                     Black
                 );
                 DrawText(
-                    "Return to main menu",
-                    (int)(screenWidth / 4 * 3 - MeasureText("Return to main menu", 50) / 2),
+                    "Quit",
+                    (int)(screenWidth / 4 * 3 - MeasureText("Quit", 50) / 2),
                     (int)(screenHeight / 6 * 5 - 25),
                     50,
                     Black
