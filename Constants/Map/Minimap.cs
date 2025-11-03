@@ -20,8 +20,13 @@ namespace Galaxy_enders.Constants
             _lastLocationState = _currentLocation;
             _prevRoomsCoord = game.Character.RoomsCoord;
 
-            foreach ((int, int) coord in _currentLocation.Rooms.Keys)
-            { RoomTextures[coord] = DrawRoom(coord, game); }
+            for (int i = 0; i < 8; i++)
+            {
+                for (int j = 0; j < 8; j++)
+                {
+                    RoomTextures[(i, j)] = DrawRoom((i, j), game);
+                }
+            }
 
             MainTexture = PutAllRoomTexturesTogether(game);
         }
@@ -80,7 +85,7 @@ namespace Galaxy_enders.Constants
             for (int i = topLeftRoomCoord.Item1; i <= topLeftRoomCoord.Item1 + 4; i++)
             {
                 for (int j = topLeftRoomCoord.Item2; j <= topLeftRoomCoord.Item2 + 4; j++)
-                {                    
+                {
                     DrawTexture(RoomTextures[(i, j)], (i - topLeftRoomCoord.Item1) * 15, (j - topLeftRoomCoord.Item2) * 15, White);
                 }
             }

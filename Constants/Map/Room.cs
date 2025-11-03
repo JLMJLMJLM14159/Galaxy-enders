@@ -161,7 +161,7 @@ namespace Galaxy_enders.Constants
 
                 int numberOfEnemies = new Random().Next(5, 11);
                 while (numberOfEnemies > 0)
-                { Squares.Add((new Random().Next(1, 14), new Random().Next(1, 14)), new(enemy, true, SpaceshipFloorColour, null)); numberOfEnemies--; }
+                { Squares[(new Random().Next(1, 14), new Random().Next(1, 14))] = new(enemy, true, SpaceshipFloorColour, null); numberOfEnemies--; }
             }
             if (roomType == boss_room)
             {

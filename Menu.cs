@@ -246,12 +246,12 @@ namespace Galaxy_enders
                             gameSave = new(new(), new());
                             Console.WriteLine($"{DateAndTimeStatus.Execute()} Creating slot...");
                             SaveGame.Execute(_slot!.Value, gameSave);
+                            Console.WriteLine($"{DateAndTimeStatus.Execute()} Created slot! Starting game...");
                             gameSave!.Execute(_slot!.Value);
                         }
                         catch (Exception ex)
                         {
                             DrawErrorMessageScreen($"{DateAndTimeStatus.Execute()} Error starting new game: {ex.Message} StackTrace: {ex.StackTrace}.");
-                            _menuPlace = main;
                             return;
                         }
                     }
@@ -270,14 +270,12 @@ namespace Galaxy_enders
                             else
                             {
                                 DrawErrorMessageScreen($"{DateAndTimeStatus.Execute()} No save found in slot {_slot}.");
-                                _menuPlace = main;
                                 return;
                             }
                         }
                         catch (Exception ex)
                         {
                             DrawErrorMessageScreen($"{DateAndTimeStatus.Execute()} Error loading game: {ex.Message} StackTrace: {ex.StackTrace}.");
-                            _menuPlace = main;
                             return;
                         }
                     }
@@ -291,7 +289,7 @@ namespace Galaxy_enders
                             {
                                 if (new ConfirmationDialogues().DrawConfirmationDialouge($"Delete save slot {_slot}", null))
                                 {
-                                    File.WriteAllBytes($"config/game_save_{_slot}.db", []);
+                                    File.WriteAllBytes($"{AppContext.BaseDirectory}/config/game_save_{_slot}.db", []);
                                     Console.WriteLine($"{DateAndTimeStatus.Execute()} Save in slot {_slot} deleted.");
                                     _menuPlace = main;
                                     return;
@@ -300,14 +298,12 @@ namespace Galaxy_enders
                             else
                             {
                                 DrawErrorMessageScreen($"No save found in slot {_slot}.");
-                                _menuPlace = main;
                                 return;
                             }
                         }
                         catch (Exception ex)
                         {
                             DrawErrorMessageScreen($"Error deleting save: {ex.Message} StackTrace: {ex.StackTrace}.");
-                            _menuPlace = main;
                             return;
                         }
                     }

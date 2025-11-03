@@ -18,7 +18,7 @@ namespace Galaxy_enders.Constants
             {
                 string path = $"{configDir}/{file}";
                 if (!File.Exists(path))
-                { File.WriteAllText(path, ""); }
+                { File.WriteAllBytes(path, []); }
             }
         }
     }
