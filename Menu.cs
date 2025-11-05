@@ -284,22 +284,7 @@ namespace Galaxy_enders
                         Console.WriteLine($"{DateAndTimeStatus.Execute()} Deleting game in slot {_slot}...");
                         try
                         {
-                            GameSave? gameSave = GetGameSaves.Execute(_slot!.Value);
-                            if (gameSave != null)
-                            {
-                                if (new ConfirmationDialogues().DrawConfirmationDialouge($"Delete save slot {_slot}", null))
-                                {
-                                    File.WriteAllBytes($"{AppContext.BaseDirectory}/config/game_save_{_slot}.db", []);
-                                    Console.WriteLine($"{DateAndTimeStatus.Execute()} Save in slot {_slot} deleted.");
-                                    _menuPlace = main;
-                                    return;
-                                }
-                            }
-                            else
-                            {
-                                DrawErrorMessageScreen($"No save found in slot {_slot}.");
-                                return;
-                            }
+                            File.WriteAllBytes($"{AppContext.BaseDirectory}/saves/game_save_{_slot}.db", []);
                         }
                         catch (Exception ex)
                         {
