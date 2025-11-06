@@ -471,8 +471,6 @@ namespace Galaxy_enders
         public Map Map { get; set; } = map;
 
         public void Execute(int slot)
-        {
-            Game game = new(slot, this);
-        }
+        { Game _ = new(slot, this); }
     }
 }
