@@ -238,8 +238,8 @@ namespace Galaxy_enders
                             GameSave? gameSave = GetGameSaves.Execute(_slot!.Value);
                             if (gameSave != null)
                             {
+                                CloseWindow();
                                 DrawErrorMessageScreen($"{DateAndTimeStatus.Execute()} Successfully retrieved slot data. Slot {_slot} already has a save.");
-                                _menuPlace = main;
                                 return;
                             }
                             Console.WriteLine($"{DateAndTimeStatus.Execute()} Successfully retrieved slot data. The slot is available.");
@@ -247,10 +247,14 @@ namespace Galaxy_enders
                             Console.WriteLine($"{DateAndTimeStatus.Execute()} Creating slot...");
                             SaveGame.Execute(_slot!.Value, gameSave);
                             Console.WriteLine($"{DateAndTimeStatus.Execute()} Created slot! Starting game...");
-                            gameSave!.Execute(_slot!.Value);
+
+                            CloseWindow();
+
+                            gameSave.Execute(_slot!.Value);
                         }
                         catch (Exception ex)
                         {
+                            CloseWindow();
                             DrawErrorMessageScreen($"{DateAndTimeStatus.Execute()} Error starting new game: {ex.Message} StackTrace: {ex.StackTrace}.");
                             return;
                         }
@@ -265,16 +269,21 @@ namespace Galaxy_enders
                             if (gameSave != null)
                             {
                                 Console.WriteLine($"{DateAndTimeStatus.Execute()} Loaded game from slot {_slot}.");
+
+                                CloseWindow();
+
                                 gameSave.Execute(_slot!.Value);
                             }
                             else
                             {
+                                CloseWindow();
                                 DrawErrorMessageScreen($"{DateAndTimeStatus.Execute()} No save found in slot {_slot}.");
                                 return;
                             }
                         }
                         catch (Exception ex)
                         {
+                            CloseWindow();
                             DrawErrorMessageScreen($"{DateAndTimeStatus.Execute()} Error loading game: {ex.Message} StackTrace: {ex.StackTrace}.");
                             return;
                         }
@@ -297,12 +306,14 @@ namespace Galaxy_enders
                             }
                             else
                             {
+                                CloseWindow();
                                 DrawErrorMessageScreen($"No save found in slot {_slot}.");
                                 return;
                             }
                         }
                         catch (Exception ex)
                         {
+                            CloseWindow();
                             DrawErrorMessageScreen($"Error deleting save: {ex.Message} StackTrace: {ex.StackTrace}.");
                             return;
                         }
