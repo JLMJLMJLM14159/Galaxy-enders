@@ -298,7 +298,7 @@ namespace Galaxy_enders
                             {
                                 if (new ConfirmationDialogues().DrawConfirmationDialouge($"Delete save slot {_slot}", null))
                                 {
-                                    File.WriteAllBytes($"{AppContext.BaseDirectory}/config/game_save_{_slot}.db", []);
+                                    File.WriteAllBytes($"{AppContext.BaseDirectory}/saves/game_save_{_slot}.db", []);
                                     Console.WriteLine($"{DateAndTimeStatus.Execute()} Save in slot {_slot} deleted.");
                                     _menuPlace = main;
                                     return;
