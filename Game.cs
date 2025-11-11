@@ -38,7 +38,6 @@ namespace Galaxy_enders
             _slot = slot;
             Character = gameSave.Character;
             Map = gameSave.Map;
-            Minimap = new(this);
 
             SetConfigFlags(ConfigFlags.FullscreenMode);
             SetTraceLogLevel(TraceLogLevel.Warning);
@@ -46,6 +45,7 @@ namespace Galaxy_enders
             SetTargetFPS(60);
             SetExitKey(Null);
 
+            Minimap = new(this);
             LoadTextures();
 
             bool shouldQuit = false;
