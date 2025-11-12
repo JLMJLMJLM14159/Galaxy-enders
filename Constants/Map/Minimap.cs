@@ -103,11 +103,11 @@ namespace Galaxy_enders.Constants.Map
 
             ClearBackground(Blank);
 
-            if (_currentLocation.Rooms[targetRoomCoord] == null)
+            if (!_currentLocation.Rooms.TryGetValue(targetRoomCoord, out Room? value))
             { DrawRectangleV(new(0, 0), new(15, 15), Black); }
             else
             {
-                foreach (KeyValuePair<(int, int), Square> kvp in _currentLocation.Rooms[targetRoomCoord]!.Squares)
+                foreach (KeyValuePair<(int, int), Square> kvp in value!.Squares)
                 {
                     DrawRectangleV(new(kvp.Key.Item1, kvp.Key.Item2), new(1, 1), kvp.Value.MainColor);
 

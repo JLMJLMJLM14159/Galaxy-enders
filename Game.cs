@@ -6,6 +6,7 @@ using System.Diagnostics;
 using Galaxy_enders.Constants.Map;
 using Galaxy_enders.Constants.EnumsAndScripts;
 using Galaxy_enders.Constants.FileManagement;
+using static Galaxy_enders.Game.Stages;
 using static Galaxy_enders.Constants.EnumsAndScripts.DirectionsClass;
 using static Galaxy_enders.Constants.EnumsAndScripts.DirectionsClass.Directions;
 using static Galaxy_enders.Constants.Character.CharacterTypes;
@@ -18,10 +19,12 @@ namespace Galaxy_enders
 {
     public class Game
     {
+        public enum Stages { main, map,  }
+
         public Character Character; // MAIN CHARACTER OBJECT, TO CHANGE CHARACTER, CHANGE THIS
         public Map Map; // MAIN MAP OBJECT, TO CHANGE MAP, CHANGE THIS
-        public string Stage = "main"; // WHAT SCREEN YOU'RE ON, FOR EXAMPLE INVENTORY
-        public string? PrevStage = null; // WHAT SCREEN YOU USED TO BE ON
+        public Stages Stage = main; // WHAT SCREEN YOU'RE ON, FOR EXAMPLE INVENTORY
+        public Stages? PrevStage = null; // WHAT SCREEN YOU USED TO BE ON
         private readonly int _slot; // FILE SLOT IN SAVE FILES
         private Vector2 _mousePos = GetMousePosition(); // SELF-EXPLANATORY, UPDATES EACH FRAME
         private Dictionary<string, Dictionary<string, Dictionary<string, Texture2D>>> _textures = []; // ALL LOADED CONSTANT TEXTURES
@@ -62,12 +65,12 @@ namespace Galaxy_enders
 
                 BeginDrawing();
 
-                if (Stage == "main")
+                if (Stage == main)
                 {
                     shouldQuit = HandleMainInput();
                     if (!shouldQuit) { DrawMainScreen(); }
                 }
-                else if (Stage == "map")
+                else if (Stage == map)
                 {
                     shouldQuit = HandleMapInput();
                     if (!shouldQuit) { DrawMapScreen(); }
@@ -77,8 +80,8 @@ namespace Galaxy_enders
 
                 if (Stage != PrevStage)
                 {
-                    if (Stage == "main") { SetMouseCursor(Arrow); }
-                    if (Stage == "map") { SetMouseCursor(Crosshair); TrySectionSwitchOnMapOpen(); }
+                    if (Stage == main) { SetMouseCursor(Arrow); }
+                    if (Stage == map) { SetMouseCursor(Crosshair); TrySectionSwitchOnMapOpen(); }
 
                     SaveGame.Execute(_slot, new(Character, Map));
 
@@ -199,7 +202,7 @@ namespace Galaxy_enders
             { return new ConfirmationDialogues().DrawQuitConfirmationDialouge(this); }
             if (IsKeyDown(LeftControl) && IsKeyPressed(S))
             { SaveGame.Execute(_slot, new(Character, Map)); }
-            if (IsKeyPressed(M)) { Stage = "map"; }
+            if (IsKeyPressed(M) && true /* REPLACE WITH OPEN MAP CONDITION */) { Stage = map; }
 
             bool moving = false;
 
@@ -323,7 +326,7 @@ namespace Galaxy_enders
         {
             if (IsKeyPressed(Escape))
             { return new ConfirmationDialogues().DrawQuitConfirmationDialouge(this); }
-            if (IsKeyPressed(M)) { Stage = "main"; }
+            if (IsKeyPressed(M)) { Stage = main; }
             if (IsMouseButtonDown(MouseButton.Left) && _mousePos.Y >= 50)
             {
                 int i = (int)(_mousePos.X / _divToWidth);
@@ -347,7 +350,7 @@ namespace Galaxy_enders
                     Map = Character.GoSomewhere(Map.Sections[Map.FindSection(Character)!.Value].HowFarOut, Map.Sections[Map.FindSection(Character)!.Value].Placement, (i, j), Map);
 
                     if (Map.Sections[Map.FindSection(Character)!.Value].Locations[Character.LocationsCoord] != null)
-                    { Stage = "main"; }
+                    { Stage = main; }
                 }
             }
 
