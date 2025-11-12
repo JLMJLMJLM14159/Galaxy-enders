@@ -1,12 +1,10 @@
-﻿using Galaxy_enders.Constants;
-
-namespace Galaxy_enders
+﻿namespace Galaxy_enders
 {
     class Program
     {
         public static void Main()
         {
-            FileCheck.Execute();
+            Constants.FileManagement.FileCheck.Execute();
             _ = new Menu();
         }
     }
