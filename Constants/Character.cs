@@ -42,13 +42,13 @@ namespace Galaxy_enders.Constants
         public Dictionary<(int, int), string> Inventory { get; set; } // KEEPING IT A STRING IS ILLEGAL
 
         // STANDARD CONSTRUCTOR
-        public Character()
+        public Character(CharacterTypes characterType)
         {
             Random random = new();
             HowFarOut = 0;
             Placement = 0;
             LocationsCoord = (random.Next(0, 2) + 9, random.Next(0, 2) + 9);
-            CharacterType = AskForCharacterType();
+            CharacterType = characterType;
             Level = 0;
             Xp = 0;
             Hp = 500;
@@ -66,19 +66,11 @@ namespace Galaxy_enders.Constants
         // WHAT DO YOU THINK IT DOES
         public Map GoSomewhere(int howFarOut, int placement, (int, int) coord, Map map)
         {
+            if (!map.Sections.Contains(map.Sections[map.FindSection(new(fighter) { HowFarOut = howFarOut, Placement = placement })!.Value]))
+            { map.Sections.Add(new(howFarOut, placement, false)); }
 
-            try
-            {
-                map.Sections[map.FindSection(new() { HowFarOut = howFarOut, Placement = placement })!.Value] =
-                map.Sections[map.FindSection(new() { HowFarOut = howFarOut, Placement = placement })!.Value];
-            }
-            catch { map.Sections.Add(new(howFarOut, placement, false)); }
-            try
-            {
-                if (map.Sections[map.FindSection(new() { HowFarOut = howFarOut, Placement = placement })!.Value].Locations[coord]!.WhatsThere == not_allowed)
-                { return map; }
-            }
-            catch { }
+            if (map.Sections[map.FindSection(new(fighter) { HowFarOut = howFarOut, Placement = placement })!.Value].Locations[coord]!.WhatsThere == not_allowed)
+            { return map; }
 
             HowFarOut = howFarOut;
             Placement = placement;

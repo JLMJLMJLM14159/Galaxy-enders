@@ -243,7 +243,7 @@ namespace Galaxy_enders
                                 return;
                             }
                             Console.WriteLine($"{DateAndTimeStatus.Execute()} Successfully retrieved slot data. The slot is available.");
-                            gameSave = new(new(), new());
+                            gameSave = new(new(Character.AskForCharacterType()), new());
                             Console.WriteLine($"{DateAndTimeStatus.Execute()} Creating slot...");
                             SaveGame.Execute(_slot!.Value, gameSave);
                             Console.WriteLine($"{DateAndTimeStatus.Execute()} Created slot! Starting game...");
