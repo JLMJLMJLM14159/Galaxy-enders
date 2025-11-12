@@ -309,7 +309,7 @@ namespace Galaxy_enders
                             else
                             {
                                 CloseWindow();
-                                DrawErrorMessageScreen($"No save found in slot {_slot}.");
+                                DrawErrorMessageScreen($"{DateAndTimeStatus.Execute()} No save found in slot {_slot}.");
                                 return;
                             }
                         }
