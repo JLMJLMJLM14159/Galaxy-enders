@@ -1,8 +1,8 @@
 using MemoryPack;
-using static Galaxy_enders.Constants.DirectionsClass;
-using static Galaxy_enders.Constants.DirectionsClass.Directions;
+using static Galaxy_enders.Constants.EnumsAndScripts.DirectionsClass;
+using static Galaxy_enders.Constants.EnumsAndScripts.DirectionsClass.Directions;
 
-namespace Galaxy_enders.Constants
+namespace Galaxy_enders.Constants.Map
 {
     [MemoryPackable]
     public partial class Map

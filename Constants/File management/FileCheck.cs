@@ -1,4 +1,4 @@
-namespace Galaxy_enders.Constants
+namespace Galaxy_enders.Constants.FileManagement
 {
     public static class FileCheck
     {

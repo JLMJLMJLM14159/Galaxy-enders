@@ -1,7 +1,7 @@
 using Raylib_cs;
 using MemoryPack;
 
-namespace Galaxy_enders.Constants
+namespace Galaxy_enders.Constants.Map
 {
     [MemoryPackable]
     public partial class Square(Square.SquareTypes? thingThere, bool walkable, Color mainColor, Signal? signal)

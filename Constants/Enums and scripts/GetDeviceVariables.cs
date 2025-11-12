@@ -1,7 +1,7 @@
 using static Raylib_cs.Raylib;
 using System.Numerics;
 
-namespace Galaxy_enders.Constants
+namespace Galaxy_enders.Constants.EnumsAndScripts
 {
     public static class GetDeviceVariables
     {

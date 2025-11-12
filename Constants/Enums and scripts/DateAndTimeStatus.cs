@@ -1,1 +1,1 @@
-namespace Galaxy_enders.Constants { public static class DateAndTimeStatus { public static string Execute() { return $"[{DateTime.Now:dd-MM-yyyy HH:mm:ss}]"; } } }
+namespace Galaxy_enders.Constants.EnumsAndScripts { public static class DateAndTimeStatus { public static string Execute() { return $"[{DateTime.Now:dd-MM-yyyy HH:mm:ss}]"; } } }

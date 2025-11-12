@@ -1,6 +1,6 @@
 using MemoryPack;
 
-namespace Galaxy_enders.Constants
+namespace Galaxy_enders.Constants.FileManagement
 {
     public static class SaveGame
     {
@@ -14,7 +14,7 @@ namespace Galaxy_enders.Constants
             }
             catch (Exception ex)
             {
-                Menu.DrawErrorMessageScreen($"{DateAndTimeStatus.Execute()} Error writing to save file: {ex}");
+                Menu.DrawErrorMessageScreen($"{EnumsAndScripts.DateAndTimeStatus.Execute()} Error writing to save file: {ex}");
                 return;
             }
         }

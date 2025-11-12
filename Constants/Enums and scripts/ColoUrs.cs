@@ -1,6 +1,6 @@
 using Raylib_cs;
 
-namespace Galaxy_enders.Constants
+namespace Galaxy_enders.Constants.EnumsAndScripts
 {
 
     // JUST AN ENUM

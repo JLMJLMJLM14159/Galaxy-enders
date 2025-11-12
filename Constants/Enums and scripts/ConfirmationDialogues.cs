@@ -5,7 +5,7 @@ using static Raylib_cs.KeyboardKey;
 using static Raylib_cs.Color;
 using static Raylib_cs.MouseCursor; 
 
-namespace Galaxy_enders.Constants
+namespace Galaxy_enders.Constants.EnumsAndScripts
 {
     public class ConfirmationDialogues
     {
@@ -16,7 +16,7 @@ namespace Galaxy_enders.Constants
         private void GetDeviceVariables()
         {
             (Vector2 mousePos, float screenWidth, float screenHeight, float _, float _) =
-            Constants.GetDeviceVariables.Execute();
+            Constants.EnumsAndScripts.GetDeviceVariables.Execute();
 
             _mousePos = mousePos;
             _screenWidth = screenWidth;

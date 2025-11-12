@@ -1,8 +1,8 @@
 using MemoryPack;
-using static Galaxy_enders.Constants.Location.LocationTypes;
-using static Galaxy_enders.Constants.Location;
+using static Galaxy_enders.Constants.Map.Location.LocationTypes;
+using static Galaxy_enders.Constants.Map.Location;
 
-namespace Galaxy_enders.Constants
+namespace Galaxy_enders.Constants.Map
 {
     [MemoryPackable]
     public partial class Section

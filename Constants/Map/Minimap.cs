@@ -1,9 +1,9 @@
 using Raylib_cs;
 using static Raylib_cs.Raylib;
 using static Raylib_cs.Color;
-using static Galaxy_enders.Constants.ColoUrs;
+using static Galaxy_enders.Constants.EnumsAndScripts.ColoUrs;
 
-namespace Galaxy_enders.Constants
+namespace Galaxy_enders.Constants.Map
 {
     public class Minimap
     {

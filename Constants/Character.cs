@@ -1,12 +1,13 @@
 using MemoryPack;
 using System.Numerics;
+using Galaxy_enders.Constants.Map;
 using static Raylib_cs.Raylib;
 using static Raylib_cs.Color;
 using static Raylib_cs.MouseButton;
-using static Galaxy_enders.Constants.Location.LocationTypes;
+using static Galaxy_enders.Constants.Map.Location.LocationTypes;
 using static Galaxy_enders.Constants.Character.CharacterTypes;
-using static Galaxy_enders.Constants.DirectionsClass;
-using static Galaxy_enders.Constants.DirectionsClass.Directions;
+using static Galaxy_enders.Constants.EnumsAndScripts.DirectionsClass;
+using static Galaxy_enders.Constants.EnumsAndScripts.DirectionsClass.Directions;
 
 namespace Galaxy_enders.Constants
 {
@@ -64,7 +65,7 @@ namespace Galaxy_enders.Constants
         }
 
         // WHAT DO YOU THINK IT DOES
-        public Map GoSomewhere(int howFarOut, int placement, (int, int) coord, Map map)
+        public Map.Map GoSomewhere(int howFarOut, int placement, (int, int) coord, Map.Map map)
         {
             if (!map.Sections.Contains(map.Sections[map.FindSection(new(fighter) { HowFarOut = howFarOut, Placement = placement })!.Value]))
             { map.Sections.Add(new(howFarOut, placement, false)); }
@@ -160,7 +161,7 @@ namespace Galaxy_enders.Constants
         {
             while (true)
             {
-                (Vector2 mousePos, float screenWidth, float screenHeight, _, _) = GetDeviceVariables.Execute();
+                (Vector2 mousePos, float screenWidth, float screenHeight, _, _) = EnumsAndScripts.GetDeviceVariables.Execute();
 
                 BeginDrawing();
 

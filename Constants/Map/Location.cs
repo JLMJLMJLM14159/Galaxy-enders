@@ -1,11 +1,11 @@
 using MemoryPack;
-using static Galaxy_enders.Constants.Room;
-using static Galaxy_enders.Constants.Room.RoomTypes;
-using static Galaxy_enders.Constants.Location.LocationTypes;
-using static Galaxy_enders.Constants.DirectionsClass;
-using static Galaxy_enders.Constants.DirectionsClass.Directions;
+using static Galaxy_enders.Constants.Map.Room;
+using static Galaxy_enders.Constants.Map.Room.RoomTypes;
+using static Galaxy_enders.Constants.Map.Location.LocationTypes;
+using static Galaxy_enders.Constants.EnumsAndScripts.DirectionsClass;
+using static Galaxy_enders.Constants.EnumsAndScripts.DirectionsClass.Directions;
 
-namespace Galaxy_enders.Constants
+namespace Galaxy_enders.Constants.Map
 {
     [MemoryPackable]
     public partial class Location
