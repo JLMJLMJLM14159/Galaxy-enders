@@ -234,6 +234,10 @@ namespace Galaxy_enders
                     if (_menuPlace == newgame)
                     {
                         Console.WriteLine($"{DateAndTimeStatus.Execute()} Starting new game on slot {_slot}...");
+
+                        ClearBackground(Black);
+                        DrawText("Loading...", (int)((_screenWidth - MeasureText("Loading...", 100)) / 2), (int)((_screenHeight - 100) / 2), 100, White);
+
                         try
                         {
                             Console.WriteLine($"{DateAndTimeStatus.Execute()} Checking for existing slot...");
@@ -257,13 +261,17 @@ namespace Galaxy_enders
                         catch (Exception ex)
                         {
                             CloseWindow();
-                            DrawErrorMessageScreen($"{DateAndTimeStatus.Execute()} Error starting new game: {ex.Message} StackTrace: {ex.StackTrace}.");
+                            DrawErrorMessageScreen($"{DateAndTimeStatus.Execute()} Error with game: {ex.Message} StackTrace: {ex.StackTrace}.");
                             return;
                         }
                     }
                     if (_menuPlace == loadgame)
                     {
                         Console.WriteLine($"{DateAndTimeStatus.Execute()} Loading game from slot {_slot}...");
+
+                        ClearBackground(Black);
+                        DrawText("Loading...", (int)((_screenWidth - MeasureText("Loading...", 100)) / 2), (int)((_screenHeight - 100) / 2), 100, White);
+
                         try
                         {
                             Console.WriteLine($"{DateAndTimeStatus.Execute()} Retrieving slot data...");
@@ -286,13 +294,17 @@ namespace Galaxy_enders
                         catch (Exception ex)
                         {
                             CloseWindow();
-                            DrawErrorMessageScreen($"{DateAndTimeStatus.Execute()} Error loading game: {ex.Message} StackTrace: {ex.StackTrace}.");
+                            DrawErrorMessageScreen($"{DateAndTimeStatus.Execute()} Error with game: {ex.Message} StackTrace: {ex.StackTrace}.");
                             return;
                         }
                     }
                     if (_menuPlace == delgame)
                     {
                         Console.WriteLine($"{DateAndTimeStatus.Execute()} Deleting game in slot {_slot}...");
+
+                        ClearBackground(Black);
+                        DrawText("Loading...", (int)((_screenWidth - MeasureText("Loading...", 100)) / 2), (int)((_screenHeight - 100) / 2), 100, White);
+
                         try
                         {
                             GameSave? gameSave = GetGameSaves.Execute(_slot!.Value);
@@ -387,7 +399,7 @@ namespace Galaxy_enders
                     if (mousePos.X > screenWidth / 2)
                     {
                         CloseWindow();
-                        Environment.Exit(0);
+                        Environment.Exit(1);
                         return;
                     }
                 }

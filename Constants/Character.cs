@@ -70,15 +70,27 @@ namespace Galaxy_enders.Constants
             if (!map.Sections.Contains(map.Sections[map.FindSection(new(fighter) { HowFarOut = howFarOut, Placement = placement })!.Value]))
             { map.Sections.Add(new(howFarOut, placement, false)); }
 
-            if (map.Sections[map.FindSection(new(fighter) { HowFarOut = howFarOut, Placement = placement })!.Value].Locations[coord]!.WhatsThere == not_allowed)
-            { return map; }
+            if (map.Sections[map.FindSection(new(fighter)
+            {
+                HowFarOut = howFarOut,
+                Placement = placement
+            })!.Value].Locations[coord] != null)
+            {
+                if (map.Sections[map.FindSection(new(fighter)
+                {
+                    HowFarOut = howFarOut,
+                    Placement = placement
+                })!.Value].Locations[coord]!.WhatsThere == not_allowed)
+                { return map; }
+            }
 
             HowFarOut = howFarOut;
             Placement = placement;
             LocationsCoord = coord;
 
             if (map.FindSection(this) == null)
-            { map.Sections.Add(new(HowFarOut, Placement, false)); }
+            { map.Sections.Add(new(HowFarOut, Placement, false));
+            }
 
             int i = map.Sections[map.FindSection(this)!.Value].Placement;
             List<Directions> outDirections = [];
@@ -86,26 +98,35 @@ namespace Galaxy_enders.Constants
             int totalSections = ((howFarOut * 2 + 1) * (howFarOut * 2 + 1)) - ((howFarOut * 2 - 1) * (howFarOut * 2 - 1));
 
             if (i <= howFarOut)
-            { outDirections.Add(up); }
+            { outDirections.Add(up);
+            }
             if (howFarOut * 3 >= i && i >= howFarOut)
-            { outDirections.Add(right); }
+            { outDirections.Add(right);
+            }
             if (howFarOut * 5 >= i && i >= howFarOut * 3)
-            { outDirections.Add(down); }
+            { outDirections.Add(down);
+            }
             if (howFarOut * 7 >= i && i >= howFarOut * 5)
-            { outDirections.Add(left); }
+            { outDirections.Add(left);
+            }
             if (totalSections - 1 >= i && i >= howFarOut * 7)
-            { outDirections.Add(up); }
+            { outDirections.Add(up);
+            }
 
             if (outDirections.Count == 1)
             {
                 if (outDirections[0] == up)
-                { unavailableDirections.Add(down); }
+                { unavailableDirections.Add(down);
+                }
                 if (outDirections[0] == right)
-                { unavailableDirections.Add(left); }
+                { unavailableDirections.Add(left);
+                }
                 if (outDirections[0] == down)
-                { unavailableDirections.Add(up); }
+                { unavailableDirections.Add(up);
+                }
                 if (outDirections[0] == left)
-                { unavailableDirections.Add(right); }
+                { unavailableDirections.Add(right);
+                }
             }
 
             if (unavailableDirections.Contains(up))
@@ -116,7 +137,8 @@ namespace Galaxy_enders.Constants
                     int y = kvp.Key.Item2;
 
                     if (y == 0)
-                    { map.Sections[map.FindSection(this)!.Value].Locations[kvp.Key] = new(not_allowed); }
+                    { map.Sections[map.FindSection(this)!.Value].Locations[kvp.Key] = new(not_allowed);
+                    }
                 }
             }
             if (unavailableDirections.Contains(right))
@@ -127,7 +149,8 @@ namespace Galaxy_enders.Constants
                     int y = kvp.Key.Item2;
 
                     if (x == 19)
-                    { map.Sections[map.FindSection(this)!.Value].Locations[kvp.Key] = new(not_allowed); }
+                    { map.Sections[map.FindSection(this)!.Value].Locations[kvp.Key] = new(not_allowed);
+                    }
                 }
             }
             if (unavailableDirections.Contains(down))
@@ -138,7 +161,8 @@ namespace Galaxy_enders.Constants
                     int y = kvp.Key.Item2;
 
                     if (y == 19)
-                    { map.Sections[map.FindSection(this)!.Value].Locations[kvp.Key] = new(not_allowed); }
+                    { map.Sections[map.FindSection(this)!.Value].Locations[kvp.Key] = new(not_allowed);
+                    }
                 }
             }
             if (unavailableDirections.Contains(left))
@@ -149,12 +173,13 @@ namespace Galaxy_enders.Constants
                     int y = kvp.Key.Item2;
 
                     if (x == 0)
-                    { map.Sections[map.FindSection(this)!.Value].Locations[kvp.Key] = new(not_allowed); }
+                    { map.Sections[map.FindSection(this)!.Value].Locations[kvp.Key] = new(not_allowed);
+                    }
                 }
             }
 
             return map;
-        }
+            }
 
         // CONTAINS OWN LOOP
         public static CharacterTypes AskForCharacterType()

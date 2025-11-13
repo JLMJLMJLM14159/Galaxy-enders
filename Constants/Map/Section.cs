@@ -62,8 +62,8 @@ namespace Galaxy_enders.Constants.Map
                             }
                         }
 
-                        if (selected != null)
-                        { Locations[coord] = new Location(selected.Value); }
+                        if (selected != null) { Locations[coord] = new Location(selected.Value); }
+                        else { Locations[coord] = null; }
                     }
                 }
             }

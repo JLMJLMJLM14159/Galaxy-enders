@@ -1,3 +1,5 @@
+using Galaxy_enders.Constants.EnumsAndScripts;
+
 namespace Galaxy_enders.Constants.FileManagement
 {
     public static class FileCheck
@@ -12,14 +14,21 @@ namespace Galaxy_enders.Constants.FileManagement
             ];
 
             if (!Directory.Exists(configDir))
-                Directory.CreateDirectory(configDir);
+            { Directory.CreateDirectory(configDir); }
 
-            foreach (string file in files)
+            try
             {
-                string path = $"{configDir}/{file}";
-                if (!File.Exists(path))
-                { File.WriteAllBytes(path, []); }
+                foreach (string file in files)
+                {
+                    string path = $"{configDir}/{file}";
+                    if (!File.Exists(path))
+                    {
+                        File.WriteAllBytes(path, []);
+                    }
+                }
             }
+            catch (Exception ex)
+            { Menu.DrawErrorMessageScreen($"{DateAndTimeStatus.Execute()} Error checking save files: {ex.Message} StackTrace: {ex.StackTrace}"); return; }
         }
     }
 }
