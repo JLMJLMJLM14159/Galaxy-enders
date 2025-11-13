@@ -67,7 +67,7 @@ namespace Galaxy_enders.Constants
         // WHAT DO YOU THINK IT DOES
         public Map.Map GoSomewhere(int howFarOut, int placement, (int, int) coord, Map.Map map)
         {
-            if (!map.Sections.Contains(map.Sections[map.FindSection(new(fighter) { HowFarOut = howFarOut, Placement = placement })!.Value]))
+            if (map.FindSection(new(fighter) { HowFarOut = howFarOut, Placement = placement }) == null)
             { map.Sections.Add(new(howFarOut, placement, false)); }
 
             if (map.Sections[map.FindSection(new(fighter)
