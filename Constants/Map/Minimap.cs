@@ -1,7 +1,7 @@
 using Raylib_cs;
 using static Raylib_cs.Raylib;
 using static Raylib_cs.Color;
-using static Galaxy_enders.Constants.EnumsAndScripts.ColoUrs;
+using static Galaxy_enders.Constants.EnumsAndScripts.Colors;
 
 namespace Galaxy_enders.Constants.Map
 {
@@ -97,7 +97,7 @@ namespace Galaxy_enders.Constants.Map
 
         private Texture2D DrawRoom((int, int) targetRoomCoord, Game game)
         {
-            RenderTexture2D target = LoadRenderTexture(15, 15);
+            RenderTexture2D target = LoadRenderTexture(300, 300);
 
             BeginTextureMode(target);
 
@@ -109,19 +109,19 @@ namespace Galaxy_enders.Constants.Map
             {
                 foreach (KeyValuePair<(int, int), Square> kvp in value!.Squares)
                 {
-                    DrawRectangleV(new(kvp.Key.Item1, kvp.Key.Item2), new(1, 1), kvp.Value.MainColor);
+                    DrawRectangleV(new(kvp.Key.Item1 * 4, kvp.Key.Item2 * 4), new(4, 4), kvp.Value.MainColor);
 
                     if (game.Character.RoomsCoord == targetRoomCoord)
                     {
                         if (game.Character.SquaresCoord == kvp.Key)
-                        { DrawRectangleV(new(kvp.Key.Item1, kvp.Key.Item2), new(1, 1), PlayerIconColour); }
+                        { DrawRectangleV(new(kvp.Key.Item1, kvp.Key.Item2), new(1, 1), PlayerIconColor); }
                         if (
                             game.Character.SquaresCoord == (kvp.Key.Item1, kvp.Key.Item2 + 1) ||
                             game.Character.SquaresCoord == (kvp.Key.Item1 + 1, kvp.Key.Item2) ||
                             game.Character.SquaresCoord == (kvp.Key.Item1, kvp.Key.Item2 - 1) ||
                             game.Character.SquaresCoord == (kvp.Key.Item1 - 1, kvp.Key.Item2)
                         )
-                        { DrawRectangleV(new(kvp.Key.Item1, kvp.Key.Item2), new(1, 1), PlayerIconSurroundColour); }
+                        { DrawRectangleV(new(kvp.Key.Item1, kvp.Key.Item2), new(1, 1), PlayerIconSurroundColor); }
                     }
                 }
             }

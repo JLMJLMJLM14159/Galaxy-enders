@@ -7,6 +7,7 @@ using Galaxy_enders.Constants.Map;
 using Galaxy_enders.Constants.EnumsAndScripts;
 using Galaxy_enders.Constants.FileManagement;
 using static Galaxy_enders.Game.Stages;
+using static Galaxy_enders.Constants.EnumsAndScripts.Colors;
 using static Galaxy_enders.Constants.EnumsAndScripts.DirectionsClass;
 using static Galaxy_enders.Constants.EnumsAndScripts.DirectionsClass.Directions;
 using static Galaxy_enders.Constants.Character.CharacterTypes;
@@ -290,34 +291,32 @@ namespace Galaxy_enders
             DrawRectangleV(
                 new(
                     _screenWidth -
-                    5 - // TO KEEP IT JUST OFFSET FROM THE EDGE OF THE SCREEN
+                    //5 - // TO KEEP IT JUST OFFSET FROM THE EDGE OF THE SCREEN
                     1 - // A 1 PIXEL FRAME
-                    75, // WIDTH OF ACTUAL MINIMAP
+                    300, // WIDTH OF ACTUAL MINIMAP
 
                     50 + // SIZE OF INFO BAR
-                    5 + // OFFSET
+                    //5 + // OFFSET
                     -1 // FRAME AGAIN
                 ),
                 new(
-                    75 + // ACTUAL MINIMAP WIDTH
+                    300 + // ACTUAL MINIMAP WIDTH
                     2 // FRAME WIDTH (X2)
 
                 // USING THE VECTOR2 SQUARE THINGYS WITH JUST 1 PARAM AND MAKES IT 2 OF THE SAME, BECAUSE THE MINIMAP + FRAME IS A SQUARE
                 ),
-                Black
+                SpaceColor
             );
 
             DrawTextureV(
                 Minimap.MainTexture,
                 new(
                     _screenWidth -
-                    5 - // TO KEEP IT JUST OFFSET FROM THE EDGE OF THE SCREEN
                     75, // WIDTH OF ACTUAL MINIMAP
-
-                    50 + // SIZE OF INFO BAR
-                    5 // OFFSET
+                    49 // SIZE OF INFO BAR
+                    + 1 // FRAME WIDTH
                 ),
-                Blank
+                White
             );
         }
 
@@ -451,7 +450,7 @@ namespace Galaxy_enders
         // FILLED WITH INFO, RUNS EVERY FRAME
         public void DrawInfoBar()
         {
-            DrawRectangle(0, 0, (int)_screenWidth, 50, Green);
+            DrawRectangle(0, 0, (int)_screenWidth, 49, Green);
             DrawText(
                 $"({Character.HowFarOut}, {Character.Placement})",
                 (int)(_screenWidth - 1 - MeasureText($"({Character.HowFarOut}, {Character.Placement})", 22)),
