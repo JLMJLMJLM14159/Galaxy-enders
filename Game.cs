@@ -312,12 +312,15 @@ namespace Galaxy_enders
                 Minimap.MainTexture,
                 new(
                     _screenWidth -
-                    75, // WIDTH OF ACTUAL MINIMAP
+                    300, // WIDTH OF ACTUAL MINIMAP
                     49 // SIZE OF INFO BAR
                     + 1 // FRAME WIDTH
                 ),
                 White
             );
+
+            DrawText($"Minimap tex id: {Minimap.MainTexture.Id}", 20, 70, 50, White);
+            DrawText($"W:{Minimap.MainTexture.Width} H:{Minimap.MainTexture.Height}", 20, 120, 50, White);
         }
 
         // SELF-EXPLANATORY, RUNS EVERY FRAME

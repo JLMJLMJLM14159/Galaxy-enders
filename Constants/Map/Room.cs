@@ -248,7 +248,7 @@ namespace Galaxy_enders.Constants.Map
                         { Squares[(i, j)] = new(wall, false, SpaceshipWallColor, null); }
                         if (i >= 10 && j <= 4)
                         { Squares[(i, j)] = new(wall, false, SpaceshipWallColor, null); }
-                        if (i >= 4 && j >= 10)
+                        if (i <= 4 && j >= 10)
                         { Squares[(i, j)] = new(wall, false, SpaceshipWallColor, null); }
                         if (i >= 10 && j >= 10)
                         { Squares[(i, j)] = new(wall, false, SpaceshipWallColor, null); }

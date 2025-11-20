@@ -76,7 +76,7 @@ namespace Galaxy_enders.Constants.Map
 
             (int, int) topLeftRoomCoord = (game.Character.RoomsCoord.Item1 - 2 + xSquish, game.Character.RoomsCoord.Item2 - 2 + ySquish);
 
-            RenderTexture2D target = LoadRenderTexture(75, 75);
+            RenderTexture2D target = LoadRenderTexture(300, 300);
 
             BeginTextureMode(target);
 
@@ -86,7 +86,7 @@ namespace Galaxy_enders.Constants.Map
             {
                 for (int j = topLeftRoomCoord.Item2; j <= topLeftRoomCoord.Item2 + 4; j++)
                 {
-                    DrawTexture(RoomTextures[(i, j)], (i - topLeftRoomCoord.Item1) * 15, (j - topLeftRoomCoord.Item2) * 15, White);
+                    DrawTextureRec(RoomTextures[(i, j)], new(0, 0, RoomTextures[(i, j)].Width, RoomTextures[(i, j)].Height), new((i - topLeftRoomCoord.Item1) * 60, (j - topLeftRoomCoord.Item2) * 60), White);
                 }
             }
 
@@ -97,14 +97,14 @@ namespace Galaxy_enders.Constants.Map
 
         private Texture2D DrawRoom((int, int) targetRoomCoord, Game game)
         {
-            RenderTexture2D target = LoadRenderTexture(300, 300);
+            RenderTexture2D target = LoadRenderTexture(60, 60);
 
             BeginTextureMode(target);
 
             ClearBackground(Blank);
 
             if (!_currentLocation.Rooms.TryGetValue(targetRoomCoord, out Room? value))
-            { DrawRectangleV(new(0, 0), new(15, 15), Black); }
+            { DrawRectangleV(new(0, 0), new(60, 60), Black); }
             else
             {
                 foreach (KeyValuePair<(int, int), Square> kvp in value!.Squares)
