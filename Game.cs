@@ -413,7 +413,7 @@ namespace Galaxy_enders
                     if (Character.CharacterType == shooter) { textureKey = "shootership"; }
                 }
                 else if (loc != null)
-                { textureKey = loc.GetTextureFromSectionType(); }
+                { textureKey = loc.GetTextureFromLocationType(); }
 
                 if (textureKey != null)
                 {

@@ -306,9 +306,6 @@ namespace Galaxy_enders.Constants.Map
                 Squares = newSquares;
             }
         }
-
-        public static Directions? OppositeOfDirection(Directions direction)
-        { return direction == up ? down : direction == right ? left : direction == down ? up : direction == left ? right : null; }
     }
 
     [AttributeUsage(AttributeTargets.Field)]

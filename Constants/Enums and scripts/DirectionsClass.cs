@@ -1,1 +1,1 @@
-namespace Galaxy_enders.Constants.EnumsAndScripts { public static class DirectionsClass { public enum Directions { up, right, down, left } } }
+using static Galaxy_enders.Constants.EnumsAndScripts.DirectionsClass.Directions; namespace Galaxy_enders.Constants.EnumsAndScripts { public static class DirectionsClass { public enum Directions { up, right, down, left } public static Directions? OppositeOfDirection(Directions direction) { return direction == up ? down : direction == right ? left : direction == down ? up : direction == left ? right : null; }} }

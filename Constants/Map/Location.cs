@@ -4,6 +4,7 @@ using static Galaxy_enders.Constants.Map.Room.RoomTypes;
 using static Galaxy_enders.Constants.Map.Location.LocationTypes;
 using static Galaxy_enders.Constants.EnumsAndScripts.DirectionsClass;
 using static Galaxy_enders.Constants.EnumsAndScripts.DirectionsClass.Directions;
+using Galaxy_enders.Constants.EnumsAndScripts;
 
 namespace Galaxy_enders.Constants.Map
 {
@@ -64,7 +65,7 @@ namespace Galaxy_enders.Constants.Map
                         if (Rooms.ContainsKey(testingRoomCoord) || failedRooms.Contains(testingRoomCoord))
                         { continue; }
 
-                        (Directions[] availableDirections, int[][] surroundingRooms) = FindAvailableAdjacentRooms(testingRoomCoord);
+                        Directions[] availableDirections = FindAvailableAdjacentRooms(testingRoomCoord);
 
                         if (availableDirections.Length == 1)
                         {
@@ -99,7 +100,7 @@ namespace Galaxy_enders.Constants.Map
                                     {
                                         if (Rooms[(i, j)]!.RoomType == intersection)
                                         {
-                                            (Directions[] availableDirections, _) = FindAvailableAdjacentRooms((i, j));
+                                            Directions[] availableDirections = FindAvailableAdjacentRooms((i, j));
 
                                             if (availableDirections.Length == 1)
                                             { Rooms.Add(testingRoomCoord, new(battle_room, availableDirections[0])); }
@@ -152,57 +153,23 @@ namespace Galaxy_enders.Constants.Map
             }
         }
 
-        public (Directions[], int[][]) FindAvailableAdjacentRooms((int, int) testingRoomCoord)
+        public Directions[] FindAvailableAdjacentRooms((int, int) testingRoomCoord)
         {
-            List<Directions> dataToEdit = [];
+            List<((int, int), Directions)> surroundingCoords =
+            [
+                ((testingRoomCoord.Item1, testingRoomCoord.Item2 - 1), up),
+                ((testingRoomCoord.Item1 + 1, testingRoomCoord.Item2), right),
+                ((testingRoomCoord.Item1, testingRoomCoord.Item2 + 1), down),
+                ((testingRoomCoord.Item1 - 1, testingRoomCoord.Item2), left)
+            ];
 
-            try
+            foreach (((int, int), Directions) surroundingCoord in surroundingCoords)
             {
-                if (Rooms[(testingRoomCoord.Item1, testingRoomCoord.Item2 - 1)] == null)
-                { dataToEdit.Add(up); }
+                
             }
-            catch { dataToEdit.Add(up); }
-            try
-            {
-                if (Rooms[(testingRoomCoord.Item1 - 1, testingRoomCoord.Item2)] == null)
-                { dataToEdit.Add(right); }
-            }
-            catch { dataToEdit.Add(right); }
-            try
-            {
-                if (Rooms[(testingRoomCoord.Item1, testingRoomCoord.Item2 + 1)] == null)
-                { dataToEdit.Add(down); }
-            }
-            catch { dataToEdit.Add(down); }
-            try
-            {
-                if (Rooms[(testingRoomCoord.Item1 + 1, testingRoomCoord.Item2)] == null)
-                { dataToEdit.Add(left); }
-            }
-            catch { dataToEdit.Add(left); }
-
-            List<Directions> availableDirections = [];
-            List<List<int>> surroundingCoords = [];
-
-            for (int i = 0; i <= dataToEdit.Count - 1; i++)
-            { availableDirections.Add(OppositeOfDirection(dataToEdit[i])!.Value); }
-
-            foreach (Directions direction in availableDirections)
-            {
-                if (direction == up)
-                { surroundingCoords.Add([testingRoomCoord.Item1, testingRoomCoord.Item2 - 1]); }
-                if (direction == right)
-                { surroundingCoords.Add([testingRoomCoord.Item1 + 1, testingRoomCoord.Item2]); }
-                if (direction == down)
-                { surroundingCoords.Add([testingRoomCoord.Item1, testingRoomCoord.Item2 + 1]); }
-                if (direction == left)
-                { surroundingCoords.Add([testingRoomCoord.Item1 - 1, testingRoomCoord.Item2]); }
-            }
-
-            return ([.. availableDirections], [.. surroundingCoords.Select(c => c.ToArray())]);
         }
 
-        public string? GetTextureFromSectionType()
+        public string? GetTextureFromLocationType()
         {
             LocationTypes locationType = WhatsThere;
 
