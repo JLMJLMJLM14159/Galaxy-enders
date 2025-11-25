@@ -6,6 +6,7 @@ using static Galaxy_enders.Constants.EnumsAndScripts.DirectionsClass.Directions;
 using static Galaxy_enders.Constants.Signal.Verbs;
 using static Galaxy_enders.Constants.Signal.Nouns;
 using static Galaxy_enders.Constants.EnumsAndScripts.Colors;
+using System.IO.Pipelines;
 
 namespace Galaxy_enders.Constants.Map
 {
@@ -17,38 +18,34 @@ namespace Galaxy_enders.Constants.Map
         public Directions Direction { get; set; }
         public enum RoomTypes
         {
-            [Up, Right, Down, Left]
             control_room,
-
-            [Up]
             spaceship,
-
-            [Up, Down]
             decompression_chamber,
-
-            [Down]
             merchant_room,
-
-            [Up, Right, Down, Left]
             greenhouse,
-
-            [Down]
             battle_room,
-
-            [Down]
             boss_room,
-
-            [Up, Down]
             corridor,
-
-            [Up, Right]
             turn,
-
-            [Up, Right, Left]
             junction,
-
-            [Up, Right, Down, Left]
             intersection,
+        }
+
+        public static Directions[] GetDirectionsFromRoomType(RoomTypes roomType)
+        {
+            if (roomType == control_room) { return [up, right, down, left]; }
+            if (roomType == spaceship) { return [up]; }
+            if (roomType == RoomTypes.decompression_chamber) { return [up, down]; }
+            if (roomType == merchant_room) { return [down]; }
+            if (roomType == greenhouse) { return [up, right, down, left]; }
+            if (roomType == battle_room) { return [down]; }
+            if (roomType == boss_room) { return [down]; }
+            if (roomType == corridor) { return [up, down]; }
+            if (roomType == turn) { return [right, down]; }
+            if (roomType == junction) { return [up, right, left]; }
+            if (roomType == intersection) { return [up, right, down, left]; }
+
+            return [];
         }
 
         public Room(RoomTypes roomType, Directions direction)
@@ -202,9 +199,9 @@ namespace Galaxy_enders.Constants.Map
                     {
                         if (i <= 4)
                         { Squares[(i, j)] = new(wall, false, SpaceshipWallColor, null); }
-                        if (j >= 10)
+                        if (j <= 4)
                         { Squares[(i, j)] = new(wall, false, SpaceshipWallColor, null); }
-                        if (i >= 10 && j <= 4)
+                        if (i >= 10 && j >= 10)
                         { Squares[(i, j)] = new(wall, false, SpaceshipWallColor, null); }
                         if (i == 0 || i == 14 || j == 0 || j == 14)
                         {
@@ -307,20 +304,4 @@ namespace Galaxy_enders.Constants.Map
             }
         }
     }
-
-    [AttributeUsage(AttributeTargets.Field)]
-    public class UpAttribute : Attribute
-    { }
-
-    [AttributeUsage(AttributeTargets.Field)]
-    public class RightAttribute : Attribute
-    { }
-
-    [AttributeUsage(AttributeTargets.Field)]
-    public class DownAttribute : Attribute
-    { }
-
-    [AttributeUsage(AttributeTargets.Field)]
-    public class LeftAttribute : Attribute
-    { }
 }
