@@ -31,7 +31,7 @@ namespace Galaxy_enders.Constants.Map
             intersection,
         }
 
-        public static Directions[] GetDirectionsFromRoomType(RoomTypes roomType)
+        public static List<Directions> GetDirectionsFromRoomType(RoomTypes roomType)
         {
             if (roomType == control_room) { return [up, right, down, left]; }
             if (roomType == spaceship) { return [up]; }
@@ -274,34 +274,20 @@ namespace Galaxy_enders.Constants.Map
                 }
             }
 
-            int rotations;
+            Dictionary<(int, int), Square> newSquares = [];
+            int xAndYSizeOfSquaresGrid = 14;
 
-            if (direction == up)
-            { rotations = 0; }
-            else if (direction == right)
-            { rotations = 1; }
-            else if (direction == down)
-            { rotations = 2; }
-            else
-            { rotations = 3; }
-
-            if (rotations > 0)
+            foreach (KeyValuePair<(int, int), Square> kvp in Squares)
             {
-                Dictionary<(int, int), Square> newSquares = [];
-                int xAndYSizeOfSquaresGrid = 14;
-
-                foreach (KeyValuePair<(int, int), Square> kvp in Squares)
+                for (int i = 0; i < (int)Direction; i++)
                 {
-                    for (int i = 0; i < rotations; i++)
-                    {
-                        newSquares
-                        [(kvp.Key.Item2, xAndYSizeOfSquaresGrid - kvp.Key.Item1)]
-                        = Squares[kvp.Key];
-                    }
+                    newSquares
+                    [(kvp.Key.Item2, xAndYSizeOfSquaresGrid - kvp.Key.Item1)]
+                    = Squares[kvp.Key];
                 }
-
-                Squares = newSquares;
             }
+
+            Squares = newSquares;
         }
     }
 }

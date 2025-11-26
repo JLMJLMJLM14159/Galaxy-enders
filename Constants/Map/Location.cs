@@ -4,7 +4,6 @@ using static Galaxy_enders.Constants.Map.Room.RoomTypes;
 using static Galaxy_enders.Constants.Map.Location.LocationTypes;
 using static Galaxy_enders.Constants.EnumsAndScripts.DirectionsClass;
 using static Galaxy_enders.Constants.EnumsAndScripts.DirectionsClass.Directions;
-using Galaxy_enders.Constants.EnumsAndScripts;
 
 namespace Galaxy_enders.Constants.Map
 {
@@ -94,11 +93,11 @@ namespace Galaxy_enders.Constants.Map
                             {
                                 (int, int) testingRoomCoord = (i, j);
 
-                                if (Rooms.ContainsKey((i, j)))
+                                if (Rooms.ContainsKey(testingRoomCoord))
                                 {
                                     try
                                     {
-                                        if (Rooms[(i, j)]!.RoomType == intersection)
+                                        if (Rooms[testingRoomCoord]!.RoomType == intersection)
                                         {
                                             Directions[] availableDirections = FindAvailableAdjacentRooms((i, j));
 
@@ -118,7 +117,7 @@ namespace Galaxy_enders.Constants.Map
                                                 foreach (Directions direction in availableDirections)
                                                 { directionsList.Remove(direction); }
 
-                                                Rooms.Add(testingRoomCoord, new(junction, OppositeOfDirection(directionsList[0])!.Value));
+                                                Rooms.Add(testingRoomCoord, new(junction, OppositeOfDirection(directionsList[0])));
                                             }
                                             if (availableDirections.Length == 4)
                                             { Rooms.Add(testingRoomCoord, new(intersection, up)); }
@@ -155,6 +154,7 @@ namespace Galaxy_enders.Constants.Map
 
         public Directions[] FindAvailableAdjacentRooms((int, int) testingRoomCoord)
         {
+            List<Directions> availableDirections = [];
             List<((int, int), Directions)> surroundingCoords =
             [
                 ((testingRoomCoord.Item1, testingRoomCoord.Item2 - 1), up),
@@ -165,8 +165,20 @@ namespace Galaxy_enders.Constants.Map
 
             foreach (((int, int), Directions) surroundingCoord in surroundingCoords)
             {
-                
+                if (Rooms[surroundingCoord.Item1] != null)
+                {
+                    List<Directions> directionsToRotate = GetDirectionsFromRoomType(Rooms[surroundingCoord.Item1]!.RoomType);
+                    List<Directions> rotatedDirections = [];
+
+                    foreach (Directions directionToRotate in directionsToRotate)
+                    { rotatedDirections.Add((Directions)(((int)directionToRotate + (int)Rooms[surroundingCoord.Item1]!.Direction) % 4)); }
+
+                    if (rotatedDirections.Contains(OppositeOfDirection(surroundingCoord.Item2)))
+                    { availableDirections.Add(surroundingCoord.Item2); }
+                }
             }
+
+            return [ .. availableDirections ];
         }
 
         public string? GetTextureFromLocationType()
