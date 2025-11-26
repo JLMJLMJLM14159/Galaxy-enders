@@ -34,15 +34,15 @@ namespace Galaxy_enders.Constants.Map
                     Rooms.Clear();
 
                     int numberOfRoomsLeft = 27;
-                    Rooms.Add((4, 4), new(control_room, down));
+                    Rooms[(4, 4)] = new(control_room, down);
 
                     int spaceshipPos = new Random().Next(0, 8);
                     while (spaceshipPos > 2 && spaceshipPos < 6)
                     { spaceshipPos = new Random().Next(0, 8); }
-                    Rooms.Add((4, spaceshipPos), new(spaceship, down));
-                    Rooms.Add(
-                    (4, spaceshipPos > 4 ? spaceshipPos - 1 : spaceshipPos + 1),
-                    new(decompression_chamber, down));
+                    Rooms[(4, spaceshipPos)] = new(spaceship, down);
+                    Rooms[
+                        (4, spaceshipPos > 4 ? spaceshipPos - 1 : spaceshipPos + 1)
+                    ] = new(decompression_chamber, down);
 
                     for (int i = 1; i <= 4; i++)
                     {
@@ -54,7 +54,7 @@ namespace Galaxy_enders.Constants.Map
                         else { potentialPlaces = (3, 4); }
 
                         if (!Rooms.ContainsKey(potentialPlaces))
-                        { Rooms.Add(potentialPlaces, new(intersection, up)); }
+                        { Rooms[potentialPlaces] = new(intersection, up); }
                     }
 
                     List<(int, int)> failedRooms = [];
@@ -68,7 +68,7 @@ namespace Galaxy_enders.Constants.Map
 
                         if (availableDirections.Length == 1)
                         {
-                            Rooms.Add(testingRoomCoord, new(battle_room, availableDirections[0]));
+                            Rooms[testingRoomCoord] = new(battle_room, availableDirections[0]);
                             failedRooms.Clear();
                             numberOfRoomsLeft--;
                             continue;
@@ -76,7 +76,7 @@ namespace Galaxy_enders.Constants.Map
 
                         if (availableDirections.Length >= 2 && availableDirections.Length <= 4)
                         {
-                            Rooms.Add(testingRoomCoord, new(intersection, up));
+                            Rooms[testingRoomCoord] = new(intersection, up);
                             failedRooms.Clear();
                             numberOfRoomsLeft--;
                             continue;
@@ -102,14 +102,14 @@ namespace Galaxy_enders.Constants.Map
                                             Directions[] availableDirections = FindAvailableAdjacentRooms((i, j));
 
                                             if (availableDirections.Length == 1)
-                                            { Rooms.Add(testingRoomCoord, new(battle_room, availableDirections[0])); }
+                                            { Rooms[testingRoomCoord] = new(battle_room, availableDirections[0]); }
                                             if (availableDirections.Length == 2)
                                             {
                                                 if (availableDirections[1] == OppositeOfDirection(availableDirections[0]))
-                                                { Rooms.Add(testingRoomCoord, new(corridor, availableDirections[0])); }
+                                                { Rooms[testingRoomCoord] = new(corridor, availableDirections[0]); }
                                                 else if (availableDirections[0] != left)
-                                                { Rooms.Add(testingRoomCoord, new(turn, availableDirections[0])); }
-                                                else { Rooms.Add(testingRoomCoord, new(turn, left)); }
+                                                { Rooms[testingRoomCoord] = new(turn, availableDirections[0]); }
+                                                else { Rooms[testingRoomCoord] = new(turn, left); }
                                             }
                                             if (availableDirections.Length == 3)
                                             {
@@ -117,10 +117,10 @@ namespace Galaxy_enders.Constants.Map
                                                 foreach (Directions direction in availableDirections)
                                                 { directionsList.Remove(direction); }
 
-                                                Rooms.Add(testingRoomCoord, new(junction, OppositeOfDirection(directionsList[0])));
+                                                Rooms[testingRoomCoord] = new(junction, OppositeOfDirection(directionsList[0]));
                                             }
                                             if (availableDirections.Length == 4)
-                                            { Rooms.Add(testingRoomCoord, new(intersection, up)); }
+                                            { Rooms[testingRoomCoord] = new(intersection, up); }
                                         }
                                     }
                                     catch { }
@@ -134,21 +134,30 @@ namespace Galaxy_enders.Constants.Map
             }
             if (WhatsThere == merchant)
             {
-                Rooms.Add((3, 4), new(spaceship, right));
-                Rooms.Add((4, 4), new(decompression_chamber, right));
-                Rooms.Add((5, 4), new(merchant_room, right));
+                Rooms[(3, 4)] = new(spaceship, right);
+                Rooms[(4, 4)] = new(decompression_chamber, right);
+                Rooms[(5, 4)] = new(merchant_room, right);
             }
             if (WhatsThere == civilisation)
             {
-                Rooms.Add((4, 6), new(spaceship, up));
-                Rooms.Add((4, 5), new(decompression_chamber, up));
-                Rooms.Add((4, 4), new(greenhouse, up));
+                Rooms[(4, 6)] = new(spaceship, up);
+                Rooms[(4, 5)] = new(decompression_chamber, up);
+                Rooms[(4, 4)] = new(greenhouse, up);
             }
             if (WhatsThere == boss)
             {
-                Rooms.Add((2, 4), new(spaceship, right));
-                Rooms.Add((3, 4), new(decompression_chamber, right));
-                Rooms.Add((4, 4), new(boss_room, right));
+                Rooms[(2, 4)] = new(spaceship, right);
+                Rooms[(3, 4)] = new(decompression_chamber, right);
+                Rooms[(4, 4)] = new(boss_room, right);
+            }
+
+            for (int i = 0; i < 8; i++)
+            {
+                for (int j = 0; j < 8; j++)
+                {
+                    if (!Rooms.ContainsKey((i, j)))
+                    { Rooms[(i, j)] = null; }
+                }
             }
         }
 

@@ -267,9 +267,9 @@ namespace Galaxy_enders.Constants.Map
                     if (!Squares.ContainsKey((i, j)))
                     {
                         if (RoomType == greenhouse)
-                        { Squares.Add((i, j), new(null, true, GreenhouseFloorColor, null)); }
+                        { Squares[(i, j)] = new(null, true, GreenhouseFloorColor, null); }
                         else
-                        { Squares.Add((i, j), new(null, true, SpaceshipFloorColor, null)); }
+                        { Squares[(i, j)] = new(null, true, SpaceshipFloorColor, null); }
                     }
                 }
             }
