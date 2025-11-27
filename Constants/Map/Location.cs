@@ -27,6 +27,8 @@ namespace Galaxy_enders.Constants.Map
         {
             WhatsThere = whatsThere;
 
+            for (int i = 0; i < 8; i++) { for (int j = 0; j < 8; j++) { Rooms[(i, j)] = null; } }
+
             if (WhatsThere == mystery || WhatsThere == elite)
             {
                 while (true)
@@ -74,7 +76,7 @@ namespace Galaxy_enders.Constants.Map
                             continue;
                         }
 
-                        if (availableDirections.Length >= 2 && availableDirections.Length <= 4)
+                        if (availableDirections.Length >= 2)
                         {
                             Rooms[testingRoomCoord] = new(intersection, up);
                             failedRooms.Clear();
@@ -150,15 +152,6 @@ namespace Galaxy_enders.Constants.Map
                 Rooms[(3, 4)] = new(decompression_chamber, right);
                 Rooms[(4, 4)] = new(boss_room, right);
             }
-
-            for (int i = 0; i < 8; i++)
-            {
-                for (int j = 0; j < 8; j++)
-                {
-                    if (!Rooms.ContainsKey((i, j)))
-                    { Rooms[(i, j)] = null; }
-                }
-            }
         }
 
         public Directions[] FindAvailableAdjacentRooms((int, int) testingRoomCoord)
@@ -170,6 +163,11 @@ namespace Galaxy_enders.Constants.Map
                 ((testingRoomCoord.Item1 + 1, testingRoomCoord.Item2), right),
                 ((testingRoomCoord.Item1, testingRoomCoord.Item2 + 1), down),
                 ((testingRoomCoord.Item1 - 1, testingRoomCoord.Item2), left)
+            ];
+
+            surroundingCoords = [ .. surroundingCoords.Where(c => 
+                c.Item1.Item1 >= 0 && c.Item1.Item1 < 8 &&
+                c.Item1.Item2 >= 0 && c.Item1.Item2 < 8) 
             ];
 
             foreach (((int, int), Directions) surroundingCoord in surroundingCoords)

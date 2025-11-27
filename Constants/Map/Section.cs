@@ -18,6 +18,8 @@ namespace Galaxy_enders.Constants.Map
             Placement = placement;
             Locations = [];
 
+            for (int i = 0; i < 20; i++) { for (int j = 0; j < 20; j++) { Locations[(i, j)] = null; } }
+
             Random random = new();
             LocationTypes?[] options = [null, mystery, merchant, civilisation, elite];
             double[] weights = [0.5, 0.2, 0.08, 0.08, 0.04];
@@ -63,7 +65,6 @@ namespace Galaxy_enders.Constants.Map
                         }
 
                         if (selected != null) { Locations[coord] = new Location(selected.Value); }
-                        else { Locations[coord] = null; }
                     }
                 }
             }

@@ -53,6 +53,17 @@ namespace Galaxy_enders.Constants.Map
             RoomType = roomType;
             Direction = direction;
 
+            for (int i = 0; i <= 14; i++)
+            {
+                for (int j = 0; j <= 14; j++)
+                {
+                    if (RoomType == greenhouse)
+                    { Squares[(i, j)] = new(null, true, GreenhouseFloorColor, null); }
+                    else
+                    { Squares[(i, j)] = new(null, true, SpaceshipFloorColor, null); }
+                }
+            }
+
             if (roomType == control_room)
             {
                 for (int i = 0; i <= 14; i++)
@@ -256,20 +267,6 @@ namespace Galaxy_enders.Constants.Map
                             else
                             { Squares[(i, j)] = new(wall, false, SpaceshipWallColor, null); }
                         }
-                    }
-                }
-            }
-
-            for (int i = 0; i <= 14; i++)
-            {
-                for (int j = 0; j <= 14; j++)
-                {
-                    if (!Squares.ContainsKey((i, j)))
-                    {
-                        if (RoomType == greenhouse)
-                        { Squares[(i, j)] = new(null, true, GreenhouseFloorColor, null); }
-                        else
-                        { Squares[(i, j)] = new(null, true, SpaceshipFloorColor, null); }
                     }
                 }
             }

@@ -235,9 +235,6 @@ namespace Galaxy_enders
                     {
                         Console.WriteLine($"{DateAndTimeStatus.Execute()} Starting new game on slot {_slot}...");
 
-                        ClearBackground(Black);
-                        DrawText("Loading...", (int)((_screenWidth - MeasureText("Loading...", 100)) / 2), (int)((_screenHeight - 100) / 2), 100, White);
-
                         try
                         {
                             Console.WriteLine($"{DateAndTimeStatus.Execute()} Checking for existing slot...");
@@ -269,9 +266,6 @@ namespace Galaxy_enders
                     {
                         Console.WriteLine($"{DateAndTimeStatus.Execute()} Loading game from slot {_slot}...");
 
-                        ClearBackground(Black);
-                        DrawText("Loading...", (int)((_screenWidth - MeasureText("Loading...", 100)) / 2), (int)((_screenHeight - 100) / 2), 100, White);
-
                         try
                         {
                             Console.WriteLine($"{DateAndTimeStatus.Execute()} Retrieving slot data...");
@@ -301,9 +295,6 @@ namespace Galaxy_enders
                     if (_menuPlace == delgame)
                     {
                         Console.WriteLine($"{DateAndTimeStatus.Execute()} Deleting game in slot {_slot}...");
-
-                        ClearBackground(Black);
-                        DrawText("Loading...", (int)((_screenWidth - MeasureText("Loading...", 100)) / 2), (int)((_screenHeight - 100) / 2), 100, White);
 
                         try
                         {
