@@ -153,6 +153,7 @@ namespace Galaxy_enders.Constants.Map
             }
             if (roomType == battle_room)
             {
+                Random random = new();
                 for (int i = 0; i <= 14; i++)
                 {
                     for (int j = 0; j <= 14; j++)
@@ -167,9 +168,9 @@ namespace Galaxy_enders.Constants.Map
                     }
                 }
 
-                int numberOfEnemies = new Random().Next(5, 11);
+                int numberOfEnemies = random.Next(5, 11);
                 while (numberOfEnemies > 0)
-                { Squares[(new Random().Next(1, 14), new Random().Next(1, 14))] = new(enemy, true, SpaceshipFloorColor, null); numberOfEnemies--; }
+                { Squares[(random.Next(1, 14), random.Next(1, 14))] = new(enemy, true, SpaceshipFloorColor, null); numberOfEnemies--; }
             }
             if (roomType == boss_room)
             {
