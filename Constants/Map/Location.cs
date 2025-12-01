@@ -28,7 +28,7 @@ namespace Galaxy_enders.Constants.Map
         {
             WhatsThere = whatsThere;
 
-            for (int i = 0; i < 8; i++) { for (int j = 0; j < 8; j++) { Rooms[(i, j)] = null; } }
+            for (int i = 0; i < 9; i++) { for (int j = 0; j < 9; j++) { Rooms[(i, j)] = null; } }
 
             if (WhatsThere == mystery || WhatsThere == elite)
             {
@@ -46,7 +46,7 @@ namespace Galaxy_enders.Constants.Map
                 {
                     List<(int, int)> potentialRooms = [];
 
-                    foreach (KeyValuePair<(int, int), Room?> testingRoomKvp in Rooms)
+                    foreach (KeyValuePair<(int, int), Room?> testingRoomKvp in Rooms.Where(i => i.Value != null))
                     {
                         (int, int) testingRoomCoord = testingRoomKvp.Key;
 
@@ -60,13 +60,15 @@ namespace Galaxy_enders.Constants.Map
                     }
                 }
 
+                
+
                 // CONTINUE ROOMS BUILDING FROM POTENTIAL ROOMS
 
                 if (numberOfRoomsLeft == 0)
                 {
-                    for (int i = 0; i < 8; i++)
+                    for (int i = 0; i < 9; i++)
                     {
-                        for (int j = 0; j < 8; j++)
+                        for (int j = 0; j < 9; j++)
                         {
                             (int, int) testingRoomCoord = (i, j);
 
@@ -133,8 +135,8 @@ namespace Galaxy_enders.Constants.Map
             ];
 
             surroundingCoords = [ .. surroundingCoords.Where(c => 
-                c.Item1.Item1 >= 0 && c.Item1.Item1 < 8 &&
-                c.Item1.Item2 >= 0 && c.Item1.Item2 < 8) 
+                c.Item1.Item1 >= 0 && c.Item1.Item1 < 9 &&
+                c.Item1.Item2 >= 0 && c.Item1.Item2 < 9) 
             ];
 
             foreach (((int, int), Directions) surroundingCoord in surroundingCoords)
