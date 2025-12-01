@@ -60,6 +60,8 @@ namespace Galaxy_enders.Constants.Map
                     }
                 }
 
+                // CONTINUE ROOMS BUILDING FROM POTENTIAL ROOMS
+
                 if (numberOfRoomsLeft == 0)
                 {
                     for (int i = 0; i < 8; i++)
