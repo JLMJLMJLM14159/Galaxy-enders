@@ -20,7 +20,6 @@ namespace Galaxy_enders.Constants.Map
         {
             control_room,
             spaceship,
-            decompression_chamber,
             merchant_room,
             greenhouse,
             battle_room,
@@ -29,23 +28,6 @@ namespace Galaxy_enders.Constants.Map
             turn,
             junction,
             intersection,
-        }
-
-        public static List<Directions> GetDirectionsFromRoomType(RoomTypes roomType)
-        {
-            if (roomType == control_room) { return [up, right, down, left]; }
-            if (roomType == spaceship) { return [up]; }
-            if (roomType == RoomTypes.decompression_chamber) { return [up, down]; }
-            if (roomType == merchant_room) { return [down]; }
-            if (roomType == greenhouse) { return [up, right, down, left]; }
-            if (roomType == battle_room) { return [down]; }
-            if (roomType == boss_room) { return [down]; }
-            if (roomType == corridor) { return [up, down]; }
-            if (roomType == turn) { return [right, down]; }
-            if (roomType == junction) { return [up, right, left]; }
-            if (roomType == intersection) { return [up, right, down, left]; }
-
-            return [];
         }
 
         public Room(RoomTypes roomType, Directions direction)
@@ -89,31 +71,11 @@ namespace Galaxy_enders.Constants.Map
                         { Squares[(i, j)] = new(Square.SquareTypes.vending_machine, false, SpaceshipFloorColor, new("View items in vending machine", openmenu, Signal.Nouns.vending_machine, false)); }
                         if (i <= 4 || i == 14 || j >= 10 || j <= 4)
                         {
-                            if (i == 14 && j <= 8 && j >= 6)
+                            if (i <= 8 && i >= 6 && j == 14)
                             { Squares[(i, j)] = new(doorway, true, SpaceshipDoorwayColor, null); }
                             else
                             { Squares[(i, j)] = new(wall, false, SpaceshipWallColor, null); }
                         }
-                    }
-                }
-            }
-            if (roomType == RoomTypes.decompression_chamber)
-            {
-                for (int i = 0; i <= 14; i++)
-                {
-                    for (int j = 0; j <= 14; j++)
-                    {
-                        if (i <= 4 || i >= 10)
-                        { Squares[(i, j)] = new(wall, false, SpaceshipWallColor, null); }
-                        if (j == 0 || j == 14)
-                        {
-                            if (i <= 8 && i >= 6)
-                            { Squares[(i, j)] = new(doorway, true, SpaceshipDoorwayColor, null); }
-                            else
-                            { Squares[(i, j)] = new(wall, false, SpaceshipWallColor, null); }
-                        }
-                        if ((i == 5 && j == 1) || (i == 9 && j == 13))
-                        { Squares[(i, j)] = new(button, false, SpaceshipFloorColor, new("Press button", changelevel, Signal.Nouns.decompression_chamber, false)); }
                     }
                 }
             }

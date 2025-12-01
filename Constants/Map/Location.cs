@@ -33,71 +33,44 @@ namespace Galaxy_enders.Constants.Map
             if (WhatsThere == mystery || WhatsThere == elite)
             {
                 Random random = new();
+                int numberOfRoomsLeft = 27;
+                Rooms[(4, 4)] = new(control_room, down);
 
-                while (true)
+                int spaceshipPos = random.Next(2) * 8;
+                Rooms[(4, spaceshipPos)] = new(spaceship, down);
+                Rooms[(4, spaceshipPos > 4 ? 7 : 1)] = new(intersection, spaceshipPos == 7 ? up : down);
+                Rooms[(4, spaceshipPos > 4 ? 6 : 2)] = new(intersection, spaceshipPos == 7 ? up : down);
+                Rooms[(4, spaceshipPos > 4 ? 5 : 3)] = new(intersection, spaceshipPos == 7 ? up : down);
+
+                while (numberOfRoomsLeft > 0)
                 {
-                    int numberOfRoomsLeft = 27;
-                    Rooms[(4, 4)] = new(control_room, down);
+                    List<(int, int)> potentialRooms = [];
 
-                    int spaceshipPos = random.Next(0, 8);
-                    while (spaceshipPos > 2 && spaceshipPos < 6)
-                    { spaceshipPos = random.Next(0, 8); }
-                    Rooms[(4, spaceshipPos)] = new(spaceship, down);
-                    Rooms[(4, spaceshipPos > 4 ? spaceshipPos - 1 : spaceshipPos + 1)]
-                    = new(decompression_chamber, down);
-
-                    for (int i = 1; i <= 4; i++)
+                    foreach (KeyValuePair<(int, int), Room?> testingRoomKvp in Rooms)
                     {
-                        (int, int) potentialPlaces;
+                        (int, int) testingRoomCoord = testingRoomKvp.Key;
 
-                        if (i == 1) { potentialPlaces = (4, 3); }
-                        else if (i == 2) { potentialPlaces = (5, 4); }
-                        else if (i == 3) { potentialPlaces = (4, 5); }
-                        else { potentialPlaces = (3, 4); }
-
-                        if (!Rooms.ContainsKey(potentialPlaces))
-                        { Rooms[potentialPlaces] = new(intersection, up); }
-                    }
-
-                    List<(int, int)> failedRooms = [];
-                    while (numberOfRoomsLeft > 0 && failedRooms.Count < 64)
-                    {
-                        (int, int) testingRoomCoord = (random.Next(0, 8), random.Next(0, 8));
-                        if (Rooms[testingRoomCoord] != null || failedRooms.Contains(testingRoomCoord))
-                        { continue; }
-
-                        Directions[] availableDirections = FindAvailableAdjacentRooms(testingRoomCoord);
-
-                        if (availableDirections.Length == 1)
+                        List<(int, int)> potentialPotentialRooms = [ .. FindAvailableAdjacentRooms(testingRoomCoord).Select(i => GetAdjacentRoomCoordFromDirection(testingRoomCoord, i)) ];
+                        
+                        foreach ((int, int) potentialPotentialRoom in potentialPotentialRooms)
                         {
-                            Rooms[testingRoomCoord] = new(battle_room, availableDirections[0]);
-                            failedRooms.Clear();
-                            numberOfRoomsLeft--;
-                            continue;
+                            if (!potentialRooms.Contains(potentialPotentialRoom))
+                            { potentialRooms.Add(potentialPotentialRoom); }
                         }
-
-                        if (availableDirections.Length >= 2)
-                        {
-                            Rooms[testingRoomCoord] = new(intersection, up);
-                            failedRooms.Clear();
-                            numberOfRoomsLeft--;
-                            continue;
-                        }
-
-                        failedRooms.Add(testingRoomCoord);
                     }
+                }
 
-                    if (failedRooms.Count == 64) { for (int i = 0; i < 8; i++) { for (int j = 0; j < 8; j++) { Rooms[(i, j)] = null; } } }
-
-                    if (numberOfRoomsLeft == 0)
+                if (numberOfRoomsLeft == 0)
+                {
+                    for (int i = 0; i < 8; i++)
                     {
-                        for (int i = 0; i < 8; i++)
+                        for (int j = 0; j < 8; j++)
                         {
-                            for (int j = 0; j < 8; j++)
+                            (int, int) testingRoomCoord = (i, j);
+
+                            if (Rooms[testingRoomCoord] != null)
                             {
-                                (int, int) testingRoomCoord = (i, j);
-
-                                if (Rooms.ContainsKey(testingRoomCoord))
+                                if (Rooms[testingRoomCoord]!.RoomType != spaceship)
                                 {
                                     if (Rooms[testingRoomCoord]!.RoomType == intersection)
                                     {
@@ -118,7 +91,6 @@ namespace Galaxy_enders.Constants.Map
                                             List<Directions> directionsList = [up, right, down, left];
                                             foreach (Directions direction in availableDirections)
                                             { directionsList.Remove(direction); }
-
                                             Rooms[testingRoomCoord] = new(junction, OppositeOfDirection(directionsList[0]));
                                         }
                                         if (availableDirections.Length == 4)
@@ -127,27 +99,22 @@ namespace Galaxy_enders.Constants.Map
                                 }
                             }
                         }
-
-                        break;
                     }
                 }
             }
             if (WhatsThere == merchant)
             {
                 Rooms[(3, 4)] = new(spaceship, right);
-                Rooms[(4, 4)] = new(decompression_chamber, right);
-                Rooms[(5, 4)] = new(merchant_room, right);
+                Rooms[(4, 4)] = new(merchant_room, right);
             }
             if (WhatsThere == civilisation)
             {
-                Rooms[(4, 6)] = new(spaceship, up);
-                Rooms[(4, 5)] = new(decompression_chamber, up);
+                Rooms[(3, 4)] = new(spaceship, up);
                 Rooms[(4, 4)] = new(greenhouse, up);
             }
             if (WhatsThere == boss)
             {
-                Rooms[(2, 4)] = new(spaceship, right);
-                Rooms[(3, 4)] = new(decompression_chamber, right);
+                Rooms[(3, 4)] = new(spaceship, right);
                 Rooms[(4, 4)] = new(boss_room, right);
             }
         }
@@ -186,6 +153,14 @@ namespace Galaxy_enders.Constants.Map
             return [ .. availableDirections ];
         }
 
+        public static (int, int) GetAdjacentRoomCoordFromDirection((int, int) initialRoomCoord, Directions direction)
+        {
+            return (
+                direction == up ? initialRoomCoord.Item1 - 1 : direction == down ? initialRoomCoord.Item1 + 1 : initialRoomCoord.Item1,
+                direction == left ? initialRoomCoord.Item2 - 1 : direction == right ? initialRoomCoord.Item2 + 1 : initialRoomCoord.Item2
+            );
+        }
+
         public string? GetTextureFromLocationType()
         {
             LocationTypes locationType = WhatsThere;
@@ -198,6 +173,22 @@ namespace Galaxy_enders.Constants.Map
             if (locationType == not_allowed) { return "not allowed"; }
 
             else { return null; }
+        }
+
+        public static List<Directions> GetDirectionsFromRoomType(RoomTypes roomType)
+        {
+            if (roomType == control_room) { return [up, right, down, left]; }
+            if (roomType == spaceship) { return [up]; }
+            if (roomType == merchant_room) { return [down]; }
+            if (roomType == greenhouse) { return [up, right, down, left]; }
+            if (roomType == battle_room) { return [down]; }
+            if (roomType == boss_room) { return [down]; }
+            if (roomType == corridor) { return [up, down]; }
+            if (roomType == turn) { return [right, down]; }
+            if (roomType == junction) { return [up, right, left]; }
+            if (roomType == intersection) { return [up, right, down, left]; }
+
+            return [];
         }
     }
 }
