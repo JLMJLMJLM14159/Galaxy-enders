@@ -32,6 +32,9 @@ namespace Galaxy_enders.Constants.Map
 
             if (WhatsThere == mystery || WhatsThere == elite)
             {
+                failedRoomGenFallback:
+
+                for (int i = 0; i < 9; i++) { for (int j = 0; j < 9; j++) { Rooms[(i, j)] = null; } }
                 Random random = new();
                 int numberOfRoomsLeft = 27;
                 Rooms[(4, 4)] = new(control_room, down);
@@ -58,9 +61,14 @@ namespace Galaxy_enders.Constants.Map
                             { potentialRooms.Add(potentialPotentialRoom); }
                         }
                     }
-                }
 
-                
+                    if (potentialRooms.Count == 0) { goto failedRoomGenFallback; }
+                    else
+                    {
+                        Rooms[potentialRooms[random.Next(potentialRooms.Count)]] = new(intersection, up);
+                        numberOfRoomsLeft--;
+                    }
+                }
 
                 // CONTINUE ROOMS BUILDING FROM POTENTIAL ROOMS
 
