@@ -12,9 +12,6 @@ namespace Galaxy_enders.Testing
     {
         public static void Execute(string[] args)
         {
-            InitWindow(750, 750, "Galaxy Enders debug");
-            SetExitKey(Null);
-
             if (args.Length < 3) { return; }
             if (!Enum.TryParse(args[2], true, out RoomTypes roomType)) { return; }
 
