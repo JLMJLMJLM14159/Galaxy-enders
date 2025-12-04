@@ -186,21 +186,5 @@ namespace Galaxy_enders.Constants.Map
 
             else { return null; }
         }
-
-        public static List<Directions> GetDirectionsFromRoomType(RoomTypes roomType)
-        {
-            if (roomType == control_room) { return [up, right, down, left]; }
-            if (roomType == spaceship) { return [up]; }
-            if (roomType == merchant_room) { return [down]; }
-            if (roomType == greenhouse) { return [up, right, down, left]; }
-            if (roomType == battle_room) { return [down]; }
-            if (roomType == boss_room) { return [down]; }
-            if (roomType == corridor) { return [up, down]; }
-            if (roomType == turn) { return [right, down]; }
-            if (roomType == junction) { return [up, right, left]; }
-            if (roomType == intersection) { return [up, right, down, left]; }
-
-            return [];
-        }
     }
 }

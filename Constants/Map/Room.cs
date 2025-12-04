@@ -30,6 +30,22 @@ namespace Galaxy_enders.Constants.Map
             intersection,
         }
 
+        public static List<Directions> GetDirectionsFromRoomType(RoomTypes roomType)
+        {
+            if (roomType == control_room) { return [up, right, down, left]; }
+            if (roomType == spaceship) { return [up]; }
+            if (roomType == merchant_room) { return [down]; }
+            if (roomType == greenhouse) { return [up, right, down, left]; }
+            if (roomType == battle_room) { return [down]; }
+            if (roomType == boss_room) { return [down]; }
+            if (roomType == corridor) { return [up, down]; }
+            if (roomType == turn) { return [right, down]; }
+            if (roomType == junction) { return [up, right, left]; }
+            if (roomType == intersection) { return [up, right, down, left]; }
+
+            return [];
+        }
+        
         public Room(RoomTypes roomType, Directions direction)
         {
             RoomType = roomType;
@@ -71,7 +87,7 @@ namespace Galaxy_enders.Constants.Map
                         { Squares[(i, j)] = new(Square.SquareTypes.vending_machine, false, SpaceshipFloorColor, new("View items in vending machine", openmenu, Signal.Nouns.vending_machine, false)); }
                         if (i <= 4 || i == 14 || j >= 10 || j <= 4)
                         {
-                            if (i <= 8 && i >= 6 && j == 14)
+                            if (i == 14 && j <= 8 && j >= 6)
                             { Squares[(i, j)] = new(doorway, true, SpaceshipDoorwayColor, null); }
                             else
                             { Squares[(i, j)] = new(wall, false, SpaceshipWallColor, null); }
