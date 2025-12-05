@@ -107,9 +107,9 @@ namespace Galaxy_enders.Constants.Map
             { DrawRectangleV(new(0, 0), new(60, 60), SpaceColor); }
             else
             {
-                foreach (KeyValuePair<(int, int), Square> kvp in _currentLocation.Rooms[targetRoomCoord]!.Squares)
+                foreach (KeyValuePair<(int, int), Square?> kvp in _currentLocation.Rooms[targetRoomCoord]!.Squares)
                 {
-                    DrawRectangleV(new(kvp.Key.Item1 * 4, kvp.Key.Item2 * 4), new(4, 4), kvp.Value.MainColor);
+                    DrawRectangleV(new(kvp.Key.Item1 * 4, kvp.Key.Item2 * 4), new(4, 4), kvp.Value == null ? SpaceColor : kvp.Value.MainColor );
 
                     if (game.Character.RoomsCoord == targetRoomCoord)
                     {
