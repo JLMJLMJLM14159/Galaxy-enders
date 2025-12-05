@@ -1,9 +1,9 @@
 using Galaxy_enders.Constants.Map;
 using static Galaxy_enders.Constants.Map.Room;
 using static Galaxy_enders.Constants.EnumsAndScripts.DirectionsClass.Directions;
+using static Galaxy_enders.Constants.EnumsAndScripts.Colors;
 using static Raylib_cs.Raylib;
 using static Raylib_cs.Color;
-using static Raylib_cs.KeyboardKey;
 using Raylib_cs;
 
 namespace Galaxy_enders.Testing
@@ -23,12 +23,12 @@ namespace Galaxy_enders.Testing
             BeginTextureMode(roomRenderTexture);
             ClearBackground(Black);
 
-            foreach (KeyValuePair<(int, int), Square> Kvp in roomToShow.Squares)
+            foreach (KeyValuePair<(int, int), Square?> Kvp in roomToShow.Squares)
             {
                 (int, int) coord = Kvp.Key;
-                Square square = Kvp.Value;
+                Square? square = Kvp.Value;
 
-                DrawRectangleV(new(coord.Item1 * 50, coord.Item2 * 50), new(50, 50), square.MainColor);
+                DrawRectangleV(new(coord.Item1 * 50, coord.Item2 * 50), new(50, 50), square == null ? SpaceColor : square.MainColor);
             }
 
             EndTextureMode();
