@@ -11,6 +11,8 @@ namespace Galaxy_enders
 
         public static void Main(string[] args)
         {
+            Constants.FileManagement.FileCheck.Execute();
+
             if (args.Length > 0)
             {
                 if (args[0] == "--debug")
@@ -20,8 +22,7 @@ namespace Galaxy_enders
                     return;
                 }
             }
-
-            Constants.FileManagement.FileCheck.Execute();
+            
             _ = new Menu();
         }
     }

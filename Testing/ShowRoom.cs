@@ -12,14 +12,15 @@ namespace Galaxy_enders.Testing
     {
         public static void Execute(string[] args)
         {
+            InitWindow(750, 750, "Galaxy Enders debug");
+
             if (args.Length < 3) { return; }
             if (!Enum.TryParse(args[2], true, out RoomTypes roomType)) { return; }
 
             Room roomToShow = new(roomType, up);
-            RenderTexture2D roomRenderTexture = new();
+            RenderTexture2D roomRenderTexture = LoadRenderTexture(750, 750);
 
             BeginTextureMode(roomRenderTexture);
-
             ClearBackground(Black);
 
             foreach (KeyValuePair<(int, int), Square> Kvp in roomToShow.Squares)
@@ -34,7 +35,7 @@ namespace Galaxy_enders.Testing
 
             Image roomImg = LoadImageFromTexture(roomRenderTexture.Texture);
 
-            Raylib.ExportImage(roomImg, $"{args[2]}.png");
+            ExportImage(roomImg, $"Testing/results/{args[2]}.png");
         }
     }
 }

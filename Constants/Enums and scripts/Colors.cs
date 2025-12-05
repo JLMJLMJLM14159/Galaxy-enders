@@ -15,5 +15,9 @@ namespace Galaxy_enders.Constants.EnumsAndScripts
         public static readonly Color PlayerIconColor = new(0xFF, 0xFF, 0x5B);
         public static readonly Color PlayerIconSurroundColor = new(0xC8, 0xC8, 0x7E);
         public static readonly Color SpaceColor = new(0x00, 0x00, 0x41);
+        public static readonly Color DangerColor = new(0xff, 0x00, 0x00);
+
+        public static bool ColorsEqual(Color a, Color b)
+        { return a.R == b.R && a.G == b.G && a.B == b.B && a.A == b.A; }
     }
 }
