@@ -35,7 +35,7 @@ namespace Galaxy_enders.Testing
 
             Image roomImg = LoadImageFromTexture(roomRenderTexture.Texture);
 
-            ExportImage(roomImg, $"Testing/results/{args[2]}.png");
+            ExportImage(roomImg, $"{AppContext.BaseDirectory}/testing/{args[2]}.png");
         }
     }
 }
