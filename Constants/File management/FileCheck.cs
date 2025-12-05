@@ -7,6 +7,7 @@ namespace Galaxy_enders.Constants.FileManagement
         public static void Execute()
         {
             string configDir = $"{AppContext.BaseDirectory}/saves";
+            string testingDir = $"{AppContext.BaseDirectory}/Testing/results";
             string[] files = [
                 "game_save_1.db",
                 "game_save_2.db",
@@ -15,6 +16,8 @@ namespace Galaxy_enders.Constants.FileManagement
 
             if (!Directory.Exists(configDir))
             { Directory.CreateDirectory(configDir); }
+            if (!Directory.Exists(testingDir))
+            { Directory.CreateDirectory(testingDir); }
 
             try
             {
