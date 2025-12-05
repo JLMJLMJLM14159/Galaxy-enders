@@ -14,7 +14,7 @@ namespace Galaxy_enders.Constants.Map
     public partial class Room
     {
         public RoomTypes RoomType { get; set; }
-        public Dictionary<(int, int), Square> Squares { get; set; } = [];
+        public Dictionary<(int, int), Square?> Squares { get; set; } = [];
         public Directions Direction { get; set; }
         public enum RoomTypes
         {
@@ -56,9 +56,9 @@ namespace Galaxy_enders.Constants.Map
                 for (int j = 0; j <= 14; j++)
                 {
                     if (RoomType == greenhouse)
-                    { Squares[(i, j)] = new(null, null, RoomType); }
+                    { Squares[(i, j)] = null; }
                     else
-                    { Squares[(i, j)] = new(null, null, RoomType); }
+                    { Squares[(i, j)] = null; }
                 }
             }
 
@@ -250,10 +250,10 @@ namespace Galaxy_enders.Constants.Map
                 }
             }
 
-            Dictionary<(int, int), Square> newSquares = [];
+            Dictionary<(int, int), Square?> newSquares = [];
             int xAndYSizeOfSquaresGrid = 14;
 
-            foreach (KeyValuePair<(int, int), Square> kvp in Squares)
+            foreach (KeyValuePair<(int, int), Square?> kvp in Squares)
             {
                 for (int i = 0; i < (int)Direction; i++)
                 {
