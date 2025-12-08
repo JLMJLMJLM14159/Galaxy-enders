@@ -42,7 +42,7 @@ namespace Galaxy_enders.Constants.Map
             if (squareType == button) { MainColor = SpaceshipFloorColor; }
             if (squareType == merchant) { MainColor = SpaceshipFloorColor; }
             if (squareType == fountain) { MainColor = GreenhouseFloorColor; }
-            if (squareType == enemy) { MainColor = SpaceshipFloorColor; }
+            if (squareType == enemy) { MainColor = DangerColor; }
             if (squareType == boss_summoner) { MainColor = DangerColor; }
 
             if (ColorsEqual(SpaceshipFloorColor, MainColor) && roomTypeSquareIsIn == greenhouse)

@@ -5,8 +5,6 @@ using static Galaxy_enders.Constants.EnumsAndScripts.DirectionsClass;
 using static Galaxy_enders.Constants.EnumsAndScripts.DirectionsClass.Directions;
 using static Galaxy_enders.Constants.Signal.Verbs;
 using static Galaxy_enders.Constants.Signal.Nouns;
-using static Galaxy_enders.Constants.EnumsAndScripts.Colors;
-using System.IO.Pipelines;
 
 namespace Galaxy_enders.Constants.Map
 {
@@ -34,12 +32,12 @@ namespace Galaxy_enders.Constants.Map
         {
             if (roomType == control_room) { return [up, right, down, left]; }
             if (roomType == spaceship) { return [up]; }
-            if (roomType == merchant_room) { return [down]; }
+            if (roomType == merchant_room) { return [up]; }
             if (roomType == greenhouse) { return [up, right, down, left]; }
-            if (roomType == battle_room) { return [down]; }
-            if (roomType == boss_room) { return [down]; }
+            if (roomType == battle_room) { return [up]; }
+            if (roomType == boss_room) { return [up]; }
             if (roomType == corridor) { return [up, down]; }
-            if (roomType == turn) { return [right, down]; }
+            if (roomType == turn) { return [up, right]; }
             if (roomType == junction) { return [up, right, left]; }
             if (roomType == intersection) { return [up, right, down, left]; }
 
@@ -67,10 +65,10 @@ namespace Galaxy_enders.Constants.Map
                     {
                         if (i == 7 && i == j)
                         { Squares[(i, j)] = new(Square.SquareTypes.terminal, new("Hack terminal", loot, Signal.Nouns.terminal, false), RoomType); }
-                        if (((i == 0 || i == 14) && j <= 8 && j >= 6) || ((j == 0 || j == 14) && i <= 8 && i >= 6))
-                        { Squares[(i, j)] = new(doorway, null, RoomType); }
                         if (i == 0 || i == 14 || j == 0 || j == 14)
                         { Squares[(i, j)] = new(wall, null, RoomType); }
+                        if (((i == 0 || i == 14) && j <= 8 && j >= 6) || ((j == 0 || j == 14) && i <= 8 && i >= 6))
+                        { Squares[(i, j)] = new(doorway, null, RoomType); }
                     }
                 }
             }
@@ -80,11 +78,11 @@ namespace Galaxy_enders.Constants.Map
                 {
                     for (int j = 0; j <= 14; j++)
                     {
-                        if (i == 5 && j == 5)
+                        if (i == 5 && j == 9)
                         { Squares[(i, j)] = new(Square.SquareTypes.vending_machine, new("View items in vending machine", openmenu, Signal.Nouns.vending_machine, false), RoomType); }
-                        if (i <= 4 || i == 14 || j >= 10 || j <= 4)
+                        if (i <= 4 || i >= 10 || j >= 10 || j == 0)
                         {
-                            if (i == 14 && j <= 8 && j >= 6)
+                            if (i <= 8 && i >= 6 && j == 0)
                             { Squares[(i, j)] = new(doorway, null, RoomType); }
                             else
                             { Squares[(i, j)] = new(wall, null, RoomType); }
@@ -118,10 +116,10 @@ namespace Galaxy_enders.Constants.Map
                     {
                         if (i == 7 && i == j)
                         { Squares[(i, j)] = new(fountain, null, RoomType); }
-                        if (((i == 0 || i == 14) && j <= 8 && j >= 6) || ((j == 0 || j == 14) && i <= 8 && i >= 6))
-                        { Squares[(i, j)] = new(doorway, null, RoomType); }
                         if (i == 0 || i == 14 || j == 0 || j == 14)
                         { Squares[(i, j)] = new(wall, null, RoomType); }
+                        if (((i == 0 || i == 14) && j <= 8 && j >= 6) || ((j == 0 || j == 14) && i <= 8 && i >= 6))
+                        { Squares[(i, j)] = new(doorway, null, RoomType); }
 
                     }
                 }
@@ -135,7 +133,7 @@ namespace Galaxy_enders.Constants.Map
                     {
                         if (i == 0 || i == 14 || j == 0 || j == 14)
                         {
-                            if (j == 14 && i <= 8 && i >= 6)
+                            if (j == 0 && i <= 8 && i >= 6)
                             { Squares[(i, j)] = new(doorway, null, RoomType); }
                             else
                             { Squares[(i, j)] = new(wall, null, RoomType); }
@@ -155,7 +153,7 @@ namespace Galaxy_enders.Constants.Map
                     {
                         if (i == 0 || i == 14 || j == 0 || j == 14)
                         {
-                            if (j == 14 && i <= 8 && i >= 6)
+                            if (j == 0 && i <= 8 && i >= 6)
                             { Squares[(i, j)] = new(doorway, null, RoomType); }
                             else
                             { Squares[(i, j)] = new(wall, null, RoomType); }
@@ -171,7 +169,7 @@ namespace Galaxy_enders.Constants.Map
                 {
                     for (int j = 0; j <= 14; j++)
                     {
-                        if ((i <= 4 || i >= 10) && (j <= 5 || j >= 9))
+                        if (i <= 4 || i >= 10 || ((j == 14 || j == 0) && (i == 5 || i == 9)))
                         { Squares[(i, j)] = new(wall, null, RoomType); }
                         else if ((j == 0 || j == 14) && i <= 8 && i >= 6)
                         { Squares[(i, j)] = new(doorway, null, RoomType); }
@@ -186,13 +184,13 @@ namespace Galaxy_enders.Constants.Map
                     {
                         if (i <= 4)
                         { Squares[(i, j)] = new(wall, null, RoomType); }
-                        if (j <= 4)
+                        if (j >= 10)
                         { Squares[(i, j)] = new(wall, null, RoomType); }
-                        if (i >= 10 && j >= 10)
+                        if (i >= 10 && j <= 4)
                         { Squares[(i, j)] = new(wall, null, RoomType); }
                         if (i == 0 || i == 14 || j == 0 || j == 14)
                         {
-                            if ((j == 14 && i <= 8 && i >= 6) || (i == 14 && j <= 8 && j >= 6))
+                            if ((j == 0 && i <= 8 && i >= 6) || (i == 14 && j <= 8 && j >= 6))
                             { Squares[(i, j)] = new(doorway, null, RoomType); }
                             else
                             { Squares[(i, j)] = new(wall, null, RoomType); }
@@ -214,7 +212,7 @@ namespace Galaxy_enders.Constants.Map
                         { Squares[(i, j)] = new(wall, null, RoomType); }
                         if (i == 0 || i == 14 || j == 0 || j == 14)
                         {
-                            if ((j == 14 && i <= 8 && i >= 6) || ((i == 14 || i == 0) && j <= 8 && j >= 6))
+                            if ((j == 0 && i <= 8 && i >= 6) || ((i == 14 || i == 0) && j <= 8 && j >= 6))
                             { Squares[(i, j)] = new(doorway, null, RoomType); }
                             else
                             { Squares[(i, j)] = new(wall, null, RoomType); }
