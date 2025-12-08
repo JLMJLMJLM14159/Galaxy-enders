@@ -55,9 +55,6 @@ namespace Galaxy_enders.Constants.Map
             {
                 for (int j = 0; j <= 14; j++)
                 {
-                    if (RoomType == greenhouse)
-                    { Squares[(i, j)] = null; }
-                    else
                     { Squares[(i, j)] = null; }
                 }
             }
@@ -250,20 +247,23 @@ namespace Galaxy_enders.Constants.Map
                 }
             }
 
-            Dictionary<(int, int), Square?> newSquares = [];
+            Dictionary<(int, int), Square?> bigStepChangingSquares = Squares;
+            Dictionary<(int, int), Square?> smallStepChangingSquares = [];
             int xAndYSizeOfSquaresGrid = 14;
 
-            foreach (KeyValuePair<(int, int), Square?> kvp in Squares)
+            for (int i = 0; i < (int)Direction; i++)
             {
-                for (int i = 0; i < (int)Direction; i++)
+                foreach (KeyValuePair<(int, int), Square?> kvp in Squares)
                 {
-                    newSquares
+                    smallStepChangingSquares
                     [(kvp.Key.Item2, xAndYSizeOfSquaresGrid - kvp.Key.Item1)]
-                    = Squares[kvp.Key];
+                    = bigStepChangingSquares[kvp.Key];
                 }
+
+                bigStepChangingSquares = smallStepChangingSquares;
             }
 
-            Squares = newSquares;
+            Squares = bigStepChangingSquares;
         }
     }
 }

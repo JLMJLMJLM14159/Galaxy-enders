@@ -14,6 +14,8 @@ using static Galaxy_enders.Constants.Character.CharacterTypes;
 using static Raylib_cs.Raylib;
 using static Raylib_cs.KeyboardKey;
 using static Raylib_cs.Color;
+using static Raylib_cs.ConfigFlags;
+using static Raylib_cs.TraceLogLevel;
 using static Raylib_cs.MouseCursor;
 
 namespace Galaxy_enders
@@ -46,8 +48,8 @@ namespace Galaxy_enders
             Character = gameSave.Character;
             Map = gameSave.Map;
 
-            SetConfigFlags(ConfigFlags.FullscreenMode);
-            SetTraceLogLevel(TraceLogLevel.Warning);
+            SetConfigFlags(FullscreenMode);
+            SetTraceLogLevel(Warning);
             InitWindow(0, 0, "Galaxy Enders");
             SetTargetFPS(60);
             SetExitKey(Null);

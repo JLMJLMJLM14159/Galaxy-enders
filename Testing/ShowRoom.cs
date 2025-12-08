@@ -3,7 +3,7 @@ using static Galaxy_enders.Constants.Map.Room;
 using static Galaxy_enders.Constants.EnumsAndScripts.DirectionsClass.Directions;
 using static Galaxy_enders.Constants.EnumsAndScripts.Colors;
 using static Raylib_cs.Raylib;
-using static Raylib_cs.Color;
+using static Raylib_cs.TraceLogLevel;
 using Raylib_cs;
 
 namespace Galaxy_enders.Testing
@@ -12,21 +12,31 @@ namespace Galaxy_enders.Testing
     {
         public static void Execute(string[] args)
         {
-            InitWindow(750, 750, "Galaxy Enders debug");
-
             if (args.Length < 3) { return; }
-            if (!Enum.TryParse(args[2], true, out RoomTypes roomType)) { return; }
+            if (args[2] == "all")
+            {
+                foreach (RoomTypes cycledRoomType in Enum.GetValues<RoomTypes>())
+                { RenderRoomImage(cycledRoomType); }
+            }
+            else if (Enum.TryParse(args[2], true, out RoomTypes roomType))
+            { RenderRoomImage(roomType); }
+        }
+
+        public static void RenderRoomImage(RoomTypes roomType)
+        {
+            SetTraceLogLevel(All);
+            InitWindow(1000, 750, "Galaxy Enders debug");
 
             Room roomToShow = new(roomType, up);
             RenderTexture2D roomRenderTexture = LoadRenderTexture(750, 750);
 
             BeginTextureMode(roomRenderTexture);
-            ClearBackground(Black);
+            ClearBackground(SpaceColor);
 
-            foreach (KeyValuePair<(int, int), Square?> Kvp in roomToShow.Squares)
+            foreach (KeyValuePair<(int, int), Square?> kvp in roomToShow.Squares)
             {
-                (int, int) coord = Kvp.Key;
-                Square? square = Kvp.Value;
+                (int, int) coord = kvp.Key;
+                Square? square = kvp.Value;
 
                 DrawRectangleV(new(coord.Item1 * 50, coord.Item2 * 50), new(50, 50), square == null ? SpaceColor : square.MainColor);
             }
@@ -34,8 +44,11 @@ namespace Galaxy_enders.Testing
             EndTextureMode();
 
             Image roomImg = LoadImageFromTexture(roomRenderTexture.Texture);
+            ImageFlipVertical(ref roomImg);
 
-            ExportImage(roomImg, $"{AppContext.BaseDirectory}/testing/{args[2]}.png");
+            ExportImage(roomImg, $"{AppContext.BaseDirectory}/testing/{roomType}.png");
+
+            CloseWindow();
         }
     }
 }

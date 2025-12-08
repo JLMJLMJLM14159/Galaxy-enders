@@ -4,7 +4,7 @@ namespace Galaxy_enders
 {
     public static class Program
     {
-        public static readonly Dictionary<string, Action<string[]>> DebugActions = new()
+        public static readonly Dictionary<string, Action<string[]>> DebugPrograms = new()
         {
             { "show_room", ShowRoom.Execute }
         };
@@ -13,13 +13,15 @@ namespace Galaxy_enders
         {
             Constants.FileManagement.FileCheck.Execute();
 
-            if (args.Length > 0)
+            if (args.Length > 1)
             {
-                if (args[0] == "--debug")
+                if (args[0] == "-debug" || args[0] == "--debug")
                 {
-                    if (DebugActions.TryGetValue(args[1], out Action<string[]>? action)) { action(args); }
-
-                    return;
+                    if (DebugPrograms.TryGetValue(args[1], out Action<string[]>? action))
+                    {
+                        action(args);
+                        return;
+                    }
                 }
             }
             
