@@ -7,24 +7,21 @@ using static Raylib_cs.MouseCursor;
 
 namespace Galaxy_enders.Constants.EnumsAndScripts
 {
-    public class ConfirmationDialogues
+    public static class ConfirmationDialogues
     {
-        private Vector2 _mousePos = GetMousePosition();
-        private float _screenWidth = GetScreenWidth();
-        private float _screenHeight = GetScreenHeight();
 
-        private void GetDeviceVariables()
+        private static (Vector2, float, float) GetDeviceVariables()
         {
             (Vector2 mousePos, float screenWidth, float screenHeight, float _, float _) =
-            Constants.EnumsAndScripts.GetDeviceVariables.Execute();
+            EnumsAndScripts.GetDeviceVariables.Execute();
 
-            _mousePos = mousePos;
-            _screenWidth = screenWidth;
-            _screenHeight = screenHeight;
+            return (mousePos, screenWidth, screenHeight);
         }
 
-        public bool DrawQuitConfirmationDialouge(Game game)
+        public static bool DrawQuitConfirmationDialouge(Game game)
         {
+            (Vector2 mousePos, float screenWidth, float screenHeight) = GetDeviceVariables();
+
             game.PrevStage = null;
 
             bool userConfirmedQuit = false;
@@ -35,9 +32,9 @@ namespace Galaxy_enders.Constants.EnumsAndScripts
                 ClearBackground(Black);
                 DrawText(
                     "Please release Escape...",
-                    (int)(_screenWidth / 2 -
+                    (int)(screenWidth / 2 -
                     MeasureText("Please release Escape...", 50) / 2),
-                    (int)(_screenHeight / 2 - 25),
+                    (int)(screenHeight / 2 - 25),
                     50,
                     White
                 );
@@ -49,9 +46,9 @@ namespace Galaxy_enders.Constants.EnumsAndScripts
                 ClearBackground(Black);
                 DrawText(
                     "Please release the mouse button...",
-                    (int)(_screenWidth / 2 -
+                    (int)(screenWidth / 2 -
                     MeasureText("Please release the mouse button...", 50) / 2),
-                    (int)(_screenHeight / 2 - 20),
+                    (int)(screenHeight / 2 - 20),
                     50,
                     White
                 );
@@ -62,19 +59,19 @@ namespace Galaxy_enders.Constants.EnumsAndScripts
 
             while (true)
             {
-                GetDeviceVariables();
+                (mousePos, screenWidth, screenHeight) = GetDeviceVariables();
 
                 BeginDrawing();
                 ClearBackground(Black);
 
                 DrawRectangleV(
-                    new Vector2(0, 0),
-                    new Vector2(_screenWidth / 2, _screenHeight),
+                    new(0, 0),
+                    new(screenWidth / 2, screenHeight),
                     Red
                 );
                 DrawRectangleV(
-                    new Vector2(_screenWidth / 2, 0),
-                    new Vector2(_screenWidth / 2, _screenHeight),
+                    new(screenWidth / 2, 0),
+                    new(screenWidth / 2, screenHeight),
                     Green
                 );
 
@@ -84,23 +81,23 @@ namespace Galaxy_enders.Constants.EnumsAndScripts
 
                 DrawText(
                     "Quit",
-                    (int)(_screenWidth * 3 / 4 - quitWidth / 2),
-                    (int)(_screenHeight / 2 - fontSize / 2),
+                    (int)(screenWidth * 3 / 4 - quitWidth / 2),
+                    (int)(screenHeight / 2 - fontSize / 2),
                     fontSize,
                     Black
                 );
 
                 DrawText(
                     "Cancel",
-                    (int)(_screenWidth / 4 - cancelWidth / 2),
-                    (int)(_screenHeight / 2 - fontSize / 2),
+                    (int)(screenWidth / 4 - cancelWidth / 2),
+                    (int)(screenHeight / 2 - fontSize / 2),
                     fontSize,
                     White
                 );
 
                 if (IsMouseButtonPressed(MouseButton.Left))
                 {
-                    if (_mousePos.X > _screenWidth / 2)
+                    if (mousePos.X > screenWidth / 2)
                     { userConfirmedQuit = true; }
 
                     break;
@@ -114,8 +111,10 @@ namespace Galaxy_enders.Constants.EnumsAndScripts
             return userConfirmedQuit;
         }
 
-        public bool DrawConfirmationDialouge(string thing, Game? game)
+        public static bool DrawConfirmationDialouge(string thing, Game? game)
         {
+            (Vector2 mousePos, float screenWidth, float screenHeight) = GetDeviceVariables();
+
             if (game != null) { game.PrevStage = null; }
             bool userConfirmedThing = false;
 
@@ -125,9 +124,9 @@ namespace Galaxy_enders.Constants.EnumsAndScripts
                 ClearBackground(Black);
                 DrawText(
                     "Please release Escape...",
-                    (int)(_screenWidth / 2 -
+                    (int)(screenWidth / 2 -
                     MeasureText("Please release Escape...", 50) / 2),
-                    (int)(_screenHeight / 2 - 20),
+                    (int)(screenHeight / 2 - 20),
                     50,
                     White
                 );
@@ -139,9 +138,9 @@ namespace Galaxy_enders.Constants.EnumsAndScripts
                 ClearBackground(Black);
                 DrawText(
                     "Please release the mouse button...",
-                    (int)(_screenWidth / 2 -
+                    (int)(screenWidth / 2 -
                     MeasureText("Please release the mouse button...", 50) / 2),
-                    (int)(_screenHeight / 2 - 20),
+                    (int)(screenHeight / 2 - 20),
                     50,
                     White
                 );
@@ -152,19 +151,19 @@ namespace Galaxy_enders.Constants.EnumsAndScripts
 
             while (true)
             {
-                GetDeviceVariables();
+                (mousePos, screenWidth, screenHeight) = GetDeviceVariables();
 
                 BeginDrawing();
                 ClearBackground(Black);
 
                 DrawRectangleV(
                     new Vector2(0, 0),
-                    new Vector2(_screenWidth / 2, _screenHeight),
+                    new Vector2(screenWidth / 2, screenHeight),
                     Red
                 );
                 DrawRectangleV(
-                    new Vector2(_screenWidth / 2, 0),
-                    new Vector2(_screenWidth / 2, _screenHeight),
+                    new Vector2(screenWidth / 2, 0),
+                    new Vector2(screenWidth / 2, screenHeight),
                     Green
                 );
 
@@ -174,23 +173,23 @@ namespace Galaxy_enders.Constants.EnumsAndScripts
 
                 DrawText(
                     thing,
-                    (int)(_screenWidth * 3 / 4 - thingWidth / 2),
-                    (int)(_screenHeight / 2 - fontSize / 2),
+                    (int)(screenWidth * 3 / 4 - thingWidth / 2),
+                    (int)(screenHeight / 2 - fontSize / 2),
                     fontSize,
                     Black
                 );
 
                 DrawText(
                     "No",
-                    (int)(_screenWidth / 4 - noWidth / 2),
-                    (int)(_screenHeight / 2 - fontSize / 2),
+                    (int)(screenWidth / 4 - noWidth / 2),
+                    (int)(screenHeight / 2 - fontSize / 2),
                     fontSize,
                     White
                 );
 
                 if (IsMouseButtonPressed(MouseButton.Left))
                 {
-                    if (_mousePos.X > _screenWidth / 2)
+                    if (mousePos.X > screenWidth / 2)
                     { userConfirmedThing = true; }
 
                     break;
@@ -204,8 +203,10 @@ namespace Galaxy_enders.Constants.EnumsAndScripts
             return userConfirmedThing;
         }
 
-        public bool DrawChoiceDialouge(string question, string left, string right, Game? game)
+        public static bool DrawChoiceDialouge(string question, string left, string right, Game? game)
         {
+            (Vector2 mousePos, float screenWidth, float screenHeight) = GetDeviceVariables();
+
             if (game != null) { game.PrevStage = null; }
             bool choseRight = false;
 
@@ -215,9 +216,9 @@ namespace Galaxy_enders.Constants.EnumsAndScripts
                 ClearBackground(Black);
                 DrawText(
                     "Please release Escape...",
-                    (int)(_screenWidth / 2 -
+                    (int)(screenWidth / 2 -
                     MeasureText("Please release Escape...", 50) / 2),
-                    (int)(_screenHeight / 2 - 20),
+                    (int)(screenHeight / 2 - 20),
                     50,
                     White
                 );
@@ -229,9 +230,9 @@ namespace Galaxy_enders.Constants.EnumsAndScripts
                 ClearBackground(Black);
                 DrawText(
                     "Please release the mouse button...",
-                    (int)(_screenWidth / 2 -
+                    (int)(screenWidth / 2 -
                     MeasureText("Please release the mouse button...", 50) / 2),
-                    (int)(_screenHeight / 2 - 20),
+                    (int)(screenHeight / 2 - 20),
                     50,
                     White
                 );
@@ -242,19 +243,19 @@ namespace Galaxy_enders.Constants.EnumsAndScripts
 
             while (true)
             {
-                GetDeviceVariables();
+                (mousePos, screenWidth, screenHeight) = GetDeviceVariables();
 
                 BeginDrawing();
                 ClearBackground(Black);
 
                 DrawRectangleV(
                     new Vector2(0, 0),
-                    new Vector2(_screenWidth / 2, _screenHeight),
+                    new Vector2(screenWidth / 2, screenHeight),
                     Red
                 );
                 DrawRectangleV(
-                    new Vector2(_screenWidth / 2, 0),
-                    new Vector2(_screenWidth / 2, _screenHeight),
+                    new Vector2(screenWidth / 2, 0),
+                    new Vector2(screenWidth / 2, screenHeight),
                     Green
                 );
 
@@ -266,31 +267,31 @@ namespace Galaxy_enders.Constants.EnumsAndScripts
 
                 DrawText(
                     question,
-                    (int)(_screenWidth / 2 - questionWidth / 2),
-                    (int)(_screenHeight / 4 - fontSize / 2),
+                    (int)(screenWidth / 2 - questionWidth / 2),
+                    (int)(screenHeight / 4 - fontSize / 2),
                     questionFontSize,
                     Black
                 );
 
                 DrawText(
                     right,
-                    (int)(_screenWidth * 3 / 4 - rightWidth / 2),
-                    (int)(_screenHeight / 2 - fontSize / 2),
+                    (int)(screenWidth * 3 / 4 - rightWidth / 2),
+                    (int)(screenHeight / 2 - fontSize / 2),
                     fontSize,
                     Black
                 );
 
                 DrawText(
                     left,
-                    (int)(_screenWidth / 4 - leftWidth / 2),
-                    (int)(_screenHeight / 2 - fontSize / 2),
+                    (int)(screenWidth / 4 - leftWidth / 2),
+                    (int)(screenHeight / 2 - fontSize / 2),
                     fontSize,
                     White
                 );
 
                 if (IsMouseButtonPressed(MouseButton.Left))
                 {
-                    if (_mousePos.X > _screenWidth / 2)
+                    if (mousePos.X > screenWidth / 2)
                     { choseRight = true; }
 
                     break;
