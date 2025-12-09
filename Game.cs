@@ -86,7 +86,7 @@ namespace Galaxy_enders
                     if (Stage == main) { SetMouseCursor(Arrow); }
                     if (Stage == map) { SetMouseCursor(Crosshair); TrySectionSwitchOnMapOpen(); }
 
-                    SaveGame.Execute(_slot, new());
+                    SaveGame.Execute(_slot, new(Character, Map));
 
                     PrevStage = Stage;
                 }
