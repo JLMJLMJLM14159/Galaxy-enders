@@ -202,7 +202,7 @@ namespace Galaxy_enders
         public bool HandleMainInput()
         {
             if (IsKeyPressed(Escape))
-            { return new ConfirmationDialogues().DrawQuitConfirmationDialouge(this); }
+            { return ConfirmationDialogues.DrawQuitConfirmationDialouge(this); }
             if (IsKeyDown(LeftControl) && IsKeyPressed(S))
             { SaveGame.Execute(_slot, new(Character, Map)); }
             if (IsKeyPressed(M) && true /* REPLACE WITH OPEN MAP CONDITION */) { Stage = map; }
@@ -326,7 +326,7 @@ namespace Galaxy_enders
         public bool HandleMapInput()
         {
             if (IsKeyPressed(Escape))
-            { return new ConfirmationDialogues().DrawQuitConfirmationDialouge(this); }
+            { return ConfirmationDialogues.DrawQuitConfirmationDialouge(this); }
             if (IsKeyPressed(M)) { Stage = main; }
             if (IsMouseButtonDown(MouseButton.Left) && _mousePos.Y >= 50)
             {
