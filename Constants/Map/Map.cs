@@ -12,10 +12,12 @@ namespace Galaxy_enders.Constants.Map
 
         public int? FindSection(Character character)
         {
+            CharacterCoord characterCoord = character.CharacterCoord;
+
             foreach (Section section in Sections)
             {
-                if (section.HowFarOut == character.HowFarOut
-                && section.Placement == character.Placement)
+                if (section.HowFarOut == characterCoord.HowFarOut
+                && section.Placement == characterCoord.Placement)
                 {
                     return Sections.IndexOf(section);
                 }
