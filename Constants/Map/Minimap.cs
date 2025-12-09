@@ -8,6 +8,7 @@ namespace Galaxy_enders.Constants.Map
     public class Minimap
     {
         public Texture2D MainTexture;
+        public (int, int) LocationCoord;
         public Dictionary<(int, int), Texture2D> RoomTextures = [];
         private Location _lastLocationState;
         private readonly Location _currentLocation;
@@ -26,18 +27,19 @@ namespace Galaxy_enders.Constants.Map
             {
                 for (int j = 0; j < 8; j++)
                 {
-                    RoomTextures[(i, j)] = DrawRoom((i, j), game);
+                    RoomTextures[(i, j)] = DrawRoom((i, j), game.Character);
                 }
             }
 
-            MainTexture = PutAllRoomTexturesTogether(game);
+            MainTexture = PutAllRoomTexturesTogether(game.Character);
         }
 
-        public void UpdateMinimap(Game game)
+        public void UpdateMinimap(Character character)
         {
-            if (game.Character.CharacterCoord.RoomsCoord != _prevRoomsCoord)
-            { RoomTextures[_prevRoomsCoord] = DrawRoom(_prevRoomsCoord, game); }
-            RoomTextures[_currentRoomsCoord] = DrawRoom(_currentRoomsCoord, game);
+            if (character.CharacterCoord.RoomsCoord != _prevRoomsCoord)
+            { RoomTextures[_prevRoomsCoord] = DrawRoom(_prevRoomsCoord, character); }
+
+            RoomTextures[_currentRoomsCoord] = DrawRoom(_currentRoomsCoord, character);
 
             foreach (KeyValuePair<(int, int), Room?> kvp in _lastLocationState.Rooms)
             {
@@ -48,7 +50,7 @@ namespace Galaxy_enders.Constants.Map
                 {
                     if (lastRoomState != _currentLocation.Rooms[coord])
                     {
-                        RoomTextures[coord] = DrawRoom(kvp.Key, game);
+                        RoomTextures[coord] = DrawRoom(kvp.Key, character);
                     }
                 }
                 catch { }
@@ -56,10 +58,10 @@ namespace Galaxy_enders.Constants.Map
 
             _lastLocationState = _currentLocation;
 
-            MainTexture = PutAllRoomTexturesTogether(game);
+            MainTexture = PutAllRoomTexturesTogether(character);
         }
 
-        private Texture2D PutAllRoomTexturesTogether(Game game)
+        private Texture2D PutAllRoomTexturesTogether(Character character)
         {
             int xSquish;
             int ySquish;
@@ -88,7 +90,13 @@ namespace Galaxy_enders.Constants.Map
             {
                 for (int j = topLeftRoomCoord.Item2; j <= topLeftRoomCoord.Item2 + 4; j++)
                 {
-                    DrawTextureRec(RoomTextures[(i, j)], new(0, 0, RoomTextures[(i, j)].Width, RoomTextures[(i, j)].Height), new((i - topLeftRoomCoord.Item1) * 60, (j - topLeftRoomCoord.Item2) * 60), White);
+                    while (true)
+                    {
+                        try
+                        { DrawTextureRec(RoomTextures[(i, j)], new(0, 0, RoomTextures[(i, j)].Width, RoomTextures[(i, j)].Height), new((i - topLeftRoomCoord.Item1) * 60, (j - topLeftRoomCoord.Item2) * 60), White); break; }
+                        catch
+                        { DrawRoom((i, j), character); }
+                    }
                 }
             }
 
@@ -97,7 +105,7 @@ namespace Galaxy_enders.Constants.Map
             return target.Texture;
         }
 
-        private Texture2D DrawRoom((int, int) targetRoomCoord, Game game)
+        private Texture2D DrawRoom((int, int) targetRoomCoord, Character character)
         {
             RenderTexture2D target = LoadRenderTexture(60, 60);
 
@@ -113,7 +121,7 @@ namespace Galaxy_enders.Constants.Map
                 {
                     DrawRectangleV(new(kvp.Key.Item1 * 4, kvp.Key.Item2 * 4), new(4, 4), kvp.Value == null ? SpaceColor : kvp.Value.MainColor);
 
-                    CharacterCoord characterCoord = game.Character.CharacterCoord;
+                    CharacterCoord characterCoord = character.CharacterCoord;
 
                     if (characterCoord.RoomsCoord == targetRoomCoord)
                     {

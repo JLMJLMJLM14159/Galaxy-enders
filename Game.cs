@@ -256,14 +256,14 @@ namespace Galaxy_enders
             }
             else
             {
-                DrawLevel();
+                DrawCharacter();
                 DrawInfoBar();
                 DrawMinimap();
             }
         }
 
         // DRAWING THE CHARACTER AND THE STAGE THEY'RE ON
-        public void DrawLevel()
+        public void DrawCharacter()
         {
             Texture2D texture =
             _textures["Characters"][char.ToUpper(Character.CharacterType.ToString()![0]) + Character.CharacterType.ToString()![1..]]
@@ -285,10 +285,10 @@ namespace Galaxy_enders
         // SELF-EXPLANATORY, RUNS EVERY FRAME
         public void DrawMinimap()
         {
-            if (Stage != PrevStage)
+            if (Stage != PrevStage || Minimap.LocationCoord != Character.CharacterCoord.LocationsCoord)
             { Minimap = new(this); }
             else
-            { Minimap.UpdateMinimap(this); }
+            { Minimap.UpdateMinimap(Character); }
 
             DrawRectangleV(
                 new(
