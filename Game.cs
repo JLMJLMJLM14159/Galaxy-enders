@@ -86,7 +86,7 @@ namespace Galaxy_enders
                     if (Stage == main) { SetMouseCursor(Arrow); }
                     if (Stage == map) { SetMouseCursor(Crosshair); TrySectionSwitchOnMapOpen(); }
 
-                    SaveGame.Execute(_slot, new(Character, Map));
+                    SaveGame.Execute(_slot, new());
 
                     PrevStage = Stage;
                 }
@@ -241,7 +241,7 @@ namespace Galaxy_enders
         // RUNS FUNCTIONS TO DRAW ON
         public void DrawMainScreen()
         {
-            if (Map.Sections[Map.FindSection(Character)!.Value].Locations[Character.LocationsCoord] == null)
+            if (Map.Sections[Map.FindSection(Character)!.Value].Locations[Character.CharacterCoord.LocationsCoord] == null)
             {
                 string text = "Empty location, please go somewhere else.\n"
                 + "Press 'M' to open the map and choose somewhere else to go.";
@@ -336,21 +336,23 @@ namespace Galaxy_enders
                 i = Math.Clamp(i, 0, 19);
                 j = Math.Clamp(j, 0, 19);
 
+                CharacterCoord characterCoord = Character.CharacterCoord;
+
                 if (
-                    Character.LocationsCoord == (i - 1, j - 1) ||
-                    Character.LocationsCoord == (i, j - 1) ||
-                    Character.LocationsCoord == (i + 1, j - 1) ||
-                    Character.LocationsCoord == (i + 1, j) ||
-                    Character.LocationsCoord == (i + 1, j + 1) ||
-                    Character.LocationsCoord == (i, j + 1) ||
-                    Character.LocationsCoord == (i - 1, j + 1) ||
-                    Character.LocationsCoord == (i - 1, j)
+                    characterCoord.LocationsCoord == (i - 1, j - 1) ||
+                    characterCoord.LocationsCoord == (i, j - 1) ||
+                    characterCoord.LocationsCoord == (i + 1, j - 1) ||
+                    characterCoord.LocationsCoord == (i + 1, j) ||
+                    characterCoord.LocationsCoord == (i + 1, j + 1) ||
+                    characterCoord.LocationsCoord == (i, j + 1) ||
+                    characterCoord.LocationsCoord == (i - 1, j + 1) ||
+                    characterCoord.LocationsCoord == (i - 1, j)
                 )
                 {
-                    Map.Sections[Map.FindSection(Character)!.Value].Locations[Character.LocationsCoord] = null;
+                    Map.Sections[Map.FindSection(Character)!.Value].Locations[characterCoord.LocationsCoord] = null;
                     Map = Character.GoSomewhere(Map.Sections[Map.FindSection(Character)!.Value].HowFarOut, Map.Sections[Map.FindSection(Character)!.Value].Placement, (i, j), Map);
 
-                    if (Map.Sections[Map.FindSection(Character)!.Value].Locations[Character.LocationsCoord] != null)
+                    if (Map.Sections[Map.FindSection(Character)!.Value].Locations[characterCoord.LocationsCoord] != null)
                     { Stage = main; }
                 }
             }
@@ -404,7 +406,7 @@ namespace Galaxy_enders
                 int j = coord.Item2;
 
                 string? textureKey = null;
-                if (coord == Character.LocationsCoord)
+                if (coord == Character.CharacterCoord.LocationsCoord)
                 {
                     if (Character.CharacterType == fighter) { textureKey = "fightership"; }
                     if (Character.CharacterType == tank) { textureKey = "tankship"; }
@@ -431,8 +433,10 @@ namespace Galaxy_enders
         // WHEN OPENING MAP, TRYING TO SEE WHETHER TO GO TO A NEW SECTION
         public void TrySectionSwitchOnMapOpen()
         {
-            int x = Character.LocationsCoord.Item1;
-            int y = Character.LocationsCoord.Item2;
+            CharacterCoord characterCoord = Character.CharacterCoord;
+
+            int x = characterCoord.LocationsCoord.Item1;
+            int y = characterCoord.LocationsCoord.Item2;
 
             if (x == 0 || x == 19 || y == 0 || y == 19)
             {
@@ -444,25 +448,27 @@ namespace Galaxy_enders
                 else if (x == 0) direction = left;
                 else { return; }
 
-                (int newHowFarOut, int newPlacement, (int, int) newCoord) = Map.FindAdjacentSection(Character.HowFarOut, Character.Placement, direction, Character.LocationsCoord);
-                Map = Character.GoSomewhere(newHowFarOut, newPlacement, newCoord, Map);
+                (int newHowFarOut, int newPlacement, (int, int) newLocationsCoord) = Map.FindAdjacentSection(characterCoord.HowFarOut, characterCoord.Placement, direction, characterCoord.LocationsCoord);
+                Map = Character.GoSomewhere(newHowFarOut, newPlacement, newLocationsCoord, Map);
             }
         }
 
         // FILLED WITH INFO, RUNS EVERY FRAME
         public void DrawInfoBar()
         {
+            CharacterCoord characterCoord = Character.CharacterCoord;
+
             DrawRectangle(0, 0, (int)_screenWidth, 49, Green);
             DrawText(
-                $"({Character.HowFarOut}, {Character.Placement})",
-                (int)(_screenWidth - 1 - MeasureText($"({Character.HowFarOut}, {Character.Placement})", 22)),
+                $"({characterCoord.HowFarOut}, {characterCoord.Placement})",
+                (int)(_screenWidth - 1 - MeasureText($"({characterCoord.HowFarOut}, {characterCoord.Placement})", 22)),
                 1,
                 22,
                 Black
             );
             DrawText(
-                $"({Character.LocationsCoord.Item1}, {Character.LocationsCoord.Item2})",
-                (int)(_screenWidth - 1 - MeasureText($"({Character.LocationsCoord.Item1}, {Character.LocationsCoord.Item2})", 22)),
+                $"({characterCoord.LocationsCoord.Item1}, {characterCoord.LocationsCoord.Item2})",
+                (int)(_screenWidth - 1 - MeasureText($"({characterCoord.LocationsCoord.Item1}, {characterCoord.LocationsCoord.Item2})", 22)),
                 27,
                 22,
                 Black
@@ -472,10 +478,31 @@ namespace Galaxy_enders
     
     // CONTAINS CHARACTER AND MAP, SAVES THIS TO GAME FILES
     [MemoryPackable]
-    public partial class GameSave(Character character, Map map)
+    public partial class GameSave
     {
-        public Character Character { get; set; } = character;
-        public Map Map { get; set; } = map;
+        public Character Character { get; set; }
+        public Map Map { get; set; }
+
+        /// <summary>
+        /// USE TO DUCT TAPE A CHARACTER AND MAP TOGETHER
+        /// </summary>
+        /// <param name="character"></param>
+        /// <param name="map"></param>
+        [MemoryPackConstructor]
+        public GameSave(Character character, Map map)
+        { Character = character; Map = map; }
+
+        /// <summary>
+        /// USE FOR NEW GAMESAVE WITH NO DATA ALREADY
+        /// </summary>
+        public GameSave()
+        {
+
+            Character = new(Character.AskForCharacterType());
+            Map = new();
+
+            Character.GoSomewhere(0, 0, Character.CharacterCoord.LocationsCoord, Map);
+        }
 
         public void Execute(int slot)
         { Game _ = new(slot, this); }

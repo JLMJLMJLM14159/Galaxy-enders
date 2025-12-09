@@ -6,6 +6,7 @@ using static Raylib_cs.Color;
 using static Raylib_cs.MouseButton;
 using static Galaxy_enders.Constants.Map.Location.LocationTypes;
 using static Galaxy_enders.Constants.Character.CharacterTypes;
+using static Galaxy_enders.Constants.Map.Room.RoomTypes;
 using static Galaxy_enders.Constants.EnumsAndScripts.DirectionsClass;
 using static Galaxy_enders.Constants.EnumsAndScripts.DirectionsClass.Directions;
 
@@ -22,14 +23,10 @@ namespace Galaxy_enders.Constants
             shooter
         }
 
-        public int HowFarOut { get; set; } // FOR SECTIONS LOCATION
-        public int Placement { get; set; } // FOR SECTIONS LOCATION
-        public (int, int) LocationsCoord { get; set; } // INSIDE SECTION, WHICH LOCATION IN
-        public (int, int) RoomsCoord { get; set; } // INSIDE LOCATION (MAIN LEVEL), WHICH ROOM IN
-        public (int, int) SquaresCoord { get; set; } // INSIDE ROOM, WHICH SQUARE IN
+        public CharacterCoord CharacterCoord { get; set; }
         public CharacterTypes CharacterType { get; set; } // IS AN ENUM
         public int Level { get; set; } // WILL INCREASE (NAHHHHH)
-        public int Xp { get; set; } // WHEN REACHES MaxHp THEN RESET
+        public int Xp { get; set; } // WHEN REACHES MaxXp THEN RESET
         public int MaxXp { get; set; } // WILL RISE EVERY TIME Xp REACHES IT AND THAT WILL INCREASE Level
         public int Hp { get; set; } // WILL FLUCTUATE
         public int MaxHp { get; set; } // WILL RISE WITH STUFF
@@ -46,9 +43,12 @@ namespace Galaxy_enders.Constants
         public Character(CharacterTypes characterType)
         {
             Random random = new();
-            HowFarOut = 0;
-            Placement = 0;
-            LocationsCoord = (random.Next(0, 2) + 9, random.Next(0, 2) + 9);
+
+            CharacterCoord = new() {
+                HowFarOut = 0,
+                Placement = 0,
+                LocationsCoord = (random.Next(0, 2) + 9, random.Next(0, 2) + 9),
+            };
             CharacterType = characterType;
             Level = 0;
             Xp = 0;
@@ -65,32 +65,21 @@ namespace Galaxy_enders.Constants
         }
 
         // WHAT DO YOU THINK IT DOES
-        public Map.Map GoSomewhere(int howFarOut, int placement, (int, int) coord, Map.Map map)
+        public Map.Map GoSomewhere(int howFarOut, int placement, (int, int) locationsCoord, Map.Map map)
         {
-            if (map.FindSection(new(fighter) { HowFarOut = howFarOut, Placement = placement }) == null)
+            if (map.FindSection(new(fighter) { CharacterCoord = new() { HowFarOut = howFarOut, Placement = placement } }) == null)
             { map.Sections.Add(new(howFarOut, placement, false)); }
 
-            if (map.Sections[map.FindSection(new(fighter)
+            if (map.Sections[map.FindSection(new(fighter) { CharacterCoord = new() { HowFarOut = howFarOut, Placement = placement } })!.Value].Locations[locationsCoord] != null)
             {
-                HowFarOut = howFarOut,
-                Placement = placement
-            })!.Value].Locations[coord] != null)
-            {
-                if (map.Sections[map.FindSection(new(fighter)
-                {
-                    HowFarOut = howFarOut,
-                    Placement = placement
-                })!.Value].Locations[coord]!.WhatsThere == not_allowed)
+                if (map.Sections[map.FindSection(new(fighter) { CharacterCoord = new() { HowFarOut = howFarOut, Placement = placement } })!.Value].Locations[locationsCoord]!.WhatsThere == not_allowed)
                 { return map; }
             }
 
-            HowFarOut = howFarOut;
-            Placement = placement;
-            LocationsCoord = coord;
+            CharacterCoord = new() { HowFarOut = howFarOut, Placement = placement, LocationsCoord = locationsCoord };
 
             if (map.FindSection(this) == null)
-            { map.Sections.Add(new(HowFarOut, Placement, false));
-            }
+            { map.Sections.Add(new(howFarOut, placement, false)); }
 
             int i = map.Sections[map.FindSection(this)!.Value].Placement;
             List<Directions> outDirections = [];
@@ -98,35 +87,26 @@ namespace Galaxy_enders.Constants
             int totalSections = ((howFarOut * 2 + 1) * (howFarOut * 2 + 1)) - ((howFarOut * 2 - 1) * (howFarOut * 2 - 1));
 
             if (i <= howFarOut)
-            { outDirections.Add(up);
-            }
+            { outDirections.Add(up); }
             if (howFarOut * 3 >= i && i >= howFarOut)
-            { outDirections.Add(right);
-            }
+            { outDirections.Add(right); }
             if (howFarOut * 5 >= i && i >= howFarOut * 3)
-            { outDirections.Add(down);
-            }
+            { outDirections.Add(down); }
             if (howFarOut * 7 >= i && i >= howFarOut * 5)
-            { outDirections.Add(left);
-            }
+            { outDirections.Add(left); }
             if (totalSections - 1 >= i && i >= howFarOut * 7)
-            { outDirections.Add(up);
-            }
+            { outDirections.Add(up); }
 
             if (outDirections.Count == 1)
             {
                 if (outDirections[0] == up)
-                { unavailableDirections.Add(down);
-                }
+                { unavailableDirections.Add(down); }
                 if (outDirections[0] == right)
-                { unavailableDirections.Add(left);
-                }
+                { unavailableDirections.Add(left); }
                 if (outDirections[0] == down)
-                { unavailableDirections.Add(up);
-                }
+                { unavailableDirections.Add(up); }
                 if (outDirections[0] == left)
-                { unavailableDirections.Add(right);
-                }
+                { unavailableDirections.Add(right); }
             }
 
             if (unavailableDirections.Contains(up))
@@ -137,8 +117,7 @@ namespace Galaxy_enders.Constants
                     int y = kvp.Key.Item2;
 
                     if (y == 0)
-                    { map.Sections[map.FindSection(this)!.Value].Locations[kvp.Key] = new(not_allowed);
-                    }
+                    { map.Sections[map.FindSection(this)!.Value].Locations[kvp.Key] = new(not_allowed); }
                 }
             }
             if (unavailableDirections.Contains(right))
@@ -149,8 +128,7 @@ namespace Galaxy_enders.Constants
                     int y = kvp.Key.Item2;
 
                     if (x == 19)
-                    { map.Sections[map.FindSection(this)!.Value].Locations[kvp.Key] = new(not_allowed);
-                    }
+                    { map.Sections[map.FindSection(this)!.Value].Locations[kvp.Key] = new(not_allowed); }
                 }
             }
             if (unavailableDirections.Contains(down))
@@ -161,8 +139,7 @@ namespace Galaxy_enders.Constants
                     int y = kvp.Key.Item2;
 
                     if (y == 19)
-                    { map.Sections[map.FindSection(this)!.Value].Locations[kvp.Key] = new(not_allowed);
-                    }
+                    { map.Sections[map.FindSection(this)!.Value].Locations[kvp.Key] = new(not_allowed); }
                 }
             }
             if (unavailableDirections.Contains(left))
@@ -173,13 +150,45 @@ namespace Galaxy_enders.Constants
                     int y = kvp.Key.Item2;
 
                     if (x == 0)
-                    { map.Sections[map.FindSection(this)!.Value].Locations[kvp.Key] = new(not_allowed);
+                    { map.Sections[map.FindSection(this)!.Value].Locations[kvp.Key] = new(not_allowed); }
+                }
+            }
+
+            Location? currentCharacterLocation = map.Sections[map.FindSection(this)!.Value].Locations[CharacterCoord.LocationsCoord];
+
+            if (currentCharacterLocation != null)
+            {
+                Dictionary<(int, int), Room?> roomsInCharacterLocation = currentCharacterLocation.Rooms;
+
+                if (
+                    currentCharacterLocation.WhatsThere == mystery ||
+                    currentCharacterLocation.WhatsThere == elite
+                )
+                {
+                    if (roomsInCharacterLocation[(4, 0)] != null)
+                    {
+                        if (roomsInCharacterLocation[(4, 0)]!.RoomType == spaceship)
+                        {
+                            CharacterCoord = new() {
+                                HowFarOut = CharacterCoord.HowFarOut,
+                                LocationsCoord = CharacterCoord.LocationsCoord,
+                                RoomsCoord = (4, 0)
+                            };
+                        }
+                        else
+                        {
+                            CharacterCoord = new() {
+                                HowFarOut = CharacterCoord.HowFarOut,
+                                LocationsCoord = CharacterCoord.LocationsCoord,
+                                RoomsCoord = (4, 8)
+                            };
+                        }
                     }
                 }
             }
 
             return map;
-            }
+        }
 
         // CONTAINS OWN LOOP
         public static CharacterTypes AskForCharacterType()
@@ -271,5 +280,14 @@ namespace Galaxy_enders.Constants
                 ) { return shooter; }
             }
         }
+    }
+
+    public struct CharacterCoord
+    {
+        public int HowFarOut;
+        public int Placement;
+        public (int, int) LocationsCoord;
+        public (int, int)? RoomsCoord;
+        public (int, int)? SquaresCoord;
     }
 }

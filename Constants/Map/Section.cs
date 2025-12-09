@@ -37,34 +37,35 @@ namespace Galaxy_enders.Constants.Map
                         (i == 10 && i == j)) &&
                         startingSection
                     )
-                    { Locations[coord] = new Location(mystery); }
-                    else if ((
-                        (i == 0 && j == 0) ||
-                        (i == 0 && j == 19) ||
-                        (i == 19 && j == 0) ||
-                        (i == 19 && j == 19))
-                        && !Locations.ContainsKey(coord)
-                    )
-                    { Locations[coord] = new Location(not_allowed); }
-                    else if ((i == 0 || i == 19 || j == 0 || j == 19) && !Locations.ContainsKey(coord))
-                    { Locations[coord] = new Location(boss); }
-                    else if (!(i == 0 || i == 19 || j == 0 || j == 19))
+                    { Locations[coord] = new(mystery); }
+                    else
                     {
-                        double rand = random.NextDouble();
-                        double cumulative = 0.0;
-                        LocationTypes? selected = null;
+                        int cond1 = Convert.ToInt32(i == 0);
+                        int cond2 = Convert.ToInt32(i == 19);
+                        int cond3 = Convert.ToInt32(j == 0);
+                        int cond4 = Convert.ToInt32(j == 19);
+                        int sum = cond1 + cond2 + cond3 + cond4;
 
-                        for (int k = 0; k < options.Length; k++)
+                        if (sum == 2) { Locations[coord] = new(not_allowed); }
+                        else if (sum == 1) { Locations[coord] = new(boss); }
+                        else
                         {
-                            cumulative += weights[k];
-                            if (rand < cumulative)
-                            {
-                                selected = options[k];
-                                break;
-                            }
-                        }
+                            double rand = random.NextDouble();
+                            double cumulative = 0.0;
+                            LocationTypes? selected = null;
 
-                        if (selected != null) { Locations[coord] = new Location(selected.Value); }
+                            for (int k = 0; k < options.Length; k++)
+                            {
+                                cumulative += weights[k];
+                                if (rand < cumulative)
+                                {
+                                    selected = options[k];
+                                    break;
+                                }
+                            }
+
+                            if (selected != null) { Locations[coord] = new(selected.Value); }
+                        }
                     }
                 }
             }
