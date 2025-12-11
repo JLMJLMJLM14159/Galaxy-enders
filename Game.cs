@@ -425,7 +425,7 @@ namespace Galaxy_enders
                     float drawHeight = texture.Height * scale;
                     float x = i * _divToWidth + (_divToWidth - drawWidth) / 2;
                     float y = 50 + j * _divToHeight + (_divToHeight - drawHeight) / 2;
-                    DrawTextureEx(texture, new Vector2(x, y), 0, scale, White);
+                    DrawTextureEx(texture, new(x, y), 0, scale, White);
                 }
             }
         }
