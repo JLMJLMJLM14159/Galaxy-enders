@@ -18,14 +18,14 @@ namespace Galaxy_enders.Constants.Map
 
         public Minimap(Game game)
         {
-            _currentLocation = game.Map.Sections[game.Map.FindSection(game.Character)!.Value].Locations[game.Character.CharacterCoord.LocationsCoord]!;
+            _currentLocation = game.Map.Sections[game.Map.FindSection(game.Character.CharacterCoord)!.Value].Locations[game.Character.CharacterCoord.LocationsCoord]!;
             _lastLocationState = _currentLocation;
-            _currentRoomsCoord = game.Character.CharacterCoord.RoomsCoord != null ? game.Character.CharacterCoord.RoomsCoord.Value : (4, 4);
+            _currentRoomsCoord = game.Character.CharacterCoord.RoomsCoord;
             _prevRoomsCoord = _currentRoomsCoord;
 
-            for (int i = 0; i < 8; i++)
+            for (int i = 0; i < 9; i++)
             {
-                for (int j = 0; j < 8; j++)
+                for (int j = 0; j < 9; j++)
                 {
                     RoomTextures[(i, j)] = DrawRoom((i, j), game.Character);
                 }
@@ -63,40 +63,20 @@ namespace Galaxy_enders.Constants.Map
 
         private Texture2D PutAllRoomTexturesTogether(Character character)
         {
-            int xSquish;
-            int ySquish;
-
-            if (_currentRoomsCoord.Item1 == 6) { xSquish = -1; }
-            else if (_currentRoomsCoord.Item1 == 1) { xSquish = 1; }
-            else if (_currentRoomsCoord.Item1 == 7) { xSquish = -2; }
-            else if (_currentRoomsCoord.Item1 == 0) { xSquish = 2; }
-            else { xSquish = 0; }
-
-            if (_currentRoomsCoord.Item2 == 6) { ySquish = -1; }
-            else if (_currentRoomsCoord.Item2 == 1) { ySquish = 1; }
-            else if (_currentRoomsCoord.Item2 == 7) { ySquish = -2; }
-            else if (_currentRoomsCoord.Item2 == 0) { ySquish = 2; }
-            else { ySquish = 0; }
-
-            (int, int) topLeftRoomCoord = (_currentRoomsCoord.Item1 - 2 + xSquish, _currentRoomsCoord.Item2 - 2 + ySquish);
+            CharacterCoord characterCoord = character.CharacterCoord;
 
             RenderTexture2D target = LoadRenderTexture(300, 300);
 
             BeginTextureMode(target);
-
             ClearBackground(Blank);
 
-            for (int i = topLeftRoomCoord.Item1; i <= topLeftRoomCoord.Item1 + 4; i++)
+            for (int i = characterCoord.RoomsCoord.Item1 - 2 ; i <= characterCoord.RoomsCoord.Item1 + 2; i++)
             {
-                for (int j = topLeftRoomCoord.Item2; j <= topLeftRoomCoord.Item2 + 4; j++)
+                for (int j = characterCoord.RoomsCoord.Item2 - 2; j <= characterCoord.RoomsCoord.Item2 + 2; j++)
                 {
-                    while (true)
-                    {
-                        try
-                        { DrawTextureRec(RoomTextures[(i, j)], new(0, 0, RoomTextures[(i, j)].Width, RoomTextures[(i, j)].Height), new((i - topLeftRoomCoord.Item1) * 60, (j - topLeftRoomCoord.Item2) * 60), White); break; }
-                        catch
-                        { DrawRoom((i, j), character); }
-                    }
+                    try
+                    { DrawTextureRec(RoomTextures[(i, j)], new(0, 0, RoomTextures[(i, j)].Width, RoomTextures[(i, j)].Height), new((i - characterCoord.RoomsCoord.Item1) * 60, (j - characterCoord.RoomsCoord.Item2) * 60), White); }
+                    catch { }
                 }
             }
 

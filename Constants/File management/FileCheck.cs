@@ -1,4 +1,5 @@
 using Galaxy_enders.Constants.EnumsAndScripts;
+using static Raylib_cs.Raylib;
 
 namespace Galaxy_enders.Constants.FileManagement
 {
@@ -31,7 +32,10 @@ namespace Galaxy_enders.Constants.FileManagement
                 }
             }
             catch (Exception ex)
-            { Menu.DrawErrorMessageScreen($"{DateAndTimeStatus.Execute()} Error checking save files: {ex.Message} StackTrace: {ex.StackTrace}"); return; }
+            {
+                Menu.DrawErrorMessageScreen($"{DateAndTimeStatus.Execute()} Error checking save files: {ex.Message} StackTrace: {ex.StackTrace}");
+                return;
+            }
         }
     }
 }

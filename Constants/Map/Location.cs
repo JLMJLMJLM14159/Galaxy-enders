@@ -13,7 +13,7 @@ namespace Galaxy_enders.Constants.Map
     {
         public LocationTypes WhatsThere { get; set; }
         public Dictionary<(int, int), Room?> Rooms { get; set; } = [];
-
+        public (int, int) SpaceshipLocation { get; set; }
         public enum LocationTypes
         {
             mystery,
@@ -40,6 +40,7 @@ namespace Galaxy_enders.Constants.Map
                 Rooms[(4, 4)] = new(control_room, down);
 
                 int spaceshipPos = random.Next(2) * 8;
+                SpaceshipLocation = (4, spaceshipPos);
                 Rooms[(4, spaceshipPos)] = new(spaceship, down);
                 Rooms[(4, spaceshipPos > 4 ? 7 : 1)] = new(intersection, spaceshipPos == 7 ? up : down);
                 Rooms[(4, spaceshipPos > 4 ? 6 : 2)] = new(intersection, spaceshipPos == 7 ? up : down);
@@ -114,20 +115,22 @@ namespace Galaxy_enders.Constants.Map
                     }
                 }
             }
+            else
+            { SpaceshipLocation = (4, 4); }
             if (WhatsThere == merchant)
             {
-                Rooms[(3, 4)] = new(spaceship, right);
-                Rooms[(4, 4)] = new(merchant_room, right);
+                Rooms[(4, 4)] = new(spaceship, right);
+                Rooms[(5, 4)] = new(merchant_room, left);
             }
             if (WhatsThere == civilisation)
             {
-                Rooms[(3, 4)] = new(spaceship, up);
-                Rooms[(4, 4)] = new(greenhouse, up);
+                Rooms[(4, 4)] = new(spaceship, right);
+                Rooms[(5, 4)] = new(greenhouse, up);
             }
             if (WhatsThere == boss)
             {
-                Rooms[(3, 4)] = new(spaceship, right);
-                Rooms[(4, 4)] = new(boss_room, right);
+                Rooms[(4, 4)] = new(spaceship, right);
+                Rooms[(5, 4)] = new(boss_room, left);
             }
         }
 

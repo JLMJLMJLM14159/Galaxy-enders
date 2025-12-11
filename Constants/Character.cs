@@ -27,9 +27,9 @@ namespace Galaxy_enders.Constants
         public CharacterTypes CharacterType { get; set; } // IS AN ENUM
         public int Level { get; set; } // WILL INCREASE (NAHHHHH)
         public int Xp { get; set; } // WHEN REACHES MaxXp THEN RESET
-        public int MaxXp { get; set; } // WILL RISE EVERY TIME Xp REACHES IT AND THAT WILL INCREASE Level
+        public static readonly List<int> MaxXp = []; // WHEN REACHES INT SELECTED IN LIST WILL MAKE HP RISE
         public int Hp { get; set; } // WILL FLUCTUATE
-        public int MaxHp { get; set; } // WILL RISE WITH STUFF
+        public static readonly List<int> MaxHp = []; // WHEN REACHES INT SELECTED IN LIST WILL MAKE LEVEL RISE
         public float AttackMultiplier { get; set; } // WILL RISE WITH STUFF
         public float ArmourMultiplier { get; set; } // WILL RISE WITH STUFF
         public float SpeedMultiplier { get; set; } // WILL RISE WITH STUFF
@@ -37,10 +37,14 @@ namespace Galaxy_enders.Constants
         public int Gold { get; set; } // WILL FLUCTUATE
         public List<string> Potions { get; set; } // MAKE AN ENUM!!!!!!!!!!
         public List<string> Artifacts { get; set; } // THE SAME HERE
-        public Dictionary<(int, int), string> Inventory { get; set; } // KEEPING IT A STRING IS ILLEGAL
+        public List<string> Inventory { get; set; } // KEEPING IT A STRING IS ILLEGAL
 
-        // STANDARD CONSTRUCTOR
-        public Character(CharacterTypes characterType)
+        /// <summary>
+        /// USE FOR NEW CHARACTER
+        /// </summary>
+        /// <param name="characterType"></param>
+        /// <param name="map"></param>
+        public Character(CharacterTypes characterType, Map.Map map)
         {
             Random random = new();
 
@@ -49,11 +53,14 @@ namespace Galaxy_enders.Constants
                 Placement = 0,
                 LocationsCoord = (random.Next(0, 2) + 9, random.Next(0, 2) + 9),
             };
+
+            
+            CharacterCoord.RoomsCoord = map.Sections[map.FindSection(CharacterCoord)!.Value].Locations[CharacterCoord.LocationsCoord]!.SpaceshipLocation;
+
             CharacterType = characterType;
             Level = 0;
             Xp = 0;
-            Hp = 500;
-            MaxHp = 500;
+            Hp = 100;
             AttackMultiplier = 1.0f;
             ArmourMultiplier = 1.0f;
             SpeedMultiplier = 1.0f;
@@ -64,24 +71,72 @@ namespace Galaxy_enders.Constants
             Inventory = [];
         }
 
+        /// <summary>
+        /// DUCT TAPE THE STUFF TOGETHER
+        /// </summary>
+        /// <param name="characterCoord"></param>
+        /// <param name="characterType"></param>
+        /// <param name="level"></param>
+        /// <param name="xp"></param>
+        /// <param name="hp"></param>
+        /// <param name="attackMultiplier"></param>
+        /// <param name="armourMultiplier"></param>
+        /// <param name="speedMultiplier"></param>
+        /// <param name="rangeMultiplier"></param>
+        /// <param name="gold"></param>
+        /// <param name="potions"></param>
+        /// <param name="artifacts"></param>
+        /// <param name="inventory"></param>
+        [MemoryPackConstructor]
+        public Character(
+            CharacterCoord characterCoord,
+            CharacterTypes characterType,
+            int level,
+            int xp, 
+            int hp,
+            float attackMultiplier,
+            float armourMultiplier,
+            float speedMultiplier,
+            float rangeMultiplier,
+            int gold,
+            List<string> potions,
+            List<string> artifacts,
+            List<string> inventory
+        )
+        {
+            CharacterCoord = characterCoord;
+            CharacterType = characterType;
+            Level = level;
+            Xp = xp;
+            Hp = hp;
+            AttackMultiplier = attackMultiplier;
+            ArmourMultiplier = armourMultiplier;
+            SpeedMultiplier = speedMultiplier;
+            RangeMultiplier = rangeMultiplier;
+            Gold = gold;
+            Potions = potions;
+            Artifacts = artifacts;
+            Inventory = inventory;
+        }
+
         // WHAT DO YOU THINK IT DOES
         public Map.Map GoSomewhere(int howFarOut, int placement, (int, int) locationsCoord, Map.Map map)
         {
-            if (map.FindSection(new(fighter) { CharacterCoord = new() { HowFarOut = howFarOut, Placement = placement } }) == null)
+            if (map.FindSection(new() { HowFarOut = howFarOut, Placement = placement }) == null)
             { map.Sections.Add(new(howFarOut, placement, false)); }
 
-            if (map.Sections[map.FindSection(new(fighter) { CharacterCoord = new() { HowFarOut = howFarOut, Placement = placement } })!.Value].Locations[locationsCoord] != null)
+            if (map.Sections[map.FindSection(CharacterCoord = new() { HowFarOut = howFarOut, Placement = placement })!.Value].Locations[locationsCoord] != null)
             {
-                if (map.Sections[map.FindSection(new(fighter) { CharacterCoord = new() { HowFarOut = howFarOut, Placement = placement } })!.Value].Locations[locationsCoord]!.WhatsThere == not_allowed)
+                if (map.Sections[map.FindSection(new() { HowFarOut = howFarOut, Placement = placement } )!.Value].Locations[locationsCoord]!.WhatsThere == not_allowed)
                 { return map; }
             }
 
             CharacterCoord = new() { HowFarOut = howFarOut, Placement = placement, LocationsCoord = locationsCoord };
 
-            if (map.FindSection(this) == null)
+            if (map.FindSection(CharacterCoord) == null)
             { map.Sections.Add(new(howFarOut, placement, false)); }
 
-            int i = map.Sections[map.FindSection(this)!.Value].Placement;
+            int i = map.Sections[map.FindSection(CharacterCoord)!.Value].Placement;
             List<Directions> outDirections = [];
             List<Directions> unavailableDirections = [];
             int totalSections = ((howFarOut * 2 + 1) * (howFarOut * 2 + 1)) - ((howFarOut * 2 - 1) * (howFarOut * 2 - 1));
@@ -111,50 +166,50 @@ namespace Galaxy_enders.Constants
 
             if (unavailableDirections.Contains(up))
             {
-                foreach (KeyValuePair<(int, int), Location?> kvp in map.Sections[map.FindSection(this)!.Value].Locations)
+                foreach (KeyValuePair<(int, int), Location?> kvp in map.Sections[map.FindSection(CharacterCoord)!.Value].Locations)
                 {
                     int x = kvp.Key.Item1;
                     int y = kvp.Key.Item2;
 
                     if (y == 0)
-                    { map.Sections[map.FindSection(this)!.Value].Locations[kvp.Key] = new(not_allowed); }
+                    { map.Sections[map.FindSection(CharacterCoord)!.Value].Locations[kvp.Key] = new(not_allowed); }
                 }
             }
             if (unavailableDirections.Contains(right))
             {
-                foreach (KeyValuePair<(int, int), Location?> kvp in map.Sections[map.FindSection(this)!.Value].Locations)
+                foreach (KeyValuePair<(int, int), Location?> kvp in map.Sections[map.FindSection(CharacterCoord)!.Value].Locations)
                 {
                     int x = kvp.Key.Item1;
                     int y = kvp.Key.Item2;
 
                     if (x == 19)
-                    { map.Sections[map.FindSection(this)!.Value].Locations[kvp.Key] = new(not_allowed); }
+                    { map.Sections[map.FindSection(CharacterCoord)!.Value].Locations[kvp.Key] = new(not_allowed); }
                 }
             }
             if (unavailableDirections.Contains(down))
             {
-                foreach (KeyValuePair<(int, int), Location?> kvp in map.Sections[map.FindSection(this)!.Value].Locations)
+                foreach (KeyValuePair<(int, int), Location?> kvp in map.Sections[map.FindSection(CharacterCoord)!.Value].Locations)
                 {
                     int x = kvp.Key.Item1;
                     int y = kvp.Key.Item2;
 
                     if (y == 19)
-                    { map.Sections[map.FindSection(this)!.Value].Locations[kvp.Key] = new(not_allowed); }
+                    { map.Sections[map.FindSection(CharacterCoord)!.Value].Locations[kvp.Key] = new(not_allowed); }
                 }
             }
             if (unavailableDirections.Contains(left))
             {
-                foreach (KeyValuePair<(int, int), Location?> kvp in map.Sections[map.FindSection(this)!.Value].Locations)
+                foreach (KeyValuePair<(int, int), Location?> kvp in map.Sections[map.FindSection(CharacterCoord)!.Value].Locations)
                 {
                     int x = kvp.Key.Item1;
                     int y = kvp.Key.Item2;
 
                     if (x == 0)
-                    { map.Sections[map.FindSection(this)!.Value].Locations[kvp.Key] = new(not_allowed); }
+                    { map.Sections[map.FindSection(CharacterCoord)!.Value].Locations[kvp.Key] = new(not_allowed); }
                 }
             }
 
-            Location? currentCharacterLocation = map.Sections[map.FindSection(this)!.Value].Locations[CharacterCoord.LocationsCoord];
+            Location? currentCharacterLocation = map.Sections[map.FindSection(CharacterCoord)!.Value].Locations[CharacterCoord.LocationsCoord];
 
             if (currentCharacterLocation != null)
             {
@@ -165,27 +220,19 @@ namespace Galaxy_enders.Constants
                     currentCharacterLocation.WhatsThere == elite
                 )
                 {
-                    if (roomsInCharacterLocation[(4, 0)] != null)
-                    {
-                        if (roomsInCharacterLocation[(4, 0)]!.RoomType == spaceship)
-                        {
-                            CharacterCoord = new() {
-                                HowFarOut = CharacterCoord.HowFarOut,
-                                LocationsCoord = CharacterCoord.LocationsCoord,
-                                RoomsCoord = (4, 0)
-                            };
-                        }
-                        else
-                        {
-                            CharacterCoord = new() {
-                                HowFarOut = CharacterCoord.HowFarOut,
-                                LocationsCoord = CharacterCoord.LocationsCoord,
-                                RoomsCoord = (4, 8)
-                            };
-                        }
-                    }
+                    CharacterCoord = new() {
+                        HowFarOut = CharacterCoord.HowFarOut,
+                        Placement = CharacterCoord.Placement,
+                        LocationsCoord = CharacterCoord.LocationsCoord,
+                        RoomsCoord = currentCharacterLocation.SpaceshipLocation,
+                        SquaresCoord = (7, 7)
+                    };
+                }
+                {
+                    
                 }
             }
+
 
             return map;
         }
@@ -282,12 +329,13 @@ namespace Galaxy_enders.Constants
         }
     }
 
-    public struct CharacterCoord
+    [MemoryPackable]
+    public partial class CharacterCoord
     {
         public int HowFarOut;
         public int Placement;
         public (int, int) LocationsCoord;
-        public (int, int)? RoomsCoord;
-        public (int, int)? SquaresCoord;
+        public (int, int) RoomsCoord;
+        public (float, float) SquaresCoord;
     }
 }

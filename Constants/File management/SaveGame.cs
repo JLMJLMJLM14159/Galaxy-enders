@@ -1,4 +1,6 @@
+using Galaxy_enders.Constants.EnumsAndScripts;
 using MemoryPack;
+using static Raylib_cs.Raylib;
 
 namespace Galaxy_enders.Constants.FileManagement
 {
@@ -11,10 +13,12 @@ namespace Galaxy_enders.Constants.FileManagement
                 string path = $"{AppContext.BaseDirectory}/saves/game_save_{slot}.db";
                 byte[] bytes = MemoryPackSerializer.Serialize(gameSave);
                 File.WriteAllBytes(path, bytes);
+                Console.WriteLine($"{DateAndTimeStatus.Execute()} Successfully saved game.");
             }
             catch (Exception ex)
             {
-                Menu.DrawErrorMessageScreen($"{EnumsAndScripts.DateAndTimeStatus.Execute()} Error writing to save file: {ex}");
+                CloseWindow();
+                Menu.DrawErrorMessageScreen($"{DateAndTimeStatus.Execute()} Error writing to save file: {ex}");
                 return;
             }
         }

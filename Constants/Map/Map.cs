@@ -10,10 +10,8 @@ namespace Galaxy_enders.Constants.Map
         public List<Section> Sections { get; set; }
         public Map() { Sections = [new(0, 0, true)]; }
 
-        public int? FindSection(Character character)
+        public int? FindSection(CharacterCoord characterCoord)
         {
-            CharacterCoord characterCoord = character.CharacterCoord;
-
             foreach (Section section in Sections)
             {
                 if (section.HowFarOut == characterCoord.HowFarOut

@@ -241,7 +241,7 @@ namespace Galaxy_enders
         // RUNS FUNCTIONS TO DRAW ON
         public void DrawMainScreen()
         {
-            if (Map.Sections[Map.FindSection(Character)!.Value].Locations[Character.CharacterCoord.LocationsCoord] == null)
+            if (Map.Sections[Map.FindSection(Character.CharacterCoord)!.Value].Locations[Character.CharacterCoord.LocationsCoord] == null)
             {
                 string text = "Empty location, please go somewhere else.\n"
                 + "Press 'M' to open the map and choose somewhere else to go.";
@@ -349,10 +349,10 @@ namespace Galaxy_enders
                     characterCoord.LocationsCoord == (i - 1, j)
                 )
                 {
-                    Map.Sections[Map.FindSection(Character)!.Value].Locations[characterCoord.LocationsCoord] = null;
-                    Map = Character.GoSomewhere(Map.Sections[Map.FindSection(Character)!.Value].HowFarOut, Map.Sections[Map.FindSection(Character)!.Value].Placement, (i, j), Map);
+                    Map.Sections[Map.FindSection(Character.CharacterCoord)!.Value].Locations[characterCoord.LocationsCoord] = null;
+                    Map = Character.GoSomewhere(Map.Sections[Map.FindSection(Character.CharacterCoord)!.Value].HowFarOut, Map.Sections[Map.FindSection(Character.CharacterCoord)!.Value].Placement, (i, j), Map);
 
-                    if (Map.Sections[Map.FindSection(Character)!.Value].Locations[characterCoord.LocationsCoord] != null)
+                    if (Map.Sections[Map.FindSection(Character.CharacterCoord)!.Value].Locations[characterCoord.LocationsCoord] != null)
                     { Stage = main; }
                 }
             }
@@ -398,7 +398,7 @@ namespace Galaxy_enders
             );
 
 
-            foreach (KeyValuePair<(int, int), Location?> kvp in Map.Sections[Map.FindSection(Character)!.Value].Locations)
+            foreach (KeyValuePair<(int, int), Location?> kvp in Map.Sections[Map.FindSection(Character.CharacterCoord)!.Value].Locations)
             {
                 (int, int) coord = kvp.Key;
                 Location? loc = kvp.Value;
@@ -497,9 +497,8 @@ namespace Galaxy_enders
         /// </summary>
         public GameSave()
         {
-
-            Character = new(Character.AskForCharacterType());
             Map = new();
+            Character = new(Character.AskForCharacterType(), Map);
 
             Character.GoSomewhere(0, 0, Character.CharacterCoord.LocationsCoord, Map);
         }

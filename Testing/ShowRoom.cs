@@ -25,7 +25,7 @@ namespace Galaxy_enders.Testing
         public static void RenderRoomImage(RoomTypes roomType)
         {
             SetTraceLogLevel(All);
-            InitWindow(1000, 750, "Galaxy Enders debug");
+            InitWindow(1000, 750, "Galaxy Enders: Debug");
 
             Room roomToShow = new(roomType, up);
             RenderTexture2D roomRenderTexture = LoadRenderTexture(750, 750);
