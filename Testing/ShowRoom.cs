@@ -1,5 +1,6 @@
 using Galaxy_enders.Constants.Map;
 using static Galaxy_enders.Constants.Map.Room;
+using static Galaxy_enders.Constants.EnumsAndScripts.DirectionsClass;
 using static Galaxy_enders.Constants.EnumsAndScripts.DirectionsClass.Directions;
 using static Galaxy_enders.Constants.EnumsAndScripts.Colors;
 using static Raylib_cs.Raylib;
@@ -16,18 +17,26 @@ namespace Galaxy_enders.Testing
             if (args[2] == "all")
             {
                 foreach (RoomTypes cycledRoomType in Enum.GetValues<RoomTypes>())
-                { RenderRoomImage(cycledRoomType); }
+                { RenderRoomImage(cycledRoomType, up); }
             }
             else if (Enum.TryParse(args[2], true, out RoomTypes roomType))
-            { RenderRoomImage(roomType); }
+            {
+                if (args.Length == 4)
+                {
+                    if (Enum.TryParse(args[3], true, out Directions direction))
+                    { RenderRoomImage(roomType, direction); }
+                    else { RenderRoomImage(roomType, up); }
+                }
+                else { RenderRoomImage(roomType, up); }
+            }
         }
 
-        public static void RenderRoomImage(RoomTypes roomType)
+        public static void RenderRoomImage(RoomTypes roomType, Directions direction)
         {
-            SetTraceLogLevel(All);
+            SetTraceLogLevel(Warning);
             InitWindow(1000, 750, "Galaxy Enders: Debug");
 
-            Room roomToShow = new(roomType, up);
+            Room roomToShow = new(roomType, direction);
             RenderTexture2D roomRenderTexture = LoadRenderTexture(750, 750);
 
             BeginTextureMode(roomRenderTexture);
@@ -46,7 +55,7 @@ namespace Galaxy_enders.Testing
             Image roomImg = LoadImageFromTexture(roomRenderTexture.Texture);
             ImageFlipVertical(ref roomImg);
 
-            ExportImage(roomImg, $"{AppContext.BaseDirectory}/testing/{roomType}.png");
+            ExportImage(roomImg, $"{AppContext.BaseDirectory}/testing/{roomType} ({direction}).png");
 
             CloseWindow();
         }

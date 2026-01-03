@@ -245,20 +245,25 @@ namespace Galaxy_enders.Constants.Map
                 }
             }
 
-            Dictionary<(int, int), Square?> bigStepChangingSquares = Squares;
-            Dictionary<(int, int), Square?> smallStepChangingSquares = [];
-            int xAndYSizeOfSquaresGrid = 14;
+            Dictionary<(int, int), Square?> bigStepChangingSquares =  new(Squares);
 
-            for (int i = 0; i < (int)Direction; i++)
+            int size = 15;
+
+            for (int step = 0; step < (int)Direction; step++)
             {
-                foreach (KeyValuePair<(int, int), Square?> kvp in Squares)
+                Dictionary<(int, int), Square?> smallStep = [];
+
+                foreach (var kvp in bigStepChangingSquares)
                 {
-                    smallStepChangingSquares
-                    [(kvp.Key.Item2, xAndYSizeOfSquaresGrid - kvp.Key.Item1)]
-                    = bigStepChangingSquares[kvp.Key];
+                    int x = kvp.Key.Item1;
+                    int y = kvp.Key.Item2;
+
+                    (int, int) newKey = (size - 1 - y, x);
+
+                    smallStep[newKey] = kvp.Value;
                 }
 
-                bigStepChangingSquares = smallStepChangingSquares;
+                bigStepChangingSquares = smallStep;
             }
 
             Squares = bigStepChangingSquares;

@@ -461,7 +461,7 @@ namespace Galaxy_enders
             DrawRectangle(0, 0, (int)_screenWidth, 49, Green);
             DrawText(
                 $"({characterCoord.HowFarOut}, {characterCoord.Placement})",
-                (int)(_screenWidth - 1 - MeasureText($"({characterCoord.HowFarOut}, {characterCoord.Placement})", 22)),
+                (int)(_screenWidth - 6 - MeasureText($"({characterCoord.HowFarOut}, {characterCoord.Placement})", 22) - MeasureText($"({characterCoord.LocationsCoord.Item1}, {characterCoord.LocationsCoord.Item2})", 22)),
                 1,
                 22,
                 Black
@@ -469,7 +469,21 @@ namespace Galaxy_enders
             DrawText(
                 $"({characterCoord.LocationsCoord.Item1}, {characterCoord.LocationsCoord.Item2})",
                 (int)(_screenWidth - 1 - MeasureText($"({characterCoord.LocationsCoord.Item1}, {characterCoord.LocationsCoord.Item2})", 22)),
-                27,
+                1,
+                22,
+                Black
+            );
+            DrawText(
+                $"({characterCoord.RoomsCoord.Item1}, {characterCoord.RoomsCoord.Item2})",
+                (int)(_screenWidth - 6 - MeasureText($"({characterCoord.RoomsCoord.Item1}, {characterCoord.RoomsCoord.Item2})", 22) - MeasureText($"({characterCoord.SquaresCoord.Item1}, {characterCoord.SquaresCoord.Item2})", 22)),
+                26,
+                22,
+                Black
+            );
+            DrawText(
+                $"({characterCoord.SquaresCoord.Item1}, {characterCoord.SquaresCoord.Item2})",
+                (int)(_screenWidth - 1 - MeasureText($"({characterCoord.SquaresCoord.Item1}, {characterCoord.SquaresCoord.Item2})", 22)),
+                26,
                 22,
                 Black
             );
@@ -499,8 +513,6 @@ namespace Galaxy_enders
         {
             Map = new();
             Character = new(Character.AskForCharacterType(), Map);
-
-            Character.GoSomewhere(0, 0, Character.CharacterCoord.LocationsCoord, Map);
         }
 
         public void Execute(int slot)

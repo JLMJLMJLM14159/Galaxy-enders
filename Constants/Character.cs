@@ -52,9 +52,9 @@ namespace Galaxy_enders.Constants
                 HowFarOut = 0,
                 Placement = 0,
                 LocationsCoord = (random.Next(0, 2) + 9, random.Next(0, 2) + 9),
+                SquaresCoord = (7, 7)
             };
 
-            
             CharacterCoord.RoomsCoord = map.Sections[map.FindSection(CharacterCoord)!.Value].Locations[CharacterCoord.LocationsCoord]!.SpaceshipLocation;
 
             CharacterType = characterType;
@@ -220,16 +220,13 @@ namespace Galaxy_enders.Constants
                     currentCharacterLocation.WhatsThere == elite
                 )
                 {
-                    CharacterCoord = new() {
-                        HowFarOut = CharacterCoord.HowFarOut,
-                        Placement = CharacterCoord.Placement,
-                        LocationsCoord = CharacterCoord.LocationsCoord,
-                        RoomsCoord = currentCharacterLocation.SpaceshipLocation,
-                        SquaresCoord = (7, 7)
-                    };
+                    CharacterCoord.RoomsCoord = currentCharacterLocation.SpaceshipLocation;
+                    CharacterCoord.SquaresCoord = (7, 7);
                 }
+                else
                 {
-                    
+                    CharacterCoord.RoomsCoord = (4, 4);
+                    CharacterCoord.SquaresCoord = (7, 7);
                 }
             }
 
