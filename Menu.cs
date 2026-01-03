@@ -250,10 +250,10 @@ namespace Galaxy_enders
                             Console.WriteLine($"{DateAndTimeStatus.Execute()} Creating slot...");
                             SaveGame.Execute(_slot!.Value, gameSave);
                             Console.WriteLine($"{DateAndTimeStatus.Execute()} Created slot! Starting game...");
-
-                            CloseWindow();
-
+                            CloseWindow(); //FOR THE MENU WINDOW
                             gameSave.Execute(_slot!.Value);
+                            //GAME WINDOW IS CLOSED IN GAME PROGRAM
+                            Environment.Exit(0);
                         }
                         catch (Exception ex)
                         {

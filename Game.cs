@@ -57,6 +57,8 @@ namespace Galaxy_enders
             Minimap = new(this);
             LoadTextures();
 
+            Console.WriteLine($"{DateAndTimeStatus.Execute()} Successfully started game.");
+
             bool shouldQuit = false;
 
             while (!WindowShouldClose())
@@ -98,7 +100,7 @@ namespace Galaxy_enders
             UnloadTextures();
             CloseWindow();
             Console.WriteLine($"{DateAndTimeStatus.Execute()} Successfully closed game.");
-            Environment.Exit(0);
+            return; //ABSOLUTELY USELESS BUT WHY TF NOT
         }
 
         // SELF-EXPLANATORY
