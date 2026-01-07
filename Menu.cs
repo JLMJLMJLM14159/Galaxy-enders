@@ -26,6 +26,7 @@ namespace Galaxy_enders
             newgame,
             loadgame,
             delgame,
+            kill
         }
 
         public Menu()
@@ -53,6 +54,8 @@ namespace Galaxy_enders
                 { GetSlotsMenuInput(); }
                 else if (_menuPlace == delgame)
                 { GetSlotsMenuInput(); }
+                else if (_menuPlace == kill)
+                { return; }
 
                 if (!shouldQuit)
                 {
@@ -253,7 +256,7 @@ namespace Galaxy_enders
                             CloseWindow(); //FOR THE MENU WINDOW
                             gameSave.Execute(_slot!.Value);
                             //GAME WINDOW IS CLOSED IN GAME PROGRAM
-                            Environment.Exit(0);
+                            _menuPlace = kill;
                         }
                         catch (Exception ex)
                         {
