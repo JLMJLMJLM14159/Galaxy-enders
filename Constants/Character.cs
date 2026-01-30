@@ -6,7 +6,6 @@ using static Raylib_cs.Color;
 using static Raylib_cs.MouseButton;
 using static Galaxy_enders.Constants.Map.Location.LocationTypes;
 using static Galaxy_enders.Constants.Character.CharacterTypes;
-using static Galaxy_enders.Constants.Map.Room.RoomTypes;
 using static Galaxy_enders.Constants.EnumsAndScripts.DirectionsClass;
 using static Galaxy_enders.Constants.EnumsAndScripts.DirectionsClass.Directions;
 
@@ -119,17 +118,11 @@ namespace Galaxy_enders.Constants
             Inventory = inventory;
         }
 
-        // WHAT DO YOU THINK IT DOES
+        // WHAT DO YOU THINK IT DOES, BTW NO CHECKS ON NOT ALLOWED!!! DO MANUALLY
         public Map.Map GoSomewhere(int howFarOut, int placement, (int, int) locationsCoord, Map.Map map)
         {
             if (map.FindSection(new() { HowFarOut = howFarOut, Placement = placement }) == null)
             { map.Sections.Add(new(howFarOut, placement, false)); }
-
-            if (map.Sections[map.FindSection(CharacterCoord = new() { HowFarOut = howFarOut, Placement = placement })!.Value].Locations[locationsCoord] != null)
-            {
-                if (map.Sections[map.FindSection(new() { HowFarOut = howFarOut, Placement = placement } )!.Value].Locations[locationsCoord]!.WhatsThere == not_allowed)
-                { return map; }
-            }
 
             CharacterCoord = new() { HowFarOut = howFarOut, Placement = placement, LocationsCoord = locationsCoord };
 

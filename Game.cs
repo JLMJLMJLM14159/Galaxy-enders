@@ -88,8 +88,6 @@ namespace Galaxy_enders
                     if (Stage == main) { SetMouseCursor(Arrow); }
                     if (Stage == map) { SetMouseCursor(Crosshair); TrySectionSwitchOnMapOpen(); }
 
-                    SaveGame.Execute(_slot, new(Character, Map));
-
                     PrevStage = Stage;
                 }
 
@@ -338,23 +336,29 @@ namespace Galaxy_enders
                 i = Math.Clamp(i, 0, 19);
                 j = Math.Clamp(j, 0, 19);
 
-                CharacterCoord characterCoord = Character.CharacterCoord;
-
                 if (
-                    characterCoord.LocationsCoord == (i - 1, j - 1) ||
-                    characterCoord.LocationsCoord == (i, j - 1) ||
-                    characterCoord.LocationsCoord == (i + 1, j - 1) ||
-                    characterCoord.LocationsCoord == (i + 1, j) ||
-                    characterCoord.LocationsCoord == (i + 1, j + 1) ||
-                    characterCoord.LocationsCoord == (i, j + 1) ||
-                    characterCoord.LocationsCoord == (i - 1, j + 1) ||
-                    characterCoord.LocationsCoord == (i - 1, j)
+                    Character.CharacterCoord.LocationsCoord == (i - 1, j - 1) ||
+                    Character.CharacterCoord.LocationsCoord == (i, j - 1) ||
+                    Character.CharacterCoord.LocationsCoord == (i + 1, j - 1) ||
+                    Character.CharacterCoord.LocationsCoord == (i + 1, j) ||
+                    Character.CharacterCoord.LocationsCoord == (i + 1, j + 1) ||
+                    Character.CharacterCoord.LocationsCoord == (i, j + 1) ||
+                    Character.CharacterCoord.LocationsCoord == (i - 1, j + 1) ||
+                    Character.CharacterCoord.LocationsCoord == (i - 1, j)
                 )
                 {
-                    Map.Sections[Map.FindSection(Character.CharacterCoord)!.Value].Locations[characterCoord.LocationsCoord] = null;
+                    if (Map.Sections[Map.FindSection(Character.CharacterCoord)!.Value].Locations[(i, j)] != null)
+                    {
+                        if (Map.Sections[Map.FindSection(Character.CharacterCoord)!.Value].Locations[(i, j)]!.WhatsThere == Location.LocationTypes.not_allowed)
+                        {
+                            return false;
+                        }
+                    }
+
+                    Map.Sections[Map.FindSection(Character.CharacterCoord)!.Value].Locations[Character.CharacterCoord.LocationsCoord] = null;
                     Map = Character.GoSomewhere(Map.Sections[Map.FindSection(Character.CharacterCoord)!.Value].HowFarOut, Map.Sections[Map.FindSection(Character.CharacterCoord)!.Value].Placement, (i, j), Map);
 
-                    if (Map.Sections[Map.FindSection(Character.CharacterCoord)!.Value].Locations[characterCoord.LocationsCoord] != null)
+                    if (Map.Sections[Map.FindSection(Character.CharacterCoord)!.Value].Locations[Character.CharacterCoord.LocationsCoord] != null)
                     { Stage = main; }
                 }
             }
