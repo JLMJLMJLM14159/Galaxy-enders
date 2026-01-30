@@ -206,8 +206,6 @@ namespace Galaxy_enders.Constants
 
             if (currentCharacterLocation != null)
             {
-                Dictionary<(int, int), Room?> roomsInCharacterLocation = currentCharacterLocation.Rooms;
-
                 if (
                     currentCharacterLocation.WhatsThere == mystery ||
                     currentCharacterLocation.WhatsThere == elite
@@ -223,6 +221,13 @@ namespace Galaxy_enders.Constants
                 }
             }
 
+            foreach (Section section in map.Sections)
+            {
+                if (section.HowFarOut < CharacterCoord.HowFarOut)
+                {
+                    map.Sections.Remove(section);
+                }
+            }
 
             return map;
         }
