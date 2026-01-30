@@ -11,7 +11,7 @@
 
   <ItemGroup>
     <PackageReference Include="MemoryPack" Version="1.21.4" />
-    <PackageReference Include="Raylib-cs" Version="7.0.1" />
+    <PackageReference Include="Raylib-cs" Version="7.0.2" />
     <PackageReference Include="TextCopy" Version="6.2.1" />
   </ItemGroup>
 
