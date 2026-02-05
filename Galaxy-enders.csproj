@@ -1,4 +1,4 @@
-﻿<Project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="Galaxy-enders.xsd" Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
@@ -8,6 +8,12 @@
     <Nullable>enable</Nullable>
     <NuGetAuditLevel>High</NuGetAuditLevel>
   </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="Vertex/**" />
+    <None Include="Vertex/**" />
+  </ItemGroup>
+
 
   <ItemGroup>
     <PackageReference Include="MemoryPack" Version="1.21.4" />
