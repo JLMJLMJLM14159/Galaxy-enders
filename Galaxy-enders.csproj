@@ -14,11 +14,14 @@
     <None Include="Vertex/**" />
   </ItemGroup>
 
-
   <ItemGroup>
     <PackageReference Include="MemoryPack" Version="1.21.4" />
     <PackageReference Include="Raylib-cs" Version="7.0.2" />
     <PackageReference Include="TextCopy" Version="6.2.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="Vertex\Vertex.csproj" />
   </ItemGroup>
 
 </Project>
