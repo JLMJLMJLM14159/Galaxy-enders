@@ -29,7 +29,7 @@ namespace Vertex
             }
         }
 
-        public static implicit operator Dictionary<(int, int), T>(Grid<T> grid) => grid.GridDictionary;
+        public static implicit operator Dictionary<Vector2, T>(Grid<T> grid) => grid.GridDictionary;
 
         private static Vector2 Add(Vector2 v1, Vector2 v2) => new(v1.X + v2.X, v1.Y + v2.Y);
         private static Vector2 AddInt(Vector2 v1, int num) => new(v1.X + num, v1.Y + num);
