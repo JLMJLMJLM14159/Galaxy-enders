@@ -53,7 +53,6 @@ namespace Galaxy_enders.Constants
                 SquaresCoord = new(7, 7)
             };
 
-            map.Sections[CharacterCoord.SectionsCoord] = new(true);
             CharacterCoord.RoomsCoord = map.Sections[CharacterCoord.SectionsCoord].Locations[CharacterCoord.LocationsCoord]!.SpaceshipLocation;
 
             CharacterType = characterType;
