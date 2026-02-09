@@ -1,7 +1,5 @@
 using MemoryPack;
 using Vertex;
-using static Galaxy_enders.Constants.EnumsAndScripts.DirectionsClass;
-using static Galaxy_enders.Constants.EnumsAndScripts.DirectionsClass.Directions;
 
 namespace Galaxy_enders.Constants.Map
 {

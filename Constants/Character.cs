@@ -7,8 +7,6 @@ using static Raylib_cs.Color;
 using static Raylib_cs.MouseButton;
 using static Galaxy_enders.Constants.Map.Location.LocationTypes;
 using static Galaxy_enders.Constants.Character.CharacterTypes;
-using static Galaxy_enders.Constants.EnumsAndScripts.DirectionsClass;
-using static Galaxy_enders.Constants.EnumsAndScripts.DirectionsClass.Directions;
 using Vertex;
 
 namespace Galaxy_enders.Constants
@@ -55,6 +53,7 @@ namespace Galaxy_enders.Constants
                 SquaresCoord = new(7, 7)
             };
 
+            map.Sections[CharacterCoord.SectionsCoord] = new(true);
             CharacterCoord.RoomsCoord = map.Sections[CharacterCoord.SectionsCoord].Locations[CharacterCoord.LocationsCoord]!.SpaceshipLocation;
 
             CharacterType = characterType;

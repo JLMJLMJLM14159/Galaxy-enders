@@ -6,7 +6,6 @@ using static Galaxy_enders.Constants.Map.Room.RoomTypes;
 using static Galaxy_enders.Constants.Map.Location.LocationTypes;
 using static Galaxy_enders.Constants.EnumsAndScripts.DirectionsClass;
 using static Galaxy_enders.Constants.EnumsAndScripts.DirectionsClass.Directions;
-using System.Numerics;
 
 namespace Galaxy_enders.Constants.Map
 {

@@ -1,7 +1,6 @@
 using Raylib_cs;
 using System.Numerics;
 using TextCopy;
-using Galaxy_enders.Constants;
 using Galaxy_enders.Constants.EnumsAndScripts;
 using Galaxy_enders.Constants.FileManagement;
 using static Galaxy_enders.Menu.MenuPlaces;
