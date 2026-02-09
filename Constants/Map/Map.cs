@@ -1,4 +1,5 @@
 using MemoryPack;
+using Vertex;
 using static Galaxy_enders.Constants.EnumsAndScripts.DirectionsClass;
 using static Galaxy_enders.Constants.EnumsAndScripts.DirectionsClass.Directions;
 
@@ -7,21 +8,8 @@ namespace Galaxy_enders.Constants.Map
     [MemoryPackable]
     public partial class Map
     {
-        public List<Section> Sections { get; set; }
-        public Map() { Sections = [new(0, 0, true)]; }
-
-        public int? FindSection(CharacterCoord characterCoord)
-        {
-            foreach (Section section in Sections)
-            {
-                if (section.HowFarOut == characterCoord.HowFarOut
-                && section.Placement == characterCoord.Placement)
-                {
-                    return Sections.IndexOf(section);
-                }
-            }
-            return null;
-        }
+        public Grid<Section> Sections { get; set; }
+        public Map() { Sections = new(null); }
 
         public static (int, int, (int, int)) FindAdjacentSection(int howFarOut, int placement, Directions direction, (int, int) coord)
         {

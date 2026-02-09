@@ -1,4 +1,5 @@
 using MemoryPack;
+using Vertex;
 using static Galaxy_enders.Constants.Map.Room.RoomTypes;
 using static Galaxy_enders.Constants.Map.Square.SquareTypes;
 using static Galaxy_enders.Constants.EnumsAndScripts.DirectionsClass;
@@ -12,7 +13,7 @@ namespace Galaxy_enders.Constants.Map
     public partial class Room
     {
         public RoomTypes RoomType { get; set; }
-        public Dictionary<(int, int), Square?> Squares { get; set; } = [];
+        public Grid<Square?> Squares { get; set; } = [];
         public Directions Direction { get; set; }
         public enum RoomTypes
         {

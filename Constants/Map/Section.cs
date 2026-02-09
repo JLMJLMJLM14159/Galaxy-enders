@@ -1,4 +1,5 @@
 using MemoryPack;
+using Vertex;
 using static Galaxy_enders.Constants.Map.Location.LocationTypes;
 using static Galaxy_enders.Constants.Map.Location;
 
@@ -7,16 +8,12 @@ namespace Galaxy_enders.Constants.Map
     [MemoryPackable]
     public partial class Section
     {
-        public int HowFarOut { get; set; }
-        public int Placement { get; set; }
         public bool StartingSection { get; set; }
-        public Dictionary<(int, int), Location?> Locations { get; set; }
+        public Grid<Location?> Locations { get; set; }
 
-        public Section(int howFarOut, int placement, bool startingSection)
+        public Section(bool startingSection)
         {
-            HowFarOut = howFarOut;
-            Placement = placement;
-            Locations = [];
+            Locations = new((new(0, 0), new(20, 20)));
 
             for (int i = 0; i < 20; i++) { for (int j = 0; j < 20; j++) { Locations[(i, j)] = null; } }
 

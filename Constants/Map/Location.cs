@@ -1,10 +1,11 @@
 using MemoryPack;
+using Vertex;
 using static Galaxy_enders.Constants.Map.Room;
 using static Galaxy_enders.Constants.Map.Room.RoomTypes;
 using static Galaxy_enders.Constants.Map.Location.LocationTypes;
 using static Galaxy_enders.Constants.EnumsAndScripts.DirectionsClass;
 using static Galaxy_enders.Constants.EnumsAndScripts.DirectionsClass.Directions;
-using Galaxy_enders.Constants.EnumsAndScripts;
+using System.Numerics;
 
 namespace Galaxy_enders.Constants.Map
 {
@@ -12,8 +13,8 @@ namespace Galaxy_enders.Constants.Map
     public partial class Location
     {
         public LocationTypes WhatsThere { get; set; }
-        public Dictionary<(int, int), Room?> Rooms { get; set; } = [];
-        public (int, int) SpaceshipLocation { get; set; }
+        public Grid<Room?> Rooms { get; set; } = [];
+        public Vector2 SpaceshipLocation { get; set; }
         public enum LocationTypes
         {
             mystery,

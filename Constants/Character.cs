@@ -1,5 +1,6 @@
 using MemoryPack;
 using System.Numerics;
+using VectorInt;
 using Galaxy_enders.Constants.Map;
 using static Raylib_cs.Raylib;
 using static Raylib_cs.Color;
@@ -48,13 +49,12 @@ namespace Galaxy_enders.Constants
             Random random = new();
 
             CharacterCoord = new() {
-                HowFarOut = 0,
-                Placement = 0,
-                LocationsCoord = (random.Next(0, 2) + 9, random.Next(0, 2) + 9),
-                SquaresCoord = (7, 7)
+                SectionsCoord = new(0, 0),
+                LocationsCoord = new(random.Next(0, 2) + 9, random.Next(0, 2) + 9),
+                SquaresCoord = new(7, 7)
             };
 
-            CharacterCoord.RoomsCoord = map.Sections[map.FindSection(CharacterCoord)!.Value].Locations[CharacterCoord.LocationsCoord]!.SpaceshipLocation;
+            CharacterCoord.RoomsCoord = map.Sections[CharacterCoord.SectionsCoord].Locations[CharacterCoord.LocationsCoord]!.SpaceshipLocation;
 
             CharacterType = characterType;
             Level = 0;
@@ -119,90 +119,19 @@ namespace Galaxy_enders.Constants
         }
 
         // WHAT DO YOU THINK IT DOES, BTW NO CHECKS ON NOT ALLOWED!!! DO MANUALLY
-        public Map.Map GoSomewhere(int howFarOut, int placement, (int, int) locationsCoord, Map.Map map)
+        public Map.Map GoSomewhere(CharacterCoord newCharacterCoord, Map.Map map)
         {
-            if (map.FindSection(new() { HowFarOut = howFarOut, Placement = placement }) == null)
-            { map.Sections.Add(new(howFarOut, placement, false)); }
+            if (map.Sections[newCharacterCoord.SectionsCoord] == null)
+            { map.Sections[newCharacterCoord.SectionsCoord] = new(false); }
 
-            CharacterCoord = new() { HowFarOut = howFarOut, Placement = placement, LocationsCoord = locationsCoord };
+            CharacterCoord = new() { SectionsCoord = newCharacterCoord.SectionsCoord, LocationsCoord = newCharacterCoord.LocationsCoord };
 
-            if (map.FindSection(CharacterCoord) == null)
-            { map.Sections.Add(new(howFarOut, placement, false)); }
+            if (map.Sections[CharacterCoord.SectionsCoord] == null)
+            { map.Sections[newCharacterCoord.SectionsCoord] = new(false); }
 
-            int i = map.Sections[map.FindSection(CharacterCoord)!.Value].Placement;
-            List<Directions> outDirections = [];
-            List<Directions> unavailableDirections = [];
-            int totalSections = ((howFarOut * 2 + 1) * (howFarOut * 2 + 1)) - ((howFarOut * 2 - 1) * (howFarOut * 2 - 1));
+            
 
-            if (i <= howFarOut)
-            { outDirections.Add(up); }
-            if (howFarOut * 3 >= i && i >= howFarOut)
-            { outDirections.Add(right); }
-            if (howFarOut * 5 >= i && i >= howFarOut * 3)
-            { outDirections.Add(down); }
-            if (howFarOut * 7 >= i && i >= howFarOut * 5)
-            { outDirections.Add(left); }
-            if (totalSections - 1 >= i && i >= howFarOut * 7)
-            { outDirections.Add(up); }
-
-            if (outDirections.Count == 1)
-            {
-                if (outDirections[0] == up)
-                { unavailableDirections.Add(down); }
-                if (outDirections[0] == right)
-                { unavailableDirections.Add(left); }
-                if (outDirections[0] == down)
-                { unavailableDirections.Add(up); }
-                if (outDirections[0] == left)
-                { unavailableDirections.Add(right); }
-            }
-
-            if (unavailableDirections.Contains(up))
-            {
-                foreach (KeyValuePair<(int, int), Location?> kvp in map.Sections[map.FindSection(CharacterCoord)!.Value].Locations)
-                {
-                    int x = kvp.Key.Item1;
-                    int y = kvp.Key.Item2;
-
-                    if (y == 0)
-                    { map.Sections[map.FindSection(CharacterCoord)!.Value].Locations[kvp.Key] = new(not_allowed); }
-                }
-            }
-            if (unavailableDirections.Contains(right))
-            {
-                foreach (KeyValuePair<(int, int), Location?> kvp in map.Sections[map.FindSection(CharacterCoord)!.Value].Locations)
-                {
-                    int x = kvp.Key.Item1;
-                    int y = kvp.Key.Item2;
-
-                    if (x == 19)
-                    { map.Sections[map.FindSection(CharacterCoord)!.Value].Locations[kvp.Key] = new(not_allowed); }
-                }
-            }
-            if (unavailableDirections.Contains(down))
-            {
-                foreach (KeyValuePair<(int, int), Location?> kvp in map.Sections[map.FindSection(CharacterCoord)!.Value].Locations)
-                {
-                    int x = kvp.Key.Item1;
-                    int y = kvp.Key.Item2;
-
-                    if (y == 19)
-                    { map.Sections[map.FindSection(CharacterCoord)!.Value].Locations[kvp.Key] = new(not_allowed); }
-                }
-            }
-            if (unavailableDirections.Contains(left))
-            {
-                foreach (KeyValuePair<(int, int), Location?> kvp in map.Sections[map.FindSection(CharacterCoord)!.Value].Locations)
-                {
-                    int x = kvp.Key.Item1;
-                    int y = kvp.Key.Item2;
-
-                    if (x == 0)
-                    { map.Sections[map.FindSection(CharacterCoord)!.Value].Locations[kvp.Key] = new(not_allowed); }
-                }
-            }
-
-            Location? currentCharacterLocation = map.Sections[map.FindSection(CharacterCoord)!.Value].Locations[CharacterCoord.LocationsCoord];
+            Location? currentCharacterLocation = map.Sections[CharacterCoord.SectionsCoord].Locations[CharacterCoord.LocationsCoord];
 
             if (currentCharacterLocation != null)
             {
@@ -212,20 +141,20 @@ namespace Galaxy_enders.Constants
                 )
                 {
                     CharacterCoord.RoomsCoord = currentCharacterLocation.SpaceshipLocation;
-                    CharacterCoord.SquaresCoord = (7, 7);
+                    CharacterCoord.SquaresCoord = new(7, 7);
                 }
                 else
                 {
-                    CharacterCoord.RoomsCoord = (4, 4);
-                    CharacterCoord.SquaresCoord = (7, 7);
+                    CharacterCoord.RoomsCoord = new(4, 4);
+                    CharacterCoord.SquaresCoord = new(7, 7);
                 }
             }
 
-            foreach (Section section in map.Sections)
+            foreach (KeyValuePair<VectorInt2, Section> kvp in (Dictionary<VectorInt2, Section>)map.Sections)
             {
-                if (section.HowFarOut < CharacterCoord.HowFarOut)
+                if (int.Max(kvp.Key.X, kvp.Key.Y) < int.Min(CharacterCoord.SectionsCoord.X, CharacterCoord.SectionsCoord.Y))
                 {
-                    map.Sections.Remove(section);
+                    map.Sections.Remove(kvp.Key);
                 }
             }
 
@@ -327,10 +256,9 @@ namespace Galaxy_enders.Constants
     [MemoryPackable]
     public partial class CharacterCoord
     {
-        public int HowFarOut;
-        public int Placement;
-        public (int, int) LocationsCoord;
-        public (int, int) RoomsCoord;
-        public (float, float) SquaresCoord;
+        public VectorInt2 SectionsCoord;
+        public VectorInt2 LocationsCoord;
+        public VectorInt2 RoomsCoord;
+        public VectorInt2 SquaresCoord;
     }
 }

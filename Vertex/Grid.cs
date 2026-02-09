@@ -1,48 +1,60 @@
-﻿using System.Numerics;
-using System.Runtime.CompilerServices;
+﻿using VectorInt;
+using MemoryPack;
 
 namespace Vertex
 {
-    public class Grid<T>((Vector2, Vector2) minMaxBounds)
+    [MemoryPackable]
+    public partial class Grid<T>((VectorInt2, VectorInt2)? minMaxBounds)
     {
-        public (Vector2, Vector2) MinMaxBounds { get; set; } = minMaxBounds; //MIN IS INCLUSIVE, MAX IS EXCLUSIVE
-        public Dictionary<Vector2, T> GridDictionary { get; set; } = [];
+        public (VectorInt2, VectorInt2)? MinMaxBounds { get; set; } = minMaxBounds; //MIN IS INCLUSIVE, MAX IS EXCLUSIVE
+        public Dictionary<VectorInt2, T> GridDictionary { get; set; } = [];
 
-        public T this[Vector2 key]
+        public T this[VectorInt2 key]
         {
             get
             {
-                if (IsGreaterThanOrEqualTo(key, MinMaxBounds.Item1) && IsLessThan(key, MinMaxBounds.Item2))
-                { 
+                if (MinMaxBounds != null)
+                {
+                    if (IsGreaterThanOrEqualTo(key, MinMaxBounds.Value.Item1) && IsLessThan(key, MinMaxBounds.Value.Item2))
+                    { 
+                        if (!GridDictionary.TryGetValue(key, out T? value)) { return value!; }
+                        else { throw new($"Value from key {key} does not exist."); } 
+                    }
+                    else
+                    { throw new("Key exceeds inclusive lower bound or exclusive upper bound. Can't be bothered to tell you though so figure it out yourself. You're welcome :)"); }
+                }
+                else
+                {
                     if (!GridDictionary.TryGetValue(key, out T? value)) { return value!; }
                     else { throw new($"Value from key {key} does not exist."); } 
                 }
-                else
-                { throw new("Key exceeds inclusive lower bound or exclusive upper bound. Can't be bothered to tell you though so figure it out yourself. You're welcome :)"); }
             }
             set
             {
-                if (IsGreaterThanOrEqualTo(key, MinMaxBounds.Item1) && IsLessThan(key, MinMaxBounds.Item2))
-                { GridDictionary[key] = value; }
+                if (MinMaxBounds != null)
+                {
+                    if (IsGreaterThanOrEqualTo(key, MinMaxBounds.Value.Item1) && IsLessThan(key, MinMaxBounds.Value.Item2))
+                    { GridDictionary[key] = value; }
+                    else
+                    { throw new("Key exceeds inclusive lower bound or exclusive upper bound. Can't be bothered to tell you though so figure it out yourself. You're welcome :)"); }
+                }
                 else
-                { throw new("Key exceeds inclusive lower bound or exclusive upper bound. Can't be bothered to tell you though so figure it out yourself. You're welcome :)"); }
+                { GridDictionary[key] = value; }
             }
         }
 
-        public static implicit operator Dictionary<Vector2, T>(Grid<T> grid) => grid.GridDictionary;
+        public void Remove(VectorInt2 vectorInt2) => GridDictionary.Remove(vectorInt2);
 
-        private static Vector2 Add(Vector2 v1, Vector2 v2) => new(v1.X + v2.X, v1.Y + v2.Y);
-        private static Vector2 AddInt(Vector2 v1, int num) => new(v1.X + num, v1.Y + num);
-        private static Vector2 Subtract(Vector2 v1, Vector2 v2) => new(v1.X - v2.X, v1.Y - v2.Y);
-        private static Vector2 SubtractInt(Vector2 v1, int num) => new(v1.X - num, v1.Y - num);
-        private static Vector2 Multiply(Vector2 v1, Vector2 v2) => new(v1.X * v2.X, v1.Y * v2.Y);
-        private static Vector2 MultiplyInt(Vector2 v1, int num) => new(v1.X * num, v1.Y * num);
-        private static Vector2 Divide(Vector2 v1, Vector2 v2) => new(v1.X / v2.X, v1.Y / v2.Y);
-        private static Vector2 DivideInt(Vector2 v1, int num) => new(v1.X / num, v1.Y / num);
-        private static bool IsGreaterThan(Vector2 v1, Vector2 v2) => v1.X > v2.X && v1.Y > v2.Y;
-        private static bool IsGreaterThanOrEqualTo(Vector2 v1, Vector2 v2) => v1.X >= v2.X && v1.Y >= v2.Y;
-        private static bool IsEqualTo(Vector2 v1, Vector2 v2) => v1.X == v2.X && v1.Y == v2.Y;
-        private static bool IsLessThanOrEqualTo(Vector2 v1, Vector2 v2) => v1.X <= v2.X && v1.Y <= v2.Y;
-        private static bool IsLessThan(Vector2 v1, Vector2 v2) => v1.X < v2.X && v1.Y < v2.Y;
+        public static implicit operator Dictionary<VectorInt2, T>(Grid<T> grid) => grid.GridDictionary;
+
+        private static VectorInt2 AddInt(VectorInt2 v1, int num) => new(v1.X + num, v1.Y + num);
+        private static VectorInt2 SubtractInt(VectorInt2 v1, int num) => new(v1.X - num, v1.Y - num);
+        private static VectorInt2 MultiplyInt(VectorInt2 v1, int num) => new(v1.X * num, v1.Y * num);
+        private static VectorInt2 DivideInt(VectorInt2 v1, int num) => new(v1.X / num, v1.Y / num);
+        private static bool IsGreaterThan(VectorInt2 v1, VectorInt2 v2) => v1.X > v2.X && v1.Y > v2.Y;
+        private static bool IsGreaterThanOrEqualTo(VectorInt2 v1, VectorInt2 v2) => v1.X >= v2.X && v1.Y >= v2.Y;
+        private static bool IsEqualTo(VectorInt2 v1, VectorInt2 v2) => v1.X == v2.X && v1.Y == v2.Y;
+        private static bool IsLessThanOrEqualTo(VectorInt2 v1, VectorInt2 v2) => v1.X <= v2.X && v1.Y <= v2.Y;
+        private static bool IsLessThan(VectorInt2 v1, VectorInt2 v2) => v1.X < v2.X && v1.Y < v2.Y;
     }
 }
