@@ -1,5 +1,8 @@
 ﻿using VectorInt;
 using MemoryPack;
+using System.Runtime.CompilerServices;
+using System.ComponentModel;
+using System.Diagnostics;
 
 namespace Vertex
 {
@@ -13,33 +16,20 @@ namespace Vertex
         {
             get
             {
-                if (MinMaxBounds != null)
-                {
-                    if (IsGreaterThanOrEqualTo(key, MinMaxBounds.Value.Item1) && IsLessThan(key, MinMaxBounds.Value.Item2))
-                    { 
-                        if (GridDictionary.TryGetValue(key, out T? value)) { return value!; }
-                        else { throw new($"Value from key {key} does not exist."); } 
-                    }
-                    else
-                    { throw new("Key exceeds inclusive lower bound or exclusive upper bound. Can't be bothered to tell you though so figure it out yourself. You're welcome :)"); }
-                }
-                else
-                {
+                if (InBounds(key))
+                { 
                     if (GridDictionary.TryGetValue(key, out T? value)) { return value!; }
                     else { throw new($"Value from key {key} does not exist."); } 
                 }
+                else
+                { throw new($"Key exceeds inclusive lower bound or exclusive upper bound. Can't be bothered to tell you though so figure it out yourself. You're welcome :) Ok fine I'll tell you. Your key is {key} and your lower and upper bounds are {MinMaxBounds}. Now you're properly welcome :)"); }
             }
             set
             {
-                if (MinMaxBounds != null)
-                {
-                    if (IsGreaterThanOrEqualTo(key, MinMaxBounds.Value.Item1) && IsLessThan(key, MinMaxBounds.Value.Item2))
-                    { GridDictionary[key] = value; }
-                    else
-                    { throw new("Key exceeds inclusive lower bound or exclusive upper bound. Can't be bothered to tell you though so figure it out yourself. You're welcome :)"); }
-                }
-                else
+                if (InBounds(key))
                 { GridDictionary[key] = value; }
+                else
+                { throw new($"Key exceeds inclusive lower bound or exclusive upper bound. Can't be bothered to tell you though so figure it out yourself. You're welcome :) Ok fine I'll tell you. Your key is {key} and your lower and upper bounds are {MinMaxBounds}. Now you're properly welcome :)"); }
             }
         }
 
@@ -59,5 +49,17 @@ namespace Vertex
         private static bool IsEqualTo(VectorInt2 v1, VectorInt2 v2) => v1.X == v2.X && v1.Y == v2.Y;
         private static bool IsLessThanOrEqualTo(VectorInt2 v1, VectorInt2 v2) => v1.X <= v2.X && v1.Y <= v2.Y;
         private static bool IsLessThan(VectorInt2 v1, VectorInt2 v2) => v1.X < v2.X && v1.Y < v2.Y;
+
+        public bool InBounds(VectorInt2 key)
+        {
+            if (MinMaxBounds != null)
+            {
+                return key.X >= MinMaxBounds!.Value.Item1.X &&
+                    key.X < MinMaxBounds!.Value.Item2.X &&
+                    key.Y >= MinMaxBounds!.Value.Item1.Y &&
+                    key.Y < MinMaxBounds!.Value.Item2.Y;
+            }
+            else { return true; }
+        }
     }
 }

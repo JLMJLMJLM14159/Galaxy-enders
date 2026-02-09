@@ -55,7 +55,13 @@ namespace Galaxy_enders.Constants.Map
                     {
                         VectorInt2 testingRoomCoord = testingRoomKvp.Key;
 
-                        List<VectorInt2> potentialPotentialRooms = [ .. FindAvailableAdjacentRooms(testingRoomCoord).Select(i => GetAdjacentRoomCoordFromDirection(testingRoomCoord, i)) ];
+                        List<VectorInt2> potentialPotentialRooms = [];
+
+                        foreach (Directions direction in FindAvailableAdjacentRooms(testingRoomCoord))
+                        {
+                            if (GetAdjacentRoomCoordFromDirection(testingRoomCoord, direction) != null)
+                            { potentialPotentialRooms.Add(GetAdjacentRoomCoordFromDirection(testingRoomCoord, direction)!.Value); }
+                        }
                         
                         foreach (VectorInt2 potentialPotentialRoom in potentialPotentialRooms)
                         {
@@ -169,12 +175,12 @@ namespace Galaxy_enders.Constants.Map
             return [ .. availableDirections ];
         }
 
-        public static VectorInt2 GetAdjacentRoomCoordFromDirection(VectorInt2 initialRoomCoord, Directions direction)
+        public VectorInt2? GetAdjacentRoomCoordFromDirection(VectorInt2 initialRoomCoord, Directions direction)
         {
-            return (
-                direction == up ? initialRoomCoord.X - 1 : direction == down ? initialRoomCoord.X + 1 : initialRoomCoord.X,
-                direction == left ? initialRoomCoord.Y - 1 : direction == right ? initialRoomCoord.Y + 1 : initialRoomCoord.Y
-            );
+            VectorInt2 hopeToReturn = initialRoomCoord + (direction == up ? VectorInt2.Up : direction == right ? VectorInt2.Right : direction == down ? VectorInt2.Down : VectorInt2.Left);
+            if (Rooms.InBounds(hopeToReturn))
+            { return hopeToReturn; }
+            else { return null; }
         }
 
         public string? GetTextureFromLocationType()
