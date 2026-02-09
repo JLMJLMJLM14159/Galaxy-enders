@@ -9,6 +9,7 @@ using static Galaxy_enders.Constants.Map.Location.LocationTypes;
 using static Galaxy_enders.Constants.Character.CharacterTypes;
 using static Galaxy_enders.Constants.EnumsAndScripts.DirectionsClass;
 using static Galaxy_enders.Constants.EnumsAndScripts.DirectionsClass.Directions;
+using Vertex;
 
 namespace Galaxy_enders.Constants
 {
@@ -118,18 +119,21 @@ namespace Galaxy_enders.Constants
             Inventory = inventory;
         }
 
-        // WHAT DO YOU THINK IT DOES, BTW NO CHECKS ON NOT ALLOWED!!! DO MANUALLY
-        public Map.Map GoSomewhere(CharacterCoord newCharacterCoord, Map.Map map)
+        // WHAT DO YOU THINK IT DOES
+        public Map.Map GoSomewhere(VectorInt2 newSectionsCoord, VectorInt2 newLocationsCoord, Map.Map map)
         {
-            if (map.Sections[newCharacterCoord.SectionsCoord] == null)
-            { map.Sections[newCharacterCoord.SectionsCoord] = new(false); }
+            if (
+                map.Sections[newSectionsCoord].Locations[newLocationsCoord]?.WhatsThere == not_allowed ||
+                Grid<Section>.FirstVectorInt2IsCloserToOriginThanSecondVectorInt2(newSectionsCoord, CharacterCoord.SectionsCoord)
+            )
+            {
+                return map;
+            }
 
-            CharacterCoord = new() { SectionsCoord = newCharacterCoord.SectionsCoord, LocationsCoord = newCharacterCoord.LocationsCoord };
+            if (map.Sections[newSectionsCoord] == null)
+            { map.Sections[newSectionsCoord] = new(false); }
 
-            if (map.Sections[CharacterCoord.SectionsCoord] == null)
-            { map.Sections[newCharacterCoord.SectionsCoord] = new(false); }
-
-            
+            CharacterCoord = new() { SectionsCoord = newSectionsCoord, LocationsCoord = newLocationsCoord };
 
             Location? currentCharacterLocation = map.Sections[CharacterCoord.SectionsCoord].Locations[CharacterCoord.LocationsCoord];
 

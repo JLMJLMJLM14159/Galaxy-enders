@@ -1,5 +1,6 @@
 using MemoryPack;
 using Vertex;
+using VectorInt;
 using static Galaxy_enders.Constants.Map.Room.RoomTypes;
 using static Galaxy_enders.Constants.Map.Square.SquareTypes;
 using static Galaxy_enders.Constants.EnumsAndScripts.DirectionsClass;
@@ -13,7 +14,7 @@ namespace Galaxy_enders.Constants.Map
     public partial class Room
     {
         public RoomTypes RoomType { get; set; }
-        public Grid<Square?> Squares { get; set; } = [];
+        public Grid<Square?> Squares { get; set; } = new((new(0, 0), new(15, 15)));
         public Directions Direction { get; set; }
         public enum RoomTypes
         {
@@ -246,18 +247,18 @@ namespace Galaxy_enders.Constants.Map
                 }
             }
 
-            Dictionary<(int, int), Square?> bigStepChangingSquares =  new(Squares);
+            Grid<Square?> bigStepChangingSquares = Squares;
 
             int size = 15;
 
             for (int step = 0; step < (int)Direction; step++)
             {
-                Dictionary<(int, int), Square?> smallStep = [];
+                Grid<Square?> smallStep = new((new(0, 0), new(15, 15)));
 
-                foreach (var kvp in bigStepChangingSquares)
+                foreach (KeyValuePair<VectorInt2, Square?> kvp in (Dictionary<VectorInt2, Square?>)bigStepChangingSquares)
                 {
-                    int x = kvp.Key.Item1;
-                    int y = kvp.Key.Item2;
+                    int x = kvp.Key.X;
+                    int y = kvp.Key.Y;
 
                     (int, int) newKey = (size - 1 - y, x);
 

@@ -1,5 +1,6 @@
 using MemoryPack;
 using Vertex;
+using VectorInt;
 using static Galaxy_enders.Constants.Map.Room;
 using static Galaxy_enders.Constants.Map.Room.RoomTypes;
 using static Galaxy_enders.Constants.Map.Location.LocationTypes;
@@ -13,8 +14,8 @@ namespace Galaxy_enders.Constants.Map
     public partial class Location
     {
         public LocationTypes WhatsThere { get; set; }
-        public Grid<Room?> Rooms { get; set; } = [];
-        public Vector2 SpaceshipLocation { get; set; }
+        public Grid<Room?> Rooms { get; set; } = new((new(0, 0), new(9, 9)));
+        public VectorInt2 SpaceshipLocation { get; set; }
         public enum LocationTypes
         {
             mystery,
@@ -41,7 +42,7 @@ namespace Galaxy_enders.Constants.Map
                 Rooms[(4, 4)] = new(control_room, down);
 
                 int spaceshipPos = random.Next(2) * 8;
-                SpaceshipLocation = (4, spaceshipPos);
+                SpaceshipLocation = new(4, spaceshipPos);
                 Rooms[(4, spaceshipPos)] = new(spaceship, down);
                 Rooms[(4, spaceshipPos > 4 ? 7 : 1)] = new(intersection, spaceshipPos == 7 ? up : down);
                 Rooms[(4, spaceshipPos > 4 ? 6 : 2)] = new(intersection, spaceshipPos == 7 ? up : down);
@@ -49,15 +50,15 @@ namespace Galaxy_enders.Constants.Map
 
                 while (numberOfRoomsLeft > 0)
                 {
-                    List<(int, int)> potentialRooms = [];
+                    List<VectorInt2> potentialRooms = [];
 
-                    foreach (KeyValuePair<(int, int), Room?> testingRoomKvp in Rooms.Where(i => i.Value != null))
+                    foreach (KeyValuePair<VectorInt2, Room?> testingRoomKvp in ((Dictionary<VectorInt2, Room?>)Rooms).Where(i => i.Value != null))
                     {
-                        (int, int) testingRoomCoord = testingRoomKvp.Key;
+                        VectorInt2 testingRoomCoord = testingRoomKvp.Key;
 
-                        List<(int, int)> potentialPotentialRooms = [ .. FindAvailableAdjacentRooms(testingRoomCoord).Select(i => GetAdjacentRoomCoordFromDirection(testingRoomCoord, i)) ];
+                        List<VectorInt2> potentialPotentialRooms = [ .. FindAvailableAdjacentRooms(testingRoomCoord).Select(i => GetAdjacentRoomCoordFromDirection(testingRoomCoord, i)) ];
                         
-                        foreach ((int, int) potentialPotentialRoom in potentialPotentialRooms)
+                        foreach (VectorInt2 potentialPotentialRoom in potentialPotentialRooms)
                         {
                             if (!potentialRooms.Contains(potentialPotentialRoom))
                             { potentialRooms.Add(potentialPotentialRoom); }
@@ -135,23 +136,23 @@ namespace Galaxy_enders.Constants.Map
             }
         }
 
-        public Directions[] FindAvailableAdjacentRooms((int, int) testingRoomCoord)
+        public Directions[] FindAvailableAdjacentRooms(VectorInt2 testingRoomCoord)
         {
             List<Directions> availableDirections = [];
-            List<((int, int), Directions)> surroundingCoords =
+            List<(VectorInt2, Directions)> surroundingCoords =
             [
-                ((testingRoomCoord.Item1, testingRoomCoord.Item2 - 1), up),
-                ((testingRoomCoord.Item1 + 1, testingRoomCoord.Item2), right),
-                ((testingRoomCoord.Item1, testingRoomCoord.Item2 + 1), down),
-                ((testingRoomCoord.Item1 - 1, testingRoomCoord.Item2), left)
+                (testingRoomCoord + VectorInt2.Up, up),
+                (testingRoomCoord + VectorInt2.Right, right),
+                (testingRoomCoord + VectorInt2.Down, down),
+                (testingRoomCoord + VectorInt2.Left, left)
             ];
 
             surroundingCoords = [ .. surroundingCoords.Where(c => 
-                c.Item1.Item1 >= 0 && c.Item1.Item1 < 9 &&
-                c.Item1.Item2 >= 0 && c.Item1.Item2 < 9) 
+                c.Item1.X >= 0 && c.Item1.X < 9 &&
+                c.Item1.Y >= 0 && c.Item1.Y < 9) 
             ];
 
-            foreach (((int, int), Directions) surroundingCoord in surroundingCoords)
+            foreach ((VectorInt2, Directions) surroundingCoord in surroundingCoords)
             {
                 if (Rooms[surroundingCoord.Item1] != null)
                 {
@@ -169,11 +170,11 @@ namespace Galaxy_enders.Constants.Map
             return [ .. availableDirections ];
         }
 
-        public static (int, int) GetAdjacentRoomCoordFromDirection((int, int) initialRoomCoord, Directions direction)
+        public static VectorInt2 GetAdjacentRoomCoordFromDirection(VectorInt2 initialRoomCoord, Directions direction)
         {
             return (
-                direction == up ? initialRoomCoord.Item1 - 1 : direction == down ? initialRoomCoord.Item1 + 1 : initialRoomCoord.Item1,
-                direction == left ? initialRoomCoord.Item2 - 1 : direction == right ? initialRoomCoord.Item2 + 1 : initialRoomCoord.Item2
+                direction == up ? initialRoomCoord.X - 1 : direction == down ? initialRoomCoord.X + 1 : initialRoomCoord.X,
+                direction == left ? initialRoomCoord.Y - 1 : direction == right ? initialRoomCoord.Y + 1 : initialRoomCoord.Y
             );
         }
 

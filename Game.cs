@@ -17,6 +17,7 @@ using static Raylib_cs.Color;
 using static Raylib_cs.ConfigFlags;
 using static Raylib_cs.TraceLogLevel;
 using static Raylib_cs.MouseCursor;
+using VectorInt;
 
 namespace Galaxy_enders
 {
@@ -241,7 +242,7 @@ namespace Galaxy_enders
         // RUNS FUNCTIONS TO DRAW ON
         public void DrawMainScreen()
         {
-            if (Map.Sections[Map.FindSection(Character.CharacterCoord)!.Value].Locations[Character.CharacterCoord.LocationsCoord] == null)
+            if (Map.Sections[Character.CharacterCoord.SectionsCoord].Locations[Character.CharacterCoord.LocationsCoord] == null)
             {
                 string text = "Empty location, please go somewhere else.\n"
                 + "Press 'M' to open the map and choose somewhere else to go.";
@@ -347,18 +348,10 @@ namespace Galaxy_enders
                     Character.CharacterCoord.LocationsCoord == (i - 1, j)
                 )
                 {
-                    if (Map.Sections[Map.FindSection(Character.CharacterCoord)!.Value].Locations[(i, j)] != null)
-                    {
-                        if (Map.Sections[Map.FindSection(Character.CharacterCoord)!.Value].Locations[(i, j)]!.WhatsThere == Location.LocationTypes.not_allowed)
-                        {
-                            return false;
-                        }
-                    }
+                    Map.Sections[Character.CharacterCoord.SectionsCoord].Locations[Character.CharacterCoord.LocationsCoord] = null;
+                    Map = Character.GoSomewhere(Character.CharacterCoord.SectionsCoord, new(i, j), Map);
 
-                    Map.Sections[Map.FindSection(Character.CharacterCoord)!.Value].Locations[Character.CharacterCoord.LocationsCoord] = null;
-                    Map = Character.GoSomewhere(Map.Sections[Map.FindSection(Character.CharacterCoord)!.Value].HowFarOut, Map.Sections[Map.FindSection(Character.CharacterCoord)!.Value].Placement, (i, j), Map);
-
-                    if (Map.Sections[Map.FindSection(Character.CharacterCoord)!.Value].Locations[Character.CharacterCoord.LocationsCoord] != null)
+                    if (Map.Sections[Character.CharacterCoord.SectionsCoord].Locations[Character.CharacterCoord.LocationsCoord] != null)
                     { Stage = main; }
                 }
             }
@@ -404,12 +397,12 @@ namespace Galaxy_enders
             );
 
 
-            foreach (KeyValuePair<(int, int), Location?> kvp in Map.Sections[Map.FindSection(Character.CharacterCoord)!.Value].Locations)
+            foreach (KeyValuePair<VectorInt2, Location?> kvp in (Dictionary<VectorInt2, Location?>)Map.Sections[Character.CharacterCoord.SectionsCoord].Locations)
             {
-                (int, int) coord = kvp.Key;
+                VectorInt2 coord = kvp.Key;
                 Location? loc = kvp.Value;
-                int i = coord.Item1;
-                int j = coord.Item2;
+                int i = coord.X;
+                int j = coord.Y;
 
                 string? textureKey = null;
                 if (coord == Character.CharacterCoord.LocationsCoord)
@@ -441,21 +434,29 @@ namespace Galaxy_enders
         {
             CharacterCoord characterCoord = Character.CharacterCoord;
 
-            int x = characterCoord.LocationsCoord.Item1;
-            int y = characterCoord.LocationsCoord.Item2;
+            int x = characterCoord.LocationsCoord.X;
+            int y = characterCoord.LocationsCoord.Y;
 
             if (x == 0 || x == 19 || y == 0 || y == 19)
             {
-                Directions direction;
+                VectorInt2 direction;
 
-                if (y == 0) direction = up;
-                else if (x == 19) direction = right;
-                else if (y == 19) direction = down;
-                else if (x == 0) direction = left;
+                if (y == 0) { direction = VectorInt2.Up; }
+                else if (x == 19) { direction = VectorInt2.Right; }
+                else if (y == 19) { direction = VectorInt2.Down; }
+                else if (x == 0) { direction = VectorInt2.Left; }
                 else { return; }
 
-                (int newHowFarOut, int newPlacement, (int, int) newLocationsCoord) = Map.FindAdjacentSection(characterCoord.HowFarOut, characterCoord.Placement, direction, characterCoord.LocationsCoord);
-                Map = Character.GoSomewhere(newHowFarOut, newPlacement, newLocationsCoord, Map);
+                int newX;
+                int newY;
+
+                if (y == 0) { newX = x; newY = 19; }
+                else if (x == 19) { newX = 0; newY = y; }
+                else if (y == 19) { newX = x; newY = 0; }
+                else if (x == 0) { newX = 19; newY = y; }
+                else { return; }
+
+                Map = Character.GoSomewhere(Character.CharacterCoord.SectionsCoord + direction, new(newX, newY), Map);
             }
         }
 
@@ -466,29 +467,29 @@ namespace Galaxy_enders
 
             DrawRectangle(0, 0, (int)_screenWidth, 49, Green);
             DrawText(
-                $"({characterCoord.HowFarOut}, {characterCoord.Placement})",
-                (int)(_screenWidth - 6 - MeasureText($"({characterCoord.HowFarOut}, {characterCoord.Placement})", 22) - MeasureText($"({characterCoord.LocationsCoord.Item1}, {characterCoord.LocationsCoord.Item2})", 22)),
+                $"({characterCoord.SectionsCoord.X}, {characterCoord.SectionsCoord.Y})",
+                (int)(_screenWidth - 6 - MeasureText($"({characterCoord.SectionsCoord.X}, {characterCoord.SectionsCoord.Y})", 22) - MeasureText($"({characterCoord.LocationsCoord.X}, {characterCoord.LocationsCoord.Y})", 22)),
                 1,
                 22,
                 Black
             );
             DrawText(
-                $"({characterCoord.LocationsCoord.Item1}, {characterCoord.LocationsCoord.Item2})",
-                (int)(_screenWidth - 1 - MeasureText($"({characterCoord.LocationsCoord.Item1}, {characterCoord.LocationsCoord.Item2})", 22)),
+                $"({characterCoord.LocationsCoord.X}, {characterCoord.LocationsCoord.Y})",
+                (int)(_screenWidth - 1 - MeasureText($"({characterCoord.LocationsCoord.X}, {characterCoord.LocationsCoord.Y})", 22)),
                 1,
                 22,
                 Black
             );
             DrawText(
-                $"({characterCoord.RoomsCoord.Item1}, {characterCoord.RoomsCoord.Item2})",
-                (int)(_screenWidth - 6 - MeasureText($"({characterCoord.RoomsCoord.Item1}, {characterCoord.RoomsCoord.Item2})", 22) - MeasureText($"({characterCoord.SquaresCoord.Item1}, {characterCoord.SquaresCoord.Item2})", 22)),
+                $"({characterCoord.RoomsCoord.X}, {characterCoord.RoomsCoord.Y})",
+                (int)(_screenWidth - 6 - MeasureText($"({characterCoord.RoomsCoord.X}, {characterCoord.RoomsCoord.Y})", 22) - MeasureText($"({characterCoord.SquaresCoord.X}, {characterCoord.SquaresCoord.Y})", 22)),
                 26,
                 22,
                 Black
             );
             DrawText(
-                $"({characterCoord.SquaresCoord.Item1}, {characterCoord.SquaresCoord.Item2})",
-                (int)(_screenWidth - 1 - MeasureText($"({characterCoord.SquaresCoord.Item1}, {characterCoord.SquaresCoord.Item2})", 22)),
+                $"({characterCoord.SquaresCoord.X}, {characterCoord.SquaresCoord.Y})",
+                (int)(_screenWidth - 1 - MeasureText($"({characterCoord.SquaresCoord.X}, {characterCoord.SquaresCoord.Y})", 22)),
                 26,
                 22,
                 Black
