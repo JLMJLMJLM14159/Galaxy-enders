@@ -286,7 +286,7 @@ namespace Galaxy_enders
         // SELF-EXPLANATORY, RUNS EVERY FRAME
         public void DrawMinimap()
         {
-            if (Stage != PrevStage || Minimap.LocationCoord != Character.CharacterCoord.LocationsCoord)
+            if (Stage != PrevStage || Minimap.LocationsCoord != Character.CharacterCoord.LocationsCoord)
             { Minimap = new(this); }
             else
             { Minimap.UpdateMinimap(Character); }
