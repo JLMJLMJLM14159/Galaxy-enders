@@ -17,7 +17,7 @@ namespace Vertex
                 {
                     if (IsGreaterThanOrEqualTo(key, MinMaxBounds.Value.Item1) && IsLessThan(key, MinMaxBounds.Value.Item2))
                     { 
-                        if (!GridDictionary.TryGetValue(key, out T? value)) { return value!; }
+                        if (GridDictionary.TryGetValue(key, out T? value)) { return value!; }
                         else { throw new($"Value from key {key} does not exist."); } 
                     }
                     else
@@ -25,7 +25,7 @@ namespace Vertex
                 }
                 else
                 {
-                    if (!GridDictionary.TryGetValue(key, out T? value)) { return value!; }
+                    if (GridDictionary.TryGetValue(key, out T? value)) { return value!; }
                     else { throw new($"Value from key {key} does not exist."); } 
                 }
             }
