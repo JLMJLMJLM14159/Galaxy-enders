@@ -38,7 +38,8 @@ namespace Vertex
         public static implicit operator Dictionary<VectorInt2, T>(Grid<T> grid) => grid.GridDictionary;
 
         public static bool FirstVectorInt2IsCloserToOriginThanSecondVectorInt2(VectorInt2 v1, VectorInt2 v2) => int.Max(int.Abs(v1.X), int.Abs(v1.Y)) < int.Max(int.Abs(v2.X), int.Abs(v2.Y));
-        public static bool FirstVectorInt2EquallyCloseToOriginThanSecondVectorInt2(VectorInt2 v1, VectorInt2 v2) => int.Max(int.Abs(v1.X), int.Abs(v1.Y)) == int.Max(int.Abs(v2.X), int.Abs(v2.Y));
+        public static bool FirstVectorInt2IsEquallyCloseToOriginThanSecondVectorInt2(VectorInt2 v1, VectorInt2 v2) => int.Max(int.Abs(v1.X), int.Abs(v1.Y)) == int.Max(int.Abs(v2.X), int.Abs(v2.Y));
+        public static bool FirstVectorInt2IsFutherAwayFromOriginThanSecondVectorInt2(VectorInt2 v1, VectorInt2 v2) => int.Max(int.Abs(v1.X), int.Abs(v1.Y)) > int.Max(int.Abs(v2.X), int.Abs(v2.Y));
 
         private static VectorInt2 AddInt(VectorInt2 v1, int num) => new(v1.X + num, v1.Y + num);
         private static VectorInt2 SubtractInt(VectorInt2 v1, int num) => new(v1.X - num, v1.Y - num);

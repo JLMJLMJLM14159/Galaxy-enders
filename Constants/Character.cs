@@ -1,13 +1,13 @@
 using MemoryPack;
 using System.Numerics;
 using VectorInt;
+using Vertex;
 using Galaxy_enders.Constants.Map;
 using static Raylib_cs.Raylib;
 using static Raylib_cs.Color;
 using static Raylib_cs.MouseButton;
 using static Galaxy_enders.Constants.Map.Location.LocationTypes;
 using static Galaxy_enders.Constants.Character.CharacterTypes;
-using Vertex;
 
 namespace Galaxy_enders.Constants
 {
@@ -118,18 +118,23 @@ namespace Galaxy_enders.Constants
         }
 
         // WHAT DO YOU THINK IT DOES
-        public Map.Map GoSomewhere(VectorInt2 newSectionsCoord, VectorInt2 newLocationsCoord, Map.Map map)
+        public Map.Map GoSomewhereNormally(VectorInt2 newSectionsCoord, VectorInt2 newLocationsCoord, Map.Map map)
         {
-            if (
-                map.Sections[newSectionsCoord].Locations[newLocationsCoord]?.WhatsThere == not_allowed ||
-                Grid<Section>.FirstVectorInt2IsCloserToOriginThanSecondVectorInt2(newSectionsCoord, CharacterCoord.SectionsCoord)
-            )
-            {
-                return map;
-            }
+            int x = newLocationsCoord.X;
+            int y = newLocationsCoord.Y;
 
-            if (map.Sections[newSectionsCoord] == null)
-            { map.Sections[newSectionsCoord] = new(false); }
+            if (
+                (newLocationsCoord.X == 0 && newLocationsCoord.Y == 0) ||
+                (newLocationsCoord.X == 0 && newLocationsCoord.Y == 19) ||
+                (newLocationsCoord.X == 19 && newLocationsCoord.Y == 0) ||
+                (newLocationsCoord.X == 19 && newLocationsCoord.Y == 19) ||
+                Grid<Section>.FirstVectorInt2IsCloserToOriginThanSecondVectorInt2(newSectionsCoord, CharacterCoord.SectionsCoord)
+            ) { return map; }
+
+            if (!((Dictionary<VectorInt2, Section>)map.Sections).ContainsKey(newSectionsCoord))
+            { map.Sections[newSectionsCoord] = new(false, newSectionsCoord, map); }
+
+            map.Sections[newSectionsCoord].Visited = true;
 
             CharacterCoord = new() { SectionsCoord = newSectionsCoord, LocationsCoord = newLocationsCoord };
 

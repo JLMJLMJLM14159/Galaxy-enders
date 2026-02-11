@@ -2,16 +2,24 @@ using MemoryPack;
 using Vertex;
 using static Galaxy_enders.Constants.Map.Location.LocationTypes;
 using static Galaxy_enders.Constants.Map.Location;
+using VectorInt;
 
 namespace Galaxy_enders.Constants.Map
 {
     [MemoryPackable]
     public partial class Section
     {
-        public bool StartingSection { get; set; }
+        public bool Visited { get; set; }
         public Grid<Location?> Locations { get; set; }
 
-        public Section(bool startingSection)
+        [MemoryPackConstructor]
+        public Section(bool visited, Grid<Location?> locations)
+        {
+            Visited = visited;
+            Locations = locations;
+        }
+
+        public Section(bool startingSection, VectorInt2 coordInMap, Map map)
         {
             Locations = new((new(0, 0), new(20, 20)));
 
@@ -38,13 +46,51 @@ namespace Galaxy_enders.Constants.Map
                     else
                     {
                         int cond1 = Convert.ToInt32(i == 0);
-                        int cond2 = Convert.ToInt32(i == 19);
-                        int cond3 = Convert.ToInt32(j == 0);
-                        int cond4 = Convert.ToInt32(j == 19);
+                        int cond2 = Convert.ToInt32(j == 19);
+                        int cond3 = Convert.ToInt32(i == 19);
+                        int cond4 = Convert.ToInt32(j == 0);
                         int sum = cond1 + cond2 + cond3 + cond4;
 
                         if (sum == 2) { Locations[coord] = new(not_allowed); }
-                        else if (sum == 1) { Locations[coord] = new(boss); }
+                        else if (sum == 1)
+                        {
+                            if (i == 0)
+                            {
+                                if (!Grid<Section>.FirstVectorInt2IsFutherAwayFromOriginThanSecondVectorInt2(coordInMap, coordInMap + VectorInt2.Down))
+                                {
+                                    try { if (map.Sections[coordInMap + VectorInt2.Down].Visited == true) { Locations[coord] = new(not_allowed); } else { Locations[coord] = new(boss); } }
+                                    catch (KeyNotFoundException) { Locations[coord] = new(boss); }
+                                }
+                                else { Locations[coord] = new(not_allowed); }
+                            }
+                            else if (j == 19)
+                            {
+                                if (!Grid<Section>.FirstVectorInt2IsFutherAwayFromOriginThanSecondVectorInt2(coordInMap, coordInMap + VectorInt2.Right))
+                                {
+                                    try { if (map.Sections[coordInMap + VectorInt2.Right].Visited == true) { Locations[coord] = new(not_allowed); } else { Locations[coord] = new(boss); } }
+                                    catch (KeyNotFoundException) { Locations[coord] = new(boss); }
+                                }
+                                else { Locations[coord] = new(not_allowed); }
+                            }
+                            else if (i == 19)
+                            {
+                                if (!Grid<Section>.FirstVectorInt2IsFutherAwayFromOriginThanSecondVectorInt2(coordInMap, coordInMap + VectorInt2.Up))
+                                {
+                                    try { if (map.Sections[coordInMap + VectorInt2.Up].Visited == true) { Locations[coord] = new(not_allowed); } else { Locations[coord] = new(boss); } }
+                                    catch (KeyNotFoundException) { Locations[coord] = new(boss); }
+                                }
+                                else { Locations[coord] = new(not_allowed); }
+                            }
+                            else
+                            {
+                                if (!Grid<Section>.FirstVectorInt2IsFutherAwayFromOriginThanSecondVectorInt2(coordInMap, coordInMap + VectorInt2.Left))
+                                {
+                                    try { if (map.Sections[coordInMap + VectorInt2.Left].Visited == true) { Locations[coord] = new(not_allowed); } else { Locations[coord] = new(boss); } }
+                                    catch (KeyNotFoundException) { Locations[coord] = new(boss); }
+                                }
+                                else { Locations[coord] = new(not_allowed); }
+                            }
+                        }
                         else
                         {
                             double rand = random.NextDouble();

@@ -349,7 +349,7 @@ namespace Galaxy_enders
                 )
                 {
                     Map.Sections[Character.CharacterCoord.SectionsCoord].Locations[Character.CharacterCoord.LocationsCoord] = null;
-                    Map = Character.GoSomewhere(Character.CharacterCoord.SectionsCoord, new(i, j), Map);
+                    Map = Character.GoSomewhereNormally(Character.CharacterCoord.SectionsCoord, new(i, j), Map);
 
                     if (Map.Sections[Character.CharacterCoord.SectionsCoord].Locations[Character.CharacterCoord.LocationsCoord] != null)
                     { Stage = main; }
@@ -441,22 +441,22 @@ namespace Galaxy_enders
             {
                 VectorInt2 direction;
 
-                if (y == 0) { direction = VectorInt2.Up; }
+                if (y == 0) { direction = VectorInt2.Down; } //STARTING FROM BOTTOM LEFT CORNER, NOT TOP LEFT
                 else if (x == 19) { direction = VectorInt2.Right; }
-                else if (y == 19) { direction = VectorInt2.Down; }
+                else if (y == 19) { direction = VectorInt2.Up; } //SAME HERE
                 else if (x == 0) { direction = VectorInt2.Left; }
                 else { return; }
 
                 int newX;
                 int newY;
 
-                if (y == 0) { newX = x; newY = 19; }
-                else if (x == 19) { newX = 0; newY = y; }
-                else if (y == 19) { newX = x; newY = 0; }
-                else if (x == 0) { newX = 19; newY = y; }
+                if (y == 0) { newX = x; newY = 18; }
+                else if (x == 19) { newX = 1; newY = y; }
+                else if (y == 19) { newX = x; newY = 1; }
+                else if (x == 0) { newX = 18; newY = y; }
                 else { return; }
 
-                Map = Character.GoSomewhere(Character.CharacterCoord.SectionsCoord + direction, new(newX, newY), Map);
+                Map = Character.GoSomewhereNormally(Character.CharacterCoord.SectionsCoord + direction, new(newX, newY), Map);
             }
         }
 
