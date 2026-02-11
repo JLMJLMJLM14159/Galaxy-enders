@@ -21,6 +21,7 @@ namespace Galaxy_enders.Constants.Map
 
         public Section(bool startingSection, VectorInt2 coordInMap, Map map)
         {
+            Visited = false;
             Locations = new((new(0, 0), new(20, 20)));
 
             for (int i = 0; i < 20; i++) { for (int j = 0; j < 20; j++) { Locations[(i, j)] = null; } }
@@ -54,39 +55,49 @@ namespace Galaxy_enders.Constants.Map
                         if (sum == 2) { Locations[coord] = new(not_allowed); }
                         else if (sum == 1)
                         {
-                            if (i == 0)
+                            VectorInt2 lookingAtWhatAdjacentSection;
+
+                            if (j == 0)
                             {
-                                if (!Grid<Section>.FirstVectorInt2IsFutherAwayFromOriginThanSecondVectorInt2(coordInMap, coordInMap + VectorInt2.Down))
+                                lookingAtWhatAdjacentSection = VectorInt2.Down;
+
+                                if (!Grid<Section>.FirstVectorInt2IsFutherAwayFromOriginThanSecondVectorInt2(coordInMap, coordInMap + lookingAtWhatAdjacentSection))
                                 {
-                                    try { if (map.Sections[coordInMap + VectorInt2.Down].Visited == true) { Locations[coord] = new(not_allowed); } else { Locations[coord] = new(boss); } }
-                                    catch (KeyNotFoundException) { Locations[coord] = new(boss); }
-                                }
-                                else { Locations[coord] = new(not_allowed); }
-                            }
-                            else if (j == 19)
-                            {
-                                if (!Grid<Section>.FirstVectorInt2IsFutherAwayFromOriginThanSecondVectorInt2(coordInMap, coordInMap + VectorInt2.Right))
-                                {
-                                    try { if (map.Sections[coordInMap + VectorInt2.Right].Visited == true) { Locations[coord] = new(not_allowed); } else { Locations[coord] = new(boss); } }
-                                    catch (KeyNotFoundException) { Locations[coord] = new(boss); }
+                                    try { if (map.Sections[coordInMap + lookingAtWhatAdjacentSection].Visited == true) { Locations[coord] = new(not_allowed); } else { Locations[coord] = new(boss); } }
+                                    catch { Locations[coord] = new(boss); }
                                 }
                                 else { Locations[coord] = new(not_allowed); }
                             }
                             else if (i == 19)
                             {
-                                if (!Grid<Section>.FirstVectorInt2IsFutherAwayFromOriginThanSecondVectorInt2(coordInMap, coordInMap + VectorInt2.Up))
+                                lookingAtWhatAdjacentSection = VectorInt2.Right;
+
+                                if (!Grid<Section>.FirstVectorInt2IsFutherAwayFromOriginThanSecondVectorInt2(coordInMap, coordInMap + lookingAtWhatAdjacentSection))
                                 {
-                                    try { if (map.Sections[coordInMap + VectorInt2.Up].Visited == true) { Locations[coord] = new(not_allowed); } else { Locations[coord] = new(boss); } }
-                                    catch (KeyNotFoundException) { Locations[coord] = new(boss); }
+                                    try { if (map.Sections[coordInMap + lookingAtWhatAdjacentSection].Visited == true) { Locations[coord] = new(not_allowed); } else { Locations[coord] = new(boss); } }
+                                    catch { Locations[coord] = new(boss); }
+                                }
+                                else { Locations[coord] = new(not_allowed); }
+                            }
+                            else if (j == 19)
+                            {
+                                lookingAtWhatAdjacentSection = VectorInt2.Up;
+
+                                if (!Grid<Section>.FirstVectorInt2IsFutherAwayFromOriginThanSecondVectorInt2(coordInMap, coordInMap + lookingAtWhatAdjacentSection))
+                                {
+                                    try { if (map.Sections[coordInMap + lookingAtWhatAdjacentSection].Visited == true) { Locations[coord] = new(not_allowed); } else { Locations[coord] = new(boss); } }
+                                    catch { Locations[coord] = new(boss); }
                                 }
                                 else { Locations[coord] = new(not_allowed); }
                             }
                             else
                             {
-                                if (!Grid<Section>.FirstVectorInt2IsFutherAwayFromOriginThanSecondVectorInt2(coordInMap, coordInMap + VectorInt2.Left))
+                                lookingAtWhatAdjacentSection = VectorInt2.Left;
+
+                                if (!Grid<Section>.FirstVectorInt2IsFutherAwayFromOriginThanSecondVectorInt2(coordInMap, coordInMap + lookingAtWhatAdjacentSection))
                                 {
-                                    try { if (map.Sections[coordInMap + VectorInt2.Left].Visited == true) { Locations[coord] = new(not_allowed); } else { Locations[coord] = new(boss); } }
-                                    catch (KeyNotFoundException) { Locations[coord] = new(boss); }
+                                    try { if (map.Sections[coordInMap + lookingAtWhatAdjacentSection].Visited == true) { Locations[coord] = new(not_allowed); } else { Locations[coord] = new(boss); } }
+                                    catch { Locations[coord] = new(boss); }
                                 }
                                 else { Locations[coord] = new(not_allowed); }
                             }
