@@ -12,6 +12,8 @@ namespace Galaxy_enders.Testing
     {
         public static void Execute(string[] args)
         {
+            Directory.CreateDirectory($"{AppContext.BaseDirectory}/Testing/ShowLocation");
+
             if (args.Length < 3) { return; }
             if (args[2] == "all")
             {
@@ -49,6 +51,8 @@ namespace Galaxy_enders.Testing
                 }
                 else { DrawRectangleV(new(roomCoord.X * 15, roomCoord.Y * 15), new(15, 15), SpaceColor); }
             }
+
+            EndTextureMode();
 
             Image locationImg = LoadImageFromTexture(locationRenderTexture.Texture);
             ImageFlipVertical(ref locationImg);

@@ -14,6 +14,8 @@ namespace Galaxy_enders.Testing
     {
         public static void Execute(string[] args)
         {
+            Directory.CreateDirectory($"{AppContext.BaseDirectory}/Testing/ShowRoom");
+
             if (args.Length < 3) { return; }
             if (args[2] == "all")
             {
