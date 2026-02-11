@@ -18,21 +18,21 @@ namespace Galaxy_enders.Testing
             if (args[2] == "all")
             {
                 foreach (RoomTypes cycledRoomType in Enum.GetValues<RoomTypes>())
-                { RenderRoomImage(cycledRoomType, up); }
+                { ExportImage(RenderRoomImage(cycledRoomType, up), $"{AppContext.BaseDirectory}/Testing/ShowRoom/{cycledRoomType} (up).png"); }
             }
             else if (Enum.TryParse(args[2], true, out RoomTypes roomType))
             {
                 if (args.Length == 4)
                 {
                     if (Enum.TryParse(args[3], true, out Directions direction))
-                    { RenderRoomImage(roomType, direction); }
-                    else { RenderRoomImage(roomType, up); }
+                    { ExportImage(RenderRoomImage(roomType, direction), $"{AppContext.BaseDirectory}/Testing/ShowRoom/{roomType} ({direction}).png"); }
+                    else { ExportImage(RenderRoomImage(roomType, up), $"{AppContext.BaseDirectory}/Testing/ShowRoom/{roomType} (up).png"); }
                 }
-                else { RenderRoomImage(roomType, up); }
+                else { ExportImage(RenderRoomImage(roomType, up), $"{AppContext.BaseDirectory}/Testing/ShowRoom/{roomType} (up).png"); }
             }
         }
 
-        public static void RenderRoomImage(RoomTypes roomType, Directions direction)
+        public static Image RenderRoomImage(RoomTypes roomType, Directions direction)
         {
             SetTraceLogLevel(Warning);
             InitWindow(1000, 750, "Galaxy Enders: Debug");
@@ -56,9 +56,9 @@ namespace Galaxy_enders.Testing
             Image roomImg = LoadImageFromTexture(roomRenderTexture.Texture);
             ImageFlipVertical(ref roomImg);
 
-            ExportImage(roomImg, $"{AppContext.BaseDirectory}/testing/{roomType} ({direction}).png");
-
             CloseWindow();
+
+            return roomImg;
         }
     }
 }

@@ -6,7 +6,8 @@ namespace Galaxy_enders
     {
         public static readonly Dictionary<string, Action<string[]>> DebugPrograms = new()
         {
-            { "show_room", ShowRoom.Execute }
+            { "show_room", ShowRoom.Execute },
+            { "show_location", ShowLocation.Execute }
         };
 
         public static void Main(string[] args)
@@ -15,7 +16,7 @@ namespace Galaxy_enders
 
             if (args.Length > 1)
             {
-                if (args[0] == "-debug" || args[0] == "--debug")
+                if (args[0] == "-d" || args[0] == "--debug")
                 {
                     if (DebugPrograms.TryGetValue(args[1], out Action<string[]>? action))
                     {
