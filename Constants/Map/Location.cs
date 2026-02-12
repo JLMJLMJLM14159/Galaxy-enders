@@ -1,11 +1,12 @@
 using MemoryPack;
 using Vertex;
 using VectorInt;
-using static Galaxy_enders.Constants.Map.Room;
 using static Galaxy_enders.Constants.Map.Room.RoomTypes;
 using static Galaxy_enders.Constants.Map.Location.LocationTypes;
 using static Galaxy_enders.Constants.EnumsAndScripts.DirectionsClass;
 using static Galaxy_enders.Constants.EnumsAndScripts.DirectionsClass.Directions;
+using System.Text;
+using Galaxy_enders.Constants.EnumsAndScripts;
 
 namespace Galaxy_enders.Constants.Map
 {
@@ -33,8 +34,6 @@ namespace Galaxy_enders.Constants.Map
 
             if (WhatsThere == mystery || WhatsThere == elite)
             {
-                failedRoomGenFallback:
-
                 for (int i = 0; i < 9; i++) { for (int j = 0; j < 9; j++) { Rooms[(i, j)] = null; } }
                 Random random = new();
                 int numberOfRoomsLeft = 27;
@@ -42,35 +41,38 @@ namespace Galaxy_enders.Constants.Map
 
                 int spaceshipPos = random.Next(2) * 8;
                 SpaceshipLocation = new(4, spaceshipPos);
-                Rooms[(4, spaceshipPos)] = new(spaceship, down);
-                Rooms[(4, spaceshipPos > 4 ? 7 : 1)] = new(intersection, spaceshipPos == 7 ? up : down);
-                Rooms[(4, spaceshipPos > 4 ? 6 : 2)] = new(intersection, spaceshipPos == 7 ? up : down);
-                Rooms[(4, spaceshipPos > 4 ? 5 : 3)] = new(intersection, spaceshipPos == 7 ? up : down);
+                Rooms[(4, spaceshipPos)] = new(spaceship, spaceshipPos == 8 ? up : down);
+                Rooms[(4, spaceshipPos == 8 ? 7 : 1)] = new(intersection, up);
+                Rooms[(4, spaceshipPos == 8 ? 6 : 2)] = new(intersection, up);
+                Rooms[(4, spaceshipPos == 8 ? 5 : 3)] = new(intersection, up);
 
                 while (numberOfRoomsLeft > 0)
                 {
                     List<VectorInt2> potentialRooms = [];
 
-                    foreach (KeyValuePair<VectorInt2, Room?> testingRoomKvp in ((Dictionary<VectorInt2, Room?>)Rooms).Where(i => i.Value != null))
+                    foreach (VectorInt2 testingRoomCoord in ((Dictionary<VectorInt2, Room?>)Rooms).Where(i => i.Value != null && FindAdjacentRooms(i.Key).Count < 4).ToDictionary().Keys)
                     {
-                        VectorInt2 testingRoomCoord = testingRoomKvp.Key;
+                        List<Directions> directionsToDeplete = [up, right, down, left];
 
-                        List<VectorInt2> potentialPotentialRooms = [];
-
-                        foreach (Directions direction in FindAvailableAdjacentRooms(testingRoomCoord))
+                        foreach (Directions direction in FindAdjacentRooms(testingRoomCoord)) { directionsToDeplete.Remove(direction); }
+                        foreach (Directions direction in directionsToDeplete)
                         {
-                            if (GetAdjacentRoomCoordFromDirection(testingRoomCoord, direction) != null)
-                            { potentialPotentialRooms.Add(GetAdjacentRoomCoordFromDirection(testingRoomCoord, direction)!.Value); }
-                        }
-                        
-                        foreach (VectorInt2 potentialPotentialRoom in potentialPotentialRooms)
-                        {
-                            if (!potentialRooms.Contains(potentialPotentialRoom))
-                            { potentialRooms.Add(potentialPotentialRoom); }
+                            if (GetAdjacentRoomCoordFromDirection(testingRoomCoord, direction) != null && !potentialRooms.Contains(testingRoomCoord))
+                            { potentialRooms.Add(GetAdjacentRoomCoordFromDirection(testingRoomCoord, direction)!.Value); }
                         }
                     }
 
-                    if (potentialRooms.Count == 0) { goto failedRoomGenFallback; }
+                    if (potentialRooms.Count == 0)
+                    {
+                        StringBuilder builtError = new($"{DateAndTimeStatus.Execute()} The room generation a location failed. Rooms already added:");
+
+                        foreach (VectorInt2 roomToAdd in ((Dictionary<VectorInt2, Room?>)Rooms).Where(i => i.Value != null).ToDictionary().Keys)
+                        {
+                            builtError.Append($"\n{roomToAdd},");
+                        }
+
+                        throw new(builtError.ToString());
+                    }
                     else
                     {
                         Rooms[potentialRooms[random.Next(potentialRooms.Count)]] = new(intersection, up);
@@ -80,44 +82,35 @@ namespace Galaxy_enders.Constants.Map
 
                 // CONTINUE ROOMS BUILDING FROM POTENTIAL ROOMS
 
-                if (numberOfRoomsLeft == 0)
+                for (int i = 0; i < 9; i++)
                 {
-                    for (int i = 0; i < 9; i++)
+                    for (int j = 0; j < 9; j++)
                     {
-                        for (int j = 0; j < 9; j++)
+                        (int, int) testingRoomCoord = (i, j);
+
+                        if (Rooms[testingRoomCoord]?.RoomType == intersection)
                         {
-                            (int, int) testingRoomCoord = (i, j);
+                            List<Directions> availableDirections = FindAdjacentRooms(new(i, j));
 
-                            if (Rooms[testingRoomCoord] != null)
+                            if (availableDirections.Count == 1)
+                            { Rooms[testingRoomCoord] = new(battle_room, availableDirections[0]); }
+                            if (availableDirections.Count == 2)
                             {
-                                if (Rooms[testingRoomCoord]!.RoomType != spaceship)
-                                {
-                                    if (Rooms[testingRoomCoord]!.RoomType == intersection)
-                                    {
-                                        Directions[] availableDirections = FindAvailableAdjacentRooms((i, j));
-
-                                        if (availableDirections.Length == 1)
-                                        { Rooms[testingRoomCoord] = new(battle_room, availableDirections[0]); }
-                                        if (availableDirections.Length == 2)
-                                        {
-                                            if (availableDirections[1] == OppositeOfDirection(availableDirections[0]))
-                                            { Rooms[testingRoomCoord] = new(corridor, availableDirections[0]); }
-                                            else if (availableDirections[0] != left)
-                                            { Rooms[testingRoomCoord] = new(turn, availableDirections[0]); }
-                                            else { Rooms[testingRoomCoord] = new(turn, left); }
-                                        }
-                                        if (availableDirections.Length == 3)
-                                        {
-                                            List<Directions> directionsList = [up, right, down, left];
-                                            foreach (Directions direction in availableDirections)
-                                            { directionsList.Remove(direction); }
-                                            Rooms[testingRoomCoord] = new(junction, OppositeOfDirection(directionsList[0]));
-                                        }
-                                        if (availableDirections.Length == 4)
-                                        { Rooms[testingRoomCoord] = new(intersection, up); }
-                                    }
-                                }
+                                if (availableDirections[1] == OppositeOfDirection(availableDirections[0]))
+                                { Rooms[testingRoomCoord] = new(corridor, availableDirections[0]); }
+                                else if (availableDirections[0] == up && availableDirections[1] == left)
+                                { Rooms[testingRoomCoord] = new(turn, left); } //UP WILL REGISTER BEFORE LEFT, UNLIKE ALL OTHER TURNS
+                                else { Rooms[testingRoomCoord] = new(turn, availableDirections[0]); }
                             }
+                            if (availableDirections.Count == 3)
+                            {
+                                List<Directions> directionsList = [up, right, down, left];
+                                foreach (Directions direction in availableDirections)
+                                { directionsList.Remove(direction); }
+                                Rooms[testingRoomCoord] = new(junction, OppositeOfDirection(directionsList[0]));
+                            }
+                            if (availableDirections.Count == 4)
+                            { Rooms[testingRoomCoord] = new(intersection, up); }
                         }
                     }
                 }
@@ -141,15 +134,15 @@ namespace Galaxy_enders.Constants.Map
             }
         }
 
-        public Directions[] FindAvailableAdjacentRooms(VectorInt2 testingRoomCoord)
+        public List<Directions> FindAdjacentRooms(VectorInt2 testingRoomCoord)
         {
             List<Directions> availableDirections = [];
             List<(VectorInt2, Directions)> surroundingCoords =
             [
-                (testingRoomCoord + VectorInt2.Up, up),
-                (testingRoomCoord + VectorInt2.Right, right),
-                (testingRoomCoord + VectorInt2.Down, down),
-                (testingRoomCoord + VectorInt2.Left, left)
+                (testingRoomCoord + VectorInt2.Up, down),
+                (testingRoomCoord + VectorInt2.Right, left),
+                (testingRoomCoord + VectorInt2.Down, up),
+                (testingRoomCoord + VectorInt2.Left, right)
             ];
 
             surroundingCoords = [ .. surroundingCoords.Where(c => 
@@ -160,19 +153,10 @@ namespace Galaxy_enders.Constants.Map
             foreach ((VectorInt2, Directions) surroundingCoord in surroundingCoords)
             {
                 if (Rooms[surroundingCoord.Item1] != null)
-                {
-                    List<Directions> directionsToRotate = GetDirectionsFromRoomType(Rooms[surroundingCoord.Item1]!.RoomType);
-                    List<Directions> rotatedDirections = [];
-
-                    foreach (Directions directionToRotate in directionsToRotate)
-                    { rotatedDirections.Add((Directions)(((int)directionToRotate + (int)Rooms[surroundingCoord.Item1]!.Direction) % 4)); }
-
-                    if (rotatedDirections.Contains(OppositeOfDirection(surroundingCoord.Item2)))
-                    { availableDirections.Add(surroundingCoord.Item2); }
-                }
+                { availableDirections.Add(surroundingCoord.Item2); }
             }
 
-            return [ .. availableDirections ];
+            return availableDirections;
         }
 
         public VectorInt2? GetAdjacentRoomCoordFromDirection(VectorInt2 initialRoomCoord, Directions direction)
