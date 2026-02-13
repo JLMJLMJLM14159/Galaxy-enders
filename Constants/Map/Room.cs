@@ -29,6 +29,12 @@ namespace Galaxy_enders.Constants.Map
             junction,
             intersection,
         }
+        private readonly Dictionary<Directions, (int, int, bool)> _doorwayLocationInRooms = new () { //FIRST INT IS FOR THE X, SECOND FOR THE Y, AND BOOL FOR WHETHER X CAN BE 1 BIGGER/SMALLER
+            { up, (7, 0, true) },
+            { right, (14, 7, false) },
+            { down, (7, 14, true) },
+            { left, (0, 7, false) }
+        };
 
         public static List<Directions> GetDirectionsFromRoomType(RoomTypes roomType)
         {
@@ -46,7 +52,7 @@ namespace Galaxy_enders.Constants.Map
             return [];
         }
         
-        public Room(RoomTypes roomType, Directions direction)
+        public Room(RoomTypes roomType, Directions direction, Location location, VectorInt2 roomCoord)
         {
             RoomType = roomType;
             Direction = direction;
@@ -65,12 +71,18 @@ namespace Galaxy_enders.Constants.Map
                 {
                     for (int j = 0; j <= 14; j++)
                     {
+                        List<Directions> adjacentRoomDirections = location.FindAdjacentRooms(roomCoord);
+
                         if (i == 7 && i == j)
                         { Squares[(i, j)] = new(Square.SquareTypes.terminal, new("Hack terminal", loot, Signal.Nouns.terminal, false), RoomType); }
                         if (i == 0 || i == 14 || j == 0 || j == 14)
                         { Squares[(i, j)] = new(wall, null, RoomType); }
-                        if (((i == 0 || i == 14) && j <= 8 && j >= 6) || ((j == 0 || j == 14) && i <= 8 && i >= 6))
-                        { Squares[(i, j)] = new(doorway, null, RoomType); }
+                        foreach (Directions adjacentRoomDirection in adjacentRoomDirections)
+                        {
+                            Squares[(_doorwayLocationInRooms[adjacentRoomDirection].Item3 ? _doorwayLocationInRooms[adjacentRoomDirection].Item1 - 1 : _doorwayLocationInRooms[adjacentRoomDirection].Item1, !_doorwayLocationInRooms[adjacentRoomDirection].Item3 ? _doorwayLocationInRooms[adjacentRoomDirection].Item2 - 1 : _doorwayLocationInRooms[adjacentRoomDirection].Item2)] = new(doorway, null, RoomType);
+                            Squares[(_doorwayLocationInRooms[adjacentRoomDirection].Item1, _doorwayLocationInRooms[adjacentRoomDirection].Item2)] = new(doorway, null, RoomType);
+                            Squares[(_doorwayLocationInRooms[adjacentRoomDirection].Item3 ? _doorwayLocationInRooms[adjacentRoomDirection].Item1 + 1 : _doorwayLocationInRooms[adjacentRoomDirection].Item1, !_doorwayLocationInRooms[adjacentRoomDirection].Item3 ? _doorwayLocationInRooms[adjacentRoomDirection].Item2 + 1 : _doorwayLocationInRooms[adjacentRoomDirection].Item2)] = new(doorway, null, RoomType);
+                        }
                     }
                 }
             }
@@ -269,6 +281,14 @@ namespace Galaxy_enders.Constants.Map
             }
 
             Squares = bigStepChangingSquares;
+        }
+
+        [MemoryPackConstructor]
+        public Room(RoomTypes roomType, Grid<Square?> squares, Directions direction)
+        {
+            RoomType = roomType;
+            Squares = squares;
+            Direction = direction;
         }
     }
 }

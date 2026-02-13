@@ -37,14 +37,14 @@ namespace Galaxy_enders.Constants.Map
                 for (int i = 0; i < 9; i++) { for (int j = 0; j < 9; j++) { Rooms[(i, j)] = null; } }
                 Random random = new();
                 int numberOfRoomsLeft = 27;
-                Rooms[(4, 4)] = new(control_room, down);
 
-                int spaceshipPos = random.Next(2) * 8;
-                SpaceshipLocation = new(4, spaceshipPos);
-                Rooms[(4, spaceshipPos)] = new(spaceship, spaceshipPos == 8 ? up : down);
-                Rooms[(4, spaceshipPos == 8 ? 7 : 1)] = new(intersection, up);
-                Rooms[(4, spaceshipPos == 8 ? 6 : 2)] = new(intersection, up);
-                Rooms[(4, spaceshipPos == 8 ? 5 : 3)] = new(intersection, up);
+                int spaceship1DPos = random.Next(2) * 8;
+                bool isOnX = new List<bool>([true, false])[random.Next(new List<bool>([true, false]).Count)];
+                SpaceshipLocation = new(isOnX ? spaceship1DPos : 4, !isOnX ? spaceship1DPos : 4);
+                Rooms[(isOnX ? spaceship1DPos : 4, !isOnX ? spaceship1DPos : 4)] = new(spaceship, isOnX ? (spaceship1DPos == 8 ? left : right) : (spaceship1DPos == 8 ? up : down), this, SpaceshipLocation);
+                Rooms[(isOnX ? int.Abs(spaceship1DPos - 1) : 4, !isOnX ? int.Abs(spaceship1DPos - 1) : 4)] = new(intersection, up, this, (isOnX ? int.Abs(spaceship1DPos - 1) : 4, !isOnX ? int.Abs(spaceship1DPos - 1) : 4));
+                Rooms[(isOnX ? int.Abs(spaceship1DPos - 2) : 4, !isOnX ? int.Abs(spaceship1DPos - 2) : 4)] = new(intersection, up, this, (isOnX ? int.Abs(spaceship1DPos - 2) : 4, !isOnX ? int.Abs(spaceship1DPos - 2) : 4));
+                Rooms[(isOnX ? int.Abs(spaceship1DPos - 3) : 4, !isOnX ? int.Abs(spaceship1DPos - 3) : 4)] = new(intersection, up, this, (isOnX ? int.Abs(spaceship1DPos - 3) : 4, !isOnX ? int.Abs(spaceship1DPos - 3) : 4));
 
                 while (numberOfRoomsLeft > 0)
                 {
@@ -64,7 +64,7 @@ namespace Galaxy_enders.Constants.Map
 
                     if (potentialRooms.Count == 0)
                     {
-                        StringBuilder builtError = new($"{DateAndTimeStatus.Execute()} The room generation a location failed. Rooms already added:");
+                        StringBuilder builtError = new($"{DateAndTimeStatus.Execute()} The room generation in a location failed. Rooms already added:");
 
                         foreach (VectorInt2 roomToAdd in ((Dictionary<VectorInt2, Room?>)Rooms).Where(i => i.Value != null).ToDictionary().Keys)
                         {
@@ -75,7 +75,8 @@ namespace Galaxy_enders.Constants.Map
                     }
                     else
                     {
-                        Rooms[potentialRooms[random.Next(potentialRooms.Count)]] = new(intersection, up);
+                        int chosenRoomIndexInList = random.Next(potentialRooms.Count);
+                        Rooms[potentialRooms[chosenRoomIndexInList]] = new(intersection, up, this, potentialRooms[chosenRoomIndexInList]);
                         numberOfRoomsLeft--;
                     }
                 }
@@ -93,56 +94,58 @@ namespace Galaxy_enders.Constants.Map
                             List<Directions> availableDirections = FindAdjacentRooms(new(i, j));
 
                             if (availableDirections.Count == 1)
-                            { Rooms[testingRoomCoord] = new(battle_room, availableDirections[0]); }
+                            { Rooms[testingRoomCoord] = new(battle_room, availableDirections[0], this, (i, j)); }
                             if (availableDirections.Count == 2)
                             {
                                 if (availableDirections[1] == OppositeOfDirection(availableDirections[0]))
-                                { Rooms[testingRoomCoord] = new(corridor, availableDirections[0]); }
+                                { Rooms[testingRoomCoord] = new(corridor, availableDirections[0], this, (i, j)); }
                                 else if (availableDirections[0] == up && availableDirections[1] == left)
-                                { Rooms[testingRoomCoord] = new(turn, left); } //UP WILL REGISTER BEFORE LEFT, UNLIKE ALL OTHER TURNS
-                                else { Rooms[testingRoomCoord] = new(turn, availableDirections[0]); }
+                                { Rooms[testingRoomCoord] = new(turn, left, this, (i, j)); } //UP WILL REGISTER BEFORE LEFT, UNLIKE ALL OTHER TURNS
+                                else { Rooms[testingRoomCoord] = new(turn, availableDirections[0], this, (i, j)); }
                             }
                             if (availableDirections.Count == 3)
                             {
                                 List<Directions> directionsList = [up, right, down, left];
                                 foreach (Directions direction in availableDirections)
                                 { directionsList.Remove(direction); }
-                                Rooms[testingRoomCoord] = new(junction, OppositeOfDirection(directionsList[0]));
+                                Rooms[testingRoomCoord] = new(junction, OppositeOfDirection(directionsList[0]), this, (i, j));
                             }
                             if (availableDirections.Count == 4)
-                            { Rooms[testingRoomCoord] = new(intersection, up); }
+                            { Rooms[testingRoomCoord] = new(intersection, up, this, (i, j)); }
                         }
                     }
                 }
+                
+                Rooms[(4, 4)] = new(control_room, up, this, (4, 4));
             }
             else
             { SpaceshipLocation = (4, 4); }
             if (WhatsThere == merchant)
             {
-                Rooms[(4, 4)] = new(spaceship, right);
-                Rooms[(5, 4)] = new(merchant_room, left);
+                Rooms[(4, 4)] = new(spaceship, right, this, (4, 4));
+                Rooms[(5, 4)] = new(merchant_room, left, this, (5, 4));
             }
             if (WhatsThere == civilisation)
             {
-                Rooms[(4, 4)] = new(spaceship, right);
-                Rooms[(5, 4)] = new(greenhouse, up);
+                Rooms[(4, 4)] = new(spaceship, right, this, (4, 4));
+                Rooms[(5, 4)] = new(greenhouse, up, this, (5, 4));
             }
             if (WhatsThere == boss)
             {
-                Rooms[(4, 4)] = new(spaceship, right);
-                Rooms[(5, 4)] = new(boss_room, left);
+                Rooms[(4, 4)] = new(spaceship, right, this, (4, 4));
+                Rooms[(5, 4)] = new(boss_room, left, this, (5, 4));
             }
         }
 
-        public List<Directions> FindAdjacentRooms(VectorInt2 testingRoomCoord)
+        public List<Directions> FindAdjacentRooms(VectorInt2 testingRoomCoord) //EXCLUDING SIDES OF SPACESHIP ROOM
         {
             List<Directions> availableDirections = [];
             List<(VectorInt2, Directions)> surroundingCoords =
             [
-                (testingRoomCoord + VectorInt2.Up, down),
-                (testingRoomCoord + VectorInt2.Right, left),
-                (testingRoomCoord + VectorInt2.Down, up),
-                (testingRoomCoord + VectorInt2.Left, right)
+                (testingRoomCoord + VectorInt2.Up, up),
+                (testingRoomCoord + VectorInt2.Right, right),
+                (testingRoomCoord + VectorInt2.Down, down),
+                (testingRoomCoord + VectorInt2.Left, left)
             ];
 
             surroundingCoords = [ .. surroundingCoords.Where(c => 

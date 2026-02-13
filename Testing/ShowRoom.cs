@@ -39,7 +39,7 @@ namespace Galaxy_enders.Testing
             SetTraceLogLevel(Warning);
             InitWindow(1000, 750, "Galaxy Enders: Debug");
 
-            Room roomToShow = new(roomType, direction);
+            Room roomToShow = new(roomType, direction, );
             RenderTexture2D roomRenderTexture = LoadRenderTexture(750, 750);
 
             BeginTextureMode(roomRenderTexture);
