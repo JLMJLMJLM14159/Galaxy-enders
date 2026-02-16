@@ -16,30 +16,32 @@ namespace Galaxy_enders.Testing
         {
             Directory.CreateDirectory($"{AppContext.BaseDirectory}/Testing/ShowRoom");
 
+            Location requiredLocation = new(Location.LocationTypes.mystery) { Rooms = new(((0, 0), (9, 9))) { GridDictionary = new() { { (4, 3), null }, { (5, 4), null }, { (4, 5), null }, { (3, 4), null } } } };
+
             if (args.Length < 3) { return; }
             if (args[2] == "all")
             {
                 foreach (RoomTypes cycledRoomType in Enum.GetValues<RoomTypes>())
-                { ExportImage(RenderRoomImage(cycledRoomType, up), $"{AppContext.BaseDirectory}/Testing/ShowRoom/{cycledRoomType} (up).png"); }
+                { ExportImage(RenderRoomImage(cycledRoomType, up, requiredLocation, (4, 4)), $"{AppContext.BaseDirectory}/Testing/ShowRoom/{cycledRoomType} (up).png"); }
             }
             else if (Enum.TryParse(args[2], true, out RoomTypes roomType))
             {
                 if (args.Length == 4)
                 {
                     if (Enum.TryParse(args[3], true, out Directions direction))
-                    { ExportImage(RenderRoomImage(roomType, direction), $"{AppContext.BaseDirectory}/Testing/ShowRoom/{roomType} ({direction}).png"); }
-                    else { ExportImage(RenderRoomImage(roomType, up), $"{AppContext.BaseDirectory}/Testing/ShowRoom/{roomType} (up).png"); }
+                    { ExportImage(RenderRoomImage(roomType, direction, requiredLocation, (4, 4)), $"{AppContext.BaseDirectory}/Testing/ShowRoom/{roomType} ({direction}).png"); }
+                    else { ExportImage(RenderRoomImage(roomType, up, requiredLocation, (4, 4)), $"{AppContext.BaseDirectory}/Testing/ShowRoom/{roomType} (up).png"); }
                 }
-                else { ExportImage(RenderRoomImage(roomType, up), $"{AppContext.BaseDirectory}/Testing/ShowRoom/{roomType} (up).png"); }
+                else { ExportImage(RenderRoomImage(roomType, up, requiredLocation, (4, 4)), $"{AppContext.BaseDirectory}/Testing/ShowRoom/{roomType} (up).png"); }
             }
         }
 
-        public static Image RenderRoomImage(RoomTypes roomType, Directions direction)
+        public static Image RenderRoomImage(RoomTypes roomType, Directions direction, Location location, VectorInt2 roomCoord)
         {
             SetTraceLogLevel(Warning);
             InitWindow(1000, 750, "Galaxy Enders: Debug");
 
-            Room roomToShow = new(roomType, direction, );
+            Room roomToShow = new(roomType, direction, location, roomCoord);
             RenderTexture2D roomRenderTexture = LoadRenderTexture(750, 750);
 
             BeginTextureMode(roomRenderTexture);
