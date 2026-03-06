@@ -118,7 +118,7 @@ namespace Galaxy_enders.Constants
         }
 
         // WHAT DO YOU THINK IT DOES
-        public Map.Map GoSomewhereNormally(VectorInt2 newSectionsCoord, VectorInt2 newLocationsCoord, Map.Map map)
+        public void GoSomewhereNormally(VectorInt2 newSectionsCoord, VectorInt2 newLocationsCoord, ref Map.Map map)
         {
             int x = newLocationsCoord.X;
             int y = newLocationsCoord.Y;
@@ -129,7 +129,7 @@ namespace Galaxy_enders.Constants
                 (newLocationsCoord.X == 19 && newLocationsCoord.Y == 0) ||
                 (newLocationsCoord.X == 19 && newLocationsCoord.Y == 19) ||
                 Grid<Section>.FirstVectorInt2IsCloserToOriginThanSecondVectorInt2(newSectionsCoord, CharacterCoord.SectionsCoord)
-            ) { return map; }
+            ) { return; }
 
             if (!((Dictionary<VectorInt2, Section>)map.Sections).ContainsKey(newSectionsCoord))
             { map.Sections[newSectionsCoord] = new(false, newSectionsCoord, map); }
@@ -164,8 +164,6 @@ namespace Galaxy_enders.Constants
                     map.Sections.Remove(kvp.Key);
                 }
             }
-
-            return map;
         }
 
         // CONTAINS OWN LOOP

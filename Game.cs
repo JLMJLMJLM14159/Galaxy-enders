@@ -6,6 +6,7 @@ using System.Diagnostics;
 using Galaxy_enders.Constants.Map;
 using Galaxy_enders.Constants.EnumsAndScripts;
 using Galaxy_enders.Constants.FileManagement;
+using VectorInt;
 using static Galaxy_enders.Game.Stages;
 using static Galaxy_enders.Constants.EnumsAndScripts.Colors;
 using static Galaxy_enders.Constants.EnumsAndScripts.DirectionsClass;
@@ -17,7 +18,6 @@ using static Raylib_cs.Color;
 using static Raylib_cs.ConfigFlags;
 using static Raylib_cs.TraceLogLevel;
 using static Raylib_cs.MouseCursor;
-using VectorInt;
 
 namespace Galaxy_enders
 {
@@ -349,7 +349,7 @@ namespace Galaxy_enders
                 )
                 {
                     Map.Sections[Character.CharacterCoord.SectionsCoord].Locations[Character.CharacterCoord.LocationsCoord] = null;
-                    Map = Character.GoSomewhereNormally(Character.CharacterCoord.SectionsCoord, new(i, j), Map);
+                    Character.GoSomewhereNormally(Character.CharacterCoord.SectionsCoord, new(i, j), ref Map);
 
                     if (Map.Sections[Character.CharacterCoord.SectionsCoord].Locations[Character.CharacterCoord.LocationsCoord] != null)
                     { Stage = main; }
@@ -456,7 +456,7 @@ namespace Galaxy_enders
                 else if (x == 0) { newX = 18; newY = y; }
                 else { return; }
 
-                Map = Character.GoSomewhereNormally(Character.CharacterCoord.SectionsCoord + direction, new(newX, newY), Map);
+                Character.GoSomewhereNormally(Character.CharacterCoord.SectionsCoord + direction, new(newX, newY), ref Map);
             }
         }
 
