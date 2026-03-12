@@ -57,13 +57,7 @@ namespace Galaxy_enders.Constants.Map
             RoomType = roomType;
             Direction = direction;
 
-            for (int i = 0; i <= 14; i++)
-            {
-                for (int j = 0; j <= 14; j++)
-                {
-                    { Squares[(i, j)] = null; }
-                }
-            }
+            for (int i = 0; i <= 14; i++) { for (int j = 0; j <= 14; j++) { { Squares[(i, j)] = null; } } }
 
             if (roomType == control_room)
             {
@@ -281,6 +275,17 @@ namespace Galaxy_enders.Constants.Map
             }
 
             Squares = bigStepChangingSquares;
+
+            foreach (KeyValuePair<VectorInt2, Square?> kvp in Squares.Where(s => s.Value?.SquareType == wall))
+            {
+                if (
+                    !(Squares[kvp.Key + VectorInt2.Up]?.SquareType != wall) && 
+                    !(Squares[kvp.Key + VectorInt2.Right]?.SquareType != wall) && 
+                    !(Squares[kvp.Key + VectorInt2.Down]?.SquareType != wall) && 
+                    !(Squares[kvp.Key + VectorInt2.Left]?.SquareType != wall)
+                )
+                { Squares[kvp.Key] = null; }
+            }
         }
 
         [MemoryPackConstructor]

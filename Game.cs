@@ -368,34 +368,33 @@ namespace Galaxy_enders
             {
                 float x = i * _divToWidth;
                 DrawLineV(
-                    new Vector2(x, 50f),
-                    new Vector2(x, _screenHeight),
+                    new(x, 50f),
+                    new(x, _screenHeight),
                     Green
                 );
                 float y = 50f + i * _divToHeight;
                 DrawLineV(
-                    new Vector2(0f, y),
-                    new Vector2(_screenWidth, y),
+                    new(0f, y),
+                    new(_screenWidth, y),
                     Green
                 );
             }
 
             DrawLineV(
-                new Vector2(1, 50),
-                new Vector2(1, _screenHeight),
+                new(1, 50),
+                new(1, _screenHeight),
                 Green
             );
             DrawLineV(
-                new Vector2(1, _screenHeight),
-                new Vector2(_screenWidth, _screenHeight),
+                new(1, _screenHeight),
+                new(_screenWidth, _screenHeight),
                 Green
             );
             DrawLineV(
-                new Vector2(_screenWidth, 50),
-                new Vector2(_screenWidth, _screenHeight),
+                new(_screenWidth, 50),
+                new(_screenWidth, _screenHeight),
                 Green
             );
-
 
             foreach (KeyValuePair<VectorInt2, Location?> kvp in (Dictionary<VectorInt2, Location?>)Map.Sections[Character.CharacterCoord.SectionsCoord].Locations)
             {

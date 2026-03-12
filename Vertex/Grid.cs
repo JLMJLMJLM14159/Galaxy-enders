@@ -1,13 +1,11 @@
 ﻿using VectorInt;
 using MemoryPack;
-using System.Runtime.CompilerServices;
-using System.ComponentModel;
-using System.Diagnostics;
+using System.Collections;
 
 namespace Vertex
 {
     [MemoryPackable]
-    public partial class Grid<T>((VectorInt2, VectorInt2)? minMaxBounds)
+    public partial class Grid<T>((VectorInt2, VectorInt2)? minMaxBounds) : IEnumerable<KeyValuePair<VectorInt2, T>>
     {
         public (VectorInt2, VectorInt2)? MinMaxBounds { get; set; } = minMaxBounds; //MIN IS INCLUSIVE, MAX IS EXCLUSIVE
         public Dictionary<VectorInt2, T> GridDictionary { get; set; } = [];
@@ -37,6 +35,14 @@ namespace Vertex
 
         public static implicit operator Dictionary<VectorInt2, T>(Grid<T> grid) => grid.GridDictionary;
 
+        public IEnumerator<KeyValuePair<VectorInt2, T>> GetEnumerator()
+        {
+            foreach (KeyValuePair<VectorInt2, T> kvp in GridDictionary) { yield return kvp; }
+        }
+
+        IEnumerator<KeyValuePair<VectorInt2, T>> IEnumerable<KeyValuePair<VectorInt2, T>>.GetEnumerator() => GetEnumerator();
+        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+        
         public static bool FirstVectorInt2IsCloserToOriginThanSecondVectorInt2(VectorInt2 v1, VectorInt2 v2) => int.Max(int.Abs(v1.X), int.Abs(v1.Y)) < int.Max(int.Abs(v2.X), int.Abs(v2.Y));
         public static bool FirstVectorInt2IsEquallyCloseToOriginThanSecondVectorInt2(VectorInt2 v1, VectorInt2 v2) => int.Max(int.Abs(v1.X), int.Abs(v1.Y)) == int.Max(int.Abs(v2.X), int.Abs(v2.Y));
         public static bool FirstVectorInt2IsFutherAwayFromOriginThanSecondVectorInt2(VectorInt2 v1, VectorInt2 v2) => int.Max(int.Abs(v1.X), int.Abs(v1.Y)) > int.Max(int.Abs(v2.X), int.Abs(v2.Y));
