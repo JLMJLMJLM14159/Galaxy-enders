@@ -7,6 +7,7 @@ using static Galaxy_enders.Constants.EnumsAndScripts.DirectionsClass;
 using static Galaxy_enders.Constants.EnumsAndScripts.DirectionsClass.Directions;
 using static Galaxy_enders.Constants.Signal.Verbs;
 using static Galaxy_enders.Constants.Signal.Nouns;
+using System.Numerics;
 
 namespace Galaxy_enders.Constants.Map
 {
@@ -278,12 +279,17 @@ namespace Galaxy_enders.Constants.Map
 
             foreach (KeyValuePair<VectorInt2, Square?> kvp in Squares.Where(s => s.Value?.SquareType == wall))
             {
-                if (
-                    !(Squares[kvp.Key + VectorInt2.Up]?.SquareType != wall) && 
-                    !(Squares[kvp.Key + VectorInt2.Right]?.SquareType != wall) && 
-                    !(Squares[kvp.Key + VectorInt2.Down]?.SquareType != wall) && 
-                    !(Squares[kvp.Key + VectorInt2.Left]?.SquareType != wall)
-                )
+                List<VectorInt2> availableDirections = [
+                    kvp.Key + VectorInt2.Up,
+                    kvp.Key + VectorInt2.Right,
+                    kvp.Key + VectorInt2.Down,
+                    kvp.Key + VectorInt2.Left
+                ];
+
+                foreach (VectorInt2 availableDirection in availableDirections)
+                { if (!Squares.InBounds(availableDirection)) { Squares.Remove(availableDirection); } }
+                
+                if (availableDirections.Where(d => Squares[d]?.SquareType != wall).ToList().Count == 0)
                 { Squares[kvp.Key] = null; }
             }
         }
