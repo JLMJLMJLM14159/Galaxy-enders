@@ -275,10 +275,9 @@ namespace Galaxy_enders
                             if (gameSave != null)
                             {
                                 Console.WriteLine($"{DateAndTimeStatus.Execute()} Loaded game from slot {_slot}.");
-
                                 CloseWindow();
-
                                 gameSave.Execute(_slot!.Value);
+                                _menuPlace = kill;
                             }
                             else
                             {

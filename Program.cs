@@ -7,7 +7,8 @@ namespace Galaxy_enders
         public static readonly Dictionary<string, Action<string[]>> DebugPrograms = new()
         {
             { "show_room", ShowRoom.Execute },
-            { "show_location", ShowLocation.Execute }
+            { "show_location", ShowLocation.Execute },
+            { "show_location_from_current_section", ShowLocationFromCurrentLocation.Execute }
         };
 
         public static void Main(string[] args)
