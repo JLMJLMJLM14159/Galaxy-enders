@@ -17,7 +17,7 @@ namespace Galaxy_enders
 
             if (args.Length > 1)
             {
-                if (args[0] == "-d" || args[0] == "--debug")
+                if (args[0] == "-d")
                 {
                     if (DebugPrograms.TryGetValue(args[1], out Action<string[]>? action))
                     {
