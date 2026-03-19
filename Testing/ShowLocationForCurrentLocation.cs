@@ -32,8 +32,6 @@ namespace Galaxy_enders.Testing
             Location locationToShow = gameSave.Map.Sections[gameSave.Character.CharacterCoord.SectionsCoord].Locations[gameSave.Character.CharacterCoord.LocationsCoord]!;
             RenderTexture2D locationRenderTexture = LoadRenderTexture(135, 135);
 
-            foreach (VectorInt2 vint2 in ((Dictionary<VectorInt2, Room?>)locationToShow.Rooms).Where(r => r.Value != null).ToDictionary().Keys) Console.WriteLine($"({vint2.X}, {vint2.Y})");
-
             BeginTextureMode(locationRenderTexture);
             ClearBackground(SpaceColor);
 
