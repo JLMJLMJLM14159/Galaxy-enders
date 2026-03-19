@@ -1,13 +1,12 @@
 using MemoryPack;
-using Vertex;
 using VectorInt;
-using static Galaxy_enders.Constants.Map.Room.RoomTypes;
-using static Galaxy_enders.Constants.Map.Square.SquareTypes;
+using Vertex;
 using static Galaxy_enders.Constants.EnumsAndScripts.DirectionsClass;
 using static Galaxy_enders.Constants.EnumsAndScripts.DirectionsClass.Directions;
-using static Galaxy_enders.Constants.Signal.Verbs;
+using static Galaxy_enders.Constants.Map.Room.RoomTypes;
+using static Galaxy_enders.Constants.Map.Square.SquareTypes;
 using static Galaxy_enders.Constants.Signal.Nouns;
-using System.Numerics;
+using static Galaxy_enders.Constants.Signal.Verbs;
 
 namespace Galaxy_enders.Constants.Map
 {

@@ -1,8 +1,8 @@
 using MemoryPack;
-using Vertex;
-using static Galaxy_enders.Constants.Map.Location.LocationTypes;
-using static Galaxy_enders.Constants.Map.Location;
 using VectorInt;
+using Vertex;
+using static Galaxy_enders.Constants.Map.Location;
+using static Galaxy_enders.Constants.Map.Location.LocationTypes;
 
 namespace Galaxy_enders.Constants.Map
 {

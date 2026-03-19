@@ -1,13 +1,13 @@
-using MemoryPack;
 using System.Numerics;
+using Galaxy_enders.Constants.Map;
+using MemoryPack;
 using VectorInt;
 using Vertex;
-using Galaxy_enders.Constants.Map;
-using static Raylib_cs.Raylib;
+using static Galaxy_enders.Constants.Character.CharacterTypes;
+using static Galaxy_enders.Constants.Map.Location.LocationTypes;
 using static Raylib_cs.Color;
 using static Raylib_cs.MouseButton;
-using static Galaxy_enders.Constants.Map.Location.LocationTypes;
-using static Galaxy_enders.Constants.Character.CharacterTypes;
+using static Raylib_cs.Raylib;
 
 namespace Galaxy_enders.Constants
 {

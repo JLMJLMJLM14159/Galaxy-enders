@@ -1,9 +1,9 @@
-using Raylib_cs;
 using System.Numerics;
-using static Raylib_cs.Raylib;
-using static Raylib_cs.KeyboardKey;
+using Raylib_cs;
 using static Raylib_cs.Color;
+using static Raylib_cs.KeyboardKey;
 using static Raylib_cs.MouseCursor; 
+using static Raylib_cs.Raylib;
 
 namespace Galaxy_enders.Constants.EnumsAndScripts
 {

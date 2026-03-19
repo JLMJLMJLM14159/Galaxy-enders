@@ -1,8 +1,8 @@
 using Raylib_cs;
 using VectorInt;
-using static Raylib_cs.Raylib;
-using static Raylib_cs.Color;
 using static Galaxy_enders.Constants.EnumsAndScripts.Colors;
+using static Raylib_cs.Color;
+using static Raylib_cs.Raylib;
 
 namespace Galaxy_enders.Constants.Map
 {

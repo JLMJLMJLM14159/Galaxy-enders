@@ -1,12 +1,12 @@
-using Raylib_cs;
 using System.Numerics;
-using TextCopy;
 using Galaxy_enders.Constants.EnumsAndScripts;
 using Galaxy_enders.Constants.FileManagement;
+using Raylib_cs;
+using TextCopy;
 using static Galaxy_enders.Menu.MenuPlaces;
-using static Raylib_cs.Raylib;
 using static Raylib_cs.Color;
 using static Raylib_cs.MouseButton;
+using static Raylib_cs.Raylib;
 
 namespace Galaxy_enders
 {

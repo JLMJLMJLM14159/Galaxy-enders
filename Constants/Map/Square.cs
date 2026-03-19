@@ -1,9 +1,9 @@
-using Raylib_cs;
 using MemoryPack;
-using static Galaxy_enders.Constants.Map.Square.SquareTypes;
+using Raylib_cs;
+using static Galaxy_enders.Constants.EnumsAndScripts.Colors;
 using static Galaxy_enders.Constants.Map.Room;
 using static Galaxy_enders.Constants.Map.Room.RoomTypes;
-using static Galaxy_enders.Constants.EnumsAndScripts.Colors;
+using static Galaxy_enders.Constants.Map.Square.SquareTypes;
 
 namespace Galaxy_enders.Constants.Map
 {

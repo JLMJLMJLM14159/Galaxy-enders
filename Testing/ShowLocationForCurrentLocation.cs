@@ -1,11 +1,10 @@
+using Galaxy_enders.Constants.FileManagement;
+using Galaxy_enders.Constants.Map;
 using Raylib_cs;
 using VectorInt;
-using Galaxy_enders.Constants.Map;
-using static Galaxy_enders.Constants.Map.Location;
 using static Galaxy_enders.Constants.EnumsAndScripts.Colors;
 using static Raylib_cs.Raylib;
 using static Raylib_cs.TraceLogLevel;
-using Galaxy_enders.Constants.FileManagement;
 
 namespace Galaxy_enders.Testing
 {
