@@ -36,9 +36,7 @@ namespace Vertex
         public static implicit operator Dictionary<VectorInt2, T>(Grid<T> grid) => grid.GridDictionary;
 
         public IEnumerator<KeyValuePair<VectorInt2, T>> GetEnumerator()
-        {
-            foreach (KeyValuePair<VectorInt2, T> kvp in GridDictionary) { yield return kvp; }
-        }
+        { foreach (KeyValuePair<VectorInt2, T> kvp in GridDictionary) { yield return kvp; } }
 
         IEnumerator<KeyValuePair<VectorInt2, T>> IEnumerable<KeyValuePair<VectorInt2, T>>.GetEnumerator() => GetEnumerator();
         IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();

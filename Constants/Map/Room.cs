@@ -65,19 +65,19 @@ namespace Galaxy_enders.Constants.Map
                 {
                     for (int j = 0; j <= 14; j++)
                     {
-                        List<Directions> adjacentRoomDirections = location.FindAdjacentRooms(roomCoord);
-
                         if (i == 7 && i == j)
                         { Squares[(i, j)] = new(Square.SquareTypes.terminal, new("Hack terminal", loot, Signal.Nouns.terminal, false), RoomType); }
                         if (i == 0 || i == 14 || j == 0 || j == 14)
                         { Squares[(i, j)] = new(wall, null, RoomType); }
-                        foreach (Directions adjacentRoomDirection in adjacentRoomDirections)
-                        {
-                            Squares[(_doorwayLocationInRooms[adjacentRoomDirection].Item3 ? _doorwayLocationInRooms[adjacentRoomDirection].Item1 - 1 : _doorwayLocationInRooms[adjacentRoomDirection].Item1, !_doorwayLocationInRooms[adjacentRoomDirection].Item3 ? _doorwayLocationInRooms[adjacentRoomDirection].Item2 - 1 : _doorwayLocationInRooms[adjacentRoomDirection].Item2)] = new(doorway, null, RoomType);
-                            Squares[(_doorwayLocationInRooms[adjacentRoomDirection].Item1, _doorwayLocationInRooms[adjacentRoomDirection].Item2)] = new(doorway, null, RoomType);
-                            Squares[(_doorwayLocationInRooms[adjacentRoomDirection].Item3 ? _doorwayLocationInRooms[adjacentRoomDirection].Item1 + 1 : _doorwayLocationInRooms[adjacentRoomDirection].Item1, !_doorwayLocationInRooms[adjacentRoomDirection].Item3 ? _doorwayLocationInRooms[adjacentRoomDirection].Item2 + 1 : _doorwayLocationInRooms[adjacentRoomDirection].Item2)] = new(doorway, null, RoomType);
-                        }
                     }
+                }
+
+                List<Directions> adjacentRoomDirections = location.FindAdjacentRooms(roomCoord, true);
+                foreach (Directions adjacentRoomDirection in adjacentRoomDirections)
+                {
+                    Squares[(_doorwayLocationInRooms[adjacentRoomDirection].Item3 ? _doorwayLocationInRooms[adjacentRoomDirection].Item1 - 1 : _doorwayLocationInRooms[adjacentRoomDirection].Item1, !_doorwayLocationInRooms[adjacentRoomDirection].Item3 ? _doorwayLocationInRooms[adjacentRoomDirection].Item2 - 1 : _doorwayLocationInRooms[adjacentRoomDirection].Item2)] = new(doorway, null, RoomType);
+                    Squares[(_doorwayLocationInRooms[adjacentRoomDirection].Item1, _doorwayLocationInRooms[adjacentRoomDirection].Item2)] = new(doorway, null, RoomType);
+                    Squares[(_doorwayLocationInRooms[adjacentRoomDirection].Item3 ? _doorwayLocationInRooms[adjacentRoomDirection].Item1 + 1 : _doorwayLocationInRooms[adjacentRoomDirection].Item1, !_doorwayLocationInRooms[adjacentRoomDirection].Item3 ? _doorwayLocationInRooms[adjacentRoomDirection].Item2 + 1 : _doorwayLocationInRooms[adjacentRoomDirection].Item2)] = new(doorway, null, RoomType);
                 }
             }
             if (roomType == spaceship)
@@ -96,6 +96,18 @@ namespace Galaxy_enders.Constants.Map
                             { Squares[(i, j)] = new(wall, null, RoomType); }
                         }
                     }
+                }
+
+                List<Directions> adjacentRoomDirections = location.FindAdjacentRooms(roomCoord, true);
+                foreach (Directions adjacentRoomDirection in adjacentRoomDirections)
+                {
+                    VectorInt2 middleOfDoorway = new(_doorwayLocationInRooms[adjacentRoomDirection].Item1, _doorwayLocationInRooms[adjacentRoomDirection].Item2);
+
+                    Squares[(_doorwayLocationInRooms[adjacentRoomDirection].Item3 ? _doorwayLocationInRooms[adjacentRoomDirection].Item1 - 1 : _doorwayLocationInRooms[adjacentRoomDirection].Item1, !_doorwayLocationInRooms[adjacentRoomDirection].Item3 ? _doorwayLocationInRooms[adjacentRoomDirection].Item2 - 1 : _doorwayLocationInRooms[adjacentRoomDirection].Item2)] = new(doorway, null, RoomType);
+                    Squares[middleOfDoorway] = new(doorway, null, RoomType);
+                    Squares[(_doorwayLocationInRooms[adjacentRoomDirection].Item3 ? _doorwayLocationInRooms[adjacentRoomDirection].Item1 + 1 : _doorwayLocationInRooms[adjacentRoomDirection].Item1, !_doorwayLocationInRooms[adjacentRoomDirection].Item3 ? _doorwayLocationInRooms[adjacentRoomDirection].Item2 + 1 : _doorwayLocationInRooms[adjacentRoomDirection].Item2)] = new(doorway, null, RoomType);
+
+                    Squares[_doorwayLocationInRooms[adjacentRoomDirection].Item3 ? (int.Abs(spaceship1DPos - 1), 4) : (4, int.Abs(spaceship1DPos - 1))] = new(intersection, up, this, isOnX ? (int.Abs(spaceship1DPos - 1), 4) : (4, int.Abs(spaceship1DPos - 1)));
                 }
             }
             if (roomType == merchant_room)
