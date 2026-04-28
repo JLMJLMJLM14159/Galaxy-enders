@@ -10,7 +10,7 @@ namespace Galaxy_enders.Constants.Map
     [MemoryPackable]
     public partial class Square
     {
-        public SquareTypes? SquareType { get; set; }
+        public SquareTypes SquareType { get; set; }
         public RoomTypes RoomTypeSquareIsIn { get; set; }
         public bool Walkable { get; set; }
         public Color MainColor { get; set; }
@@ -29,7 +29,7 @@ namespace Galaxy_enders.Constants.Map
             boss_summoner
         }
 
-        public Square(SquareTypes? squareType, Signal? signal, RoomTypes roomTypeSquareIsIn)
+        public Square(SquareTypes squareType, Signal? signal, RoomTypes roomTypeSquareIsIn)
         {
             SquareType = squareType;
             RoomTypeSquareIsIn = roomTypeSquareIsIn;
@@ -51,8 +51,7 @@ namespace Galaxy_enders.Constants.Map
             { MainColor = GreenhouseDoorwayColor; }
             if (ColorsEqual(SpaceshipWallColor, MainColor) && roomTypeSquareIsIn == greenhouse)
             { MainColor = GreenhouseWallColor; }
-
-            if (squareType == null) { Walkable = true; }
+            
             if (squareType == terminal) { Walkable = false; }
             if (squareType == doorway) { Walkable = true; }
             if (squareType == wall) { Walkable = false; }

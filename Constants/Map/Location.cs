@@ -115,9 +115,9 @@ namespace Galaxy_enders.Constants.Map
                         }
                     }
                 }
-                
-                Rooms[(4, 4)] = new(control_room, up, this, (4, 4));
-                Rooms[isOnX ? (spaceship1DPos, 4) : (4, spaceship1DPos)] = new(spaceship, isOnX ? (spaceship1DPos == 8 ? left : right) : (spaceship1DPos == 8 ? up : down), this, SpaceshipLocation);
+
+                foreach (KeyValuePair<VectorInt2, Room?> kvp in Rooms.Where(r => r.Value != null))
+                { kvp.Value!.RefreshRoomDoorways(this, kvp.Key); }
             }
             else
             { SpaceshipLocation = (4, 4); }
